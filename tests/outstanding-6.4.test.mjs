@@ -107,6 +107,27 @@ test('outstanding items are a separate staff list and punchout is restored', () 
   assert.match(edge, /from\('outstanding_items'\)/);
 });
 
+function pushPromptStateFromApp() {
+  const start = html.indexOf('function pushPromptState(');
+  const end = html.indexOf('function urlBase64ToUint8Array');
+  assert.ok(start !== -1 && end > start);
+  return new Function(`${html.slice(start, end)}\nreturn pushPromptState;`)();
+}
+
+test('the notification prompt keeps the button when push works and explains iPhone setup otherwise', () => {
+  const state = pushPromptStateFromApp();
+  assert.equal(state({ supported: true, permission: 'default' }), 'enable');
+  assert.equal(state({ ios: true, safari: true, standalone: true, supported: true }), 'enable');
+  assert.equal(state({ ios: true, safari: true, standalone: false, supported: false }), 'add-home');
+  assert.equal(state({ ios: true, safari: false, standalone: false }), 'open-safari');
+  assert.equal(state({ permission: 'denied', supported: true }), 'denied');
+  assert.match(html, /id="pushSetupEnable" class="primary"/);
+  assert.match(html, /Add to Home Screen/);
+  assert.match(html, /iOS 16\.4 or newer/);
+  assert.match(html, /Open the Settings app/);
+  assert.doesNotMatch(html, /iosNeedsHome/);
+});
+
 test('neighborhood role rows are staff-only and one checkbox wide', () => {
   assert.match(html, /function neighborhoodRolePeople\(\)/);
   assert.match(html, /staffIds=new Set\(\(profiles\|\|\[\]\)/);

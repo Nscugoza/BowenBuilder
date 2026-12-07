@@ -3930,9 +3930,14 @@ button.teams-file-row:hover{border-color:#bdccdd}
 .outstanding-badge.verified{background:#e7f6ee;color:#067647}
 .outstanding-assignee{display:grid;gap:4px;margin-top:8px;font-size:13px}
 .outstanding-assignee select,.outstanding-assignee input{width:100%;max-width:280px}
-.push-setup{margin:12px;display:grid;gap:8px}
+.push-setup{margin:12px;display:grid;gap:10px}
 .push-setup h3{margin:0;color:#173f6c}
-.push-setup .push-help{font-size:13px;color:#667085}
+.push-setup .push-help{font-size:15px;line-height:1.45;color:#344054}
+.push-setup-actions{display:flex;gap:8px;flex-wrap:wrap}
+.push-setup-actions .primary,.push-setup-actions .secondary{min-height:44px;flex:1 1 180px;display:inline-flex;align-items:center;justify-content:center}
+.push-setup .primary{color:#fff;background:linear-gradient(180deg,#174f86,#0d3967)}
+.push-setup-steps{margin:0;padding-left:1.25em;color:#142033;font-size:15px;line-height:1.45}
+.push-setup-steps li{margin:6px 0}
 .my-outstanding-group{display:grid;gap:10px;margin-top:14px}
 .my-outstanding-card{display:grid;gap:6px}
 .neighborhood-roles{display:grid;gap:10px}
@@ -4087,12 +4092,12 @@ label.neighborhood-role-row input[type="checkbox"]{width:22px;height:22px;min-wi
 <div id="pushSetup" class="card push-setup hidden" role="region" aria-label="Notifications">
   <h3>Jobsite notifications</h3>
   <p id="pushSetupText" class="push-help">Get a notification when an outstanding item is assigned to you, when one is ready for you to verify, and a weekday 9 AM summary of what is still open.</p>
-  <div id="pushSetupActions" style="display:flex;gap:8px;flex-wrap:wrap">
-    <button id="pushSetupEnable" class="primary" type="button">Turn On Notifications</button>
-    <button id="pushSetupDismiss" class="secondary" type="button">Not Now</button>
+  <ol id="pushSetupSteps" class="push-setup-steps hidden"></ol>
+  <div id="pushSetupActions" class="push-setup-actions">
+    <button id="pushSetupEnable" class="primary" type="button">Turn on notifications</button>
+    <button id="pushSetupDisable" class="secondary hidden" type="button">Turn off this device</button>
+    <button id="pushSetupDismiss" class="secondary" type="button">Not now</button>
   </div>
-  <div class="push-help"><strong>iPhone:</strong> iOS 16.4 or newer, Safari, tap Share, then Add to Home Screen. Open BowenBuilder from that icon and allow notifications. Notifications do not work in a regular Safari tab.</div>
-  <div class="push-help"><strong>Android:</strong> Chrome, tap Turn On Notifications and allow them. Adding BowenBuilder to the Home Screen keeps the alerts reliable.</div>
 </div>
   <header class="topbar">
     <div><h1>BowenBuilder</h1><small>Bowen & Bowen Homebuilders</small></div>
@@ -19666,11 +19671,26 @@ function pushSupported(){
   return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 }
 function isIosDevice(){
-  return /iphone|ipad|ipod/i.test(navigator.userAgent)
+  const ua=navigator.userAgent||'';
+  return /iphone|ipad|ipod/i.test(ua)
     || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+}
+function isIosSafari(){
+  if(!isIosDevice()) return false;
+  const ua=navigator.userAgent||'';
+  if(/CriOS|FxiOS|EdgiOS|OPiOS|OPT\/|GSA\/|FBAN|FBAV|Instagram|Line\/|Twitter|Snapchat/i.test(ua)) return false;
+  return /Safari/i.test(ua);
 }
 function isStandaloneDisplay(){
   return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone===true;
+}
+function pushPromptState({ios=false,safari=false,standalone=false,supported=false,permission='default'}={}){
+  if(permission==='granted' && supported) return 'on';
+  if(permission==='denied') return 'denied';
+  if(ios && !safari) return 'open-safari';
+  if(ios && safari && !standalone) return 'add-home';
+  if(!supported) return 'unsupported';
+  return 'enable';
 }
 function urlBase64ToUint8Array(base64String){
   const padding='='.repeat((4-base64String.length%4)%4);
@@ -19689,39 +19709,89 @@ async function bowenBuilderVapidPublicKey(){
   if(!body?.publicKey) throw new Error('Notifications turn on after the 6.4 push service is deployed.');
   return body.publicKey;
 }
+function showPushSteps(items){
+  const steps=$('pushSetupSteps');
+  if(!steps) return;
+  if(!items?.length){
+    steps.classList.add('hidden');
+    steps.innerHTML='';
+    return;
+  }
+  steps.classList.remove('hidden');
+  steps.innerHTML=items.map(item=>`<li>${esc(item)}</li>`).join('');
+}
 function refreshPushPrompt(){
   const card=$('pushSetup');
   if(!card) return;
-  const ios=isIosDevice();
-  if(!currentAuthUserId || (!pushSupported() && !ios)){
+  if(!currentAuthUserId){
     card.classList.add('hidden');
-    return;
-  }
-  const actions=$('pushSetupActions');
-  const text=$('pushSetupText');
-  if(typeof Notification!=='undefined' && Notification.permission==='granted'){
-    card.classList.remove('hidden');
-    if(text) text.textContent='Notifications are on for this device.';
-    if(actions){
-      actions.innerHTML='<button id="pushSetupDisable" class="secondary" type="button">Turn Off This Device</button>';
-      $('pushSetupDisable').onclick=()=>disableBowenBuilderPush();
-    }
     return;
   }
   let pushDismissed=false;
   try{pushDismissed=localStorage.getItem('bowenbuilder-push-dismissed')==='1'}catch(e){}
-  if(pushDismissed){
+  const permission=(typeof Notification!=='undefined')?Notification.permission:'default';
+  const mode=pushPromptState({
+    ios:isIosDevice(),
+    safari:isIosSafari(),
+    standalone:isStandaloneDisplay(),
+    supported:pushSupported(),
+    permission
+  });
+  if(pushDismissed && mode!=='on'){
     card.classList.add('hidden');
     return;
   }
   card.classList.remove('hidden');
-  const iosNeedsHome=isIosDevice() && !isStandaloneDisplay();
-  if($('pushSetupEnable')) $('pushSetupEnable').classList.toggle('hidden',iosNeedsHome);
-  if(text){
-    text.textContent=iosNeedsHome
-      ? 'On iPhone, add BowenBuilder to the Home Screen and open it from that icon before notifications can be allowed.'
-      : 'Get a notification when an outstanding item is assigned to you, when one is ready for you to verify, and a weekday 9 AM summary of what is still open.';
+  const text=$('pushSetupText');
+  const enable=$('pushSetupEnable');
+  const disable=$('pushSetupDisable');
+  const dismiss=$('pushSetupDismiss');
+  if(enable){
+    enable.classList.remove('hidden');
+    enable.disabled=false;
+    enable.textContent='Turn on notifications';
   }
+  if(disable) disable.classList.add('hidden');
+  if(dismiss) dismiss.classList.remove('hidden');
+  if(mode==='on'){
+    if(text) text.textContent='Notifications are on for this device.';
+    showPushSteps([]);
+    if(enable) enable.classList.add('hidden');
+    if(disable) disable.classList.remove('hidden');
+    if(dismiss) dismiss.classList.add('hidden');
+    return;
+  }
+  if(mode==='denied'){
+    if(text) text.textContent=isIosDevice()
+      ? 'Notifications are blocked for BowenBuilder.'
+      : 'Notifications are blocked in this browser.';
+    showPushSteps(isIosDevice()
+      ? ['Open the Settings app.','Tap Notifications, then BowenBuilder.','Turn Allow Notifications on.','Open BowenBuilder from the Home Screen icon.']
+      : ['Click the lock icon in the address bar.','Set Notifications to Allow.','Reload BowenBuilder, then tap Turn on notifications.']);
+    if(enable) enable.classList.add('hidden');
+    return;
+  }
+  if(mode==='open-safari'){
+    if(text) text.textContent='On iPhone, notifications only work in Safari.';
+    showPushSteps(['Open this page in Safari, not Chrome or an in-app browser.','Tap Share, then Add to Home Screen. iOS 16.4 or newer is required.','Open BowenBuilder from that icon and tap Turn on notifications.']);
+    if(enable) enable.classList.add('hidden');
+    return;
+  }
+  if(mode==='add-home'){
+    if(text) text.textContent='iPhone notifications need the Home Screen app. iOS 16.4 or newer is required.';
+    showPushSteps(['Tap the Share button in Safari.','Tap Add to Home Screen, then Add.','Open BowenBuilder from that icon, not this Safari tab.','Tap Turn on notifications and allow them.']);
+    if(enable) enable.classList.add('hidden');
+    return;
+  }
+  if(mode==='unsupported'){
+    if(text) text.textContent='This browser cannot show BowenBuilder notifications.';
+    showPushSteps(['On iPhone, open this page in Safari.','On Android, open it in Chrome.','Then tap Turn on notifications.']);
+    if(enable) enable.classList.add('hidden');
+    return;
+  }
+  if(text) text.textContent='Get a notification when an outstanding item is assigned to you, when one is ready for you to verify, and a weekday 9 AM summary of what is still open.';
+  showPushSteps([]);
+  if(enable) enable.classList.remove('hidden');
 }
 async function enableBowenBuilderPush(){
   const button=$('pushSetupEnable');
@@ -19758,7 +19828,7 @@ async function enableBowenBuilderPush(){
     refreshPushPrompt();
   }catch(error){
     alert(error?.message||'Notifications could not be turned on.');
-    if(button){button.disabled=false;button.textContent='Turn On Notifications';}
+    if(button){button.disabled=false;button.textContent='Turn on notifications';}
   }
 }
 async function disableBowenBuilderPush(){
@@ -19775,6 +19845,7 @@ async function disableBowenBuilderPush(){
   refreshPushPrompt();
 }
 if($('pushSetupEnable')) $('pushSetupEnable').onclick=()=>enableBowenBuilderPush();
+if($('pushSetupDisable')) $('pushSetupDisable').onclick=()=>disableBowenBuilderPush();
 if($('pushSetupDismiss')) $('pushSetupDismiss').onclick=()=>{
   try{localStorage.setItem('bowenbuilder-push-dismissed','1')}catch(e){}
   $('pushSetup')?.classList.add('hidden');
