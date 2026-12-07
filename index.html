@@ -5,7 +5,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="bowenbuilder-version" content="6.6">
+<meta name="bowenbuilder-version" content="6.7">
 <meta name="theme-color" content="#0b2f57">
 <script>
 (function(){
@@ -4369,6 +4369,34 @@ html[data-theme="dark"] .settings-toggle input:checked{background:#2f6fbc}
   .settings-toggle{align-items:center}
 }
 
+.assistant-panel{position:fixed;z-index:40;inset:0;display:flex;flex-direction:column;background:var(--bg);color:var(--text);box-shadow:var(--shadow)}
+.assistant-head,.assistant-compose{display:flex;gap:8px;align-items:center;padding:12px 14px;background:var(--card);border-color:var(--border)}
+.assistant-head{justify-content:space-between;border-bottom:1px solid var(--border)}
+.assistant-head h2{margin:0;font-size:18px;color:var(--ink)}
+.assistant-head p,.assistant-note,.assistant-card small{margin:2px 0 0;color:var(--muted);font-size:13px}
+.assistant-thread{flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:14px}
+.assistant-msg{max-width:92%;padding:10px 12px;border:1px solid var(--border);border-radius:14px;background:var(--card);white-space:pre-wrap}
+.assistant-msg.user{align-self:flex-end;background:var(--blue-soft)}
+.assistant-msg.assistant{align-self:flex-start}
+.assistant-card{display:grid;gap:6px;padding:12px;border:1px solid var(--border);border-radius:14px;background:var(--surface-2);color:var(--text)}
+.assistant-card strong{color:var(--ink)}
+.assistant-card dl{display:grid;grid-template-columns:88px 1fr;gap:4px 8px;margin:0}
+.assistant-card dt{color:var(--muted);font-size:13px}
+.assistant-card dd{margin:0;font-weight:700}
+.assistant-card .actions{display:flex;gap:8px;flex-wrap:wrap}
+.assistant-card .actions button{min-height:44px}
+.assistant-card.is-saved{box-shadow:inset 4px 0 0 var(--success)}
+.assistant-card.is-cancelled{opacity:.72}
+.assistant-compose{border-top:1px solid var(--border)}
+.assistant-compose textarea{flex:1;min-height:44px;max-height:120px;resize:vertical;border:1px solid var(--input-border);border-radius:12px;background:var(--input-bg);color:var(--text);padding:10px 12px;font:inherit}
+.assistant-compose button{min-height:44px}
+.assistant-status{padding:0 14px 8px;color:var(--muted);font-size:13px;background:var(--card)}
+@media(min-width:800px){
+  .assistant-panel{inset:auto 16px 16px auto;width:min(440px,calc(100vw - 32px));height:min(720px,calc(100vh - 32px));border:1px solid var(--border);border-radius:18px;background:var(--card);overflow:hidden}
+}
+@media(max-width:799px){
+  body.assistant-open{overflow:hidden}
+}
 </style>
 </head>
 <body>
@@ -4506,7 +4534,7 @@ html[data-theme="dark"] .settings-toggle input:checked{background:#2f6fbc}
 </div>
   <header class="topbar">
     <div><h1>BowenBuilder</h1><small>Bowen & Bowen Homebuilders</small></div>
-    <div class="top-actions"><button id="logout" type="button">Sign out</button></div>
+    <div class="top-actions"><button id="openAssistant" type="button">Assistant</button><button id="logout" type="button">Sign out</button></div>
   </header>
   <nav class="tabs">
     <button class="tab active" data-view="subdivisions" type="button">Subdivisions</button>
@@ -5202,6 +5230,22 @@ html[data-theme="dark"] .settings-toggle input:checked{background:#2f6fbc}
     </section>
 
   </main>
+  <div id="assistantPanel" class="assistant-panel hidden" role="dialog" aria-modal="true" aria-labelledby="assistantTitle">
+    <div class="assistant-head">
+      <div>
+        <h2 id="assistantTitle">Assistant</h2>
+        <p>Nothing is saved until you press Confirm.</p>
+      </div>
+      <button id="assistantClose" class="secondary" type="button">Close</button>
+    </div>
+    <div id="assistantThread" class="assistant-thread" aria-live="polite"></div>
+    <div id="assistantStatus" class="assistant-status"></div>
+    <form id="assistantCompose" class="assistant-compose">
+      <textarea id="assistantInput" rows="2" placeholder="Schedule drywall on lot 87 Thursday morning"></textarea>
+      <button id="assistantMic" class="secondary hidden" type="button" aria-pressed="false">Mic</button>
+      <button id="assistantSend" class="primary" type="submit">Send</button>
+    </form>
+  </div>
 </section>
 
 
@@ -5842,12 +5886,22 @@ html[data-theme="dark"] .settings-toggle input:checked{background:#2f6fbc}
 
 <script>
 (async()=>{
+window.BowenAssistantHost={
+ applyAssistantProposal,
+ session:()=>ensureBowenBuilderSession({showAlert:false}),
+ dateLabel(iso){
+   if(!/^\d{4}-\d{2}-\d{2}$/.test(String(iso||'')))return '';
+   const [year,month,day]=iso.split('-').map(Number);
+   return new Date(Date.UTC(year,month-1,day,12)).toLocaleDateString('en-US',{timeZone:'America/New_York',weekday:'long',month:'long',day:'numeric',year:'numeric'});
+ },
+ timeLabel:scheduleAppointmentTimeLabel
+};
 const $=id=>document.getElementById(id);
 // Release version. Increase by 0.1 on every release and keep these three
 // labels identical: this constant, the bowenbuilder-version meta tag, and
 // the bbBuildVersion footer. Open tabs compare this constant with the
 // deployed meta tag.
-const BOWENBUILDER_VERSION='6.6';
+const BOWENBUILDER_VERSION='6.7';
 installBowenThemeControls();
 
 function outstandingItemStatus(item){
@@ -15310,36 +15364,42 @@ function scheduleMovePayload(item,newStartKey){
   appointment_time:item?.appointment_time??null
  };
 }
+async function persistScheduleMove(item,newStartKey){
+ const oldStart=itemStartKey(item);
+ if(!oldStart)throw new Error('This schedule item has no start date.');
+ if(newStartKey===oldStart)return {changed:false,item};
+ const moved=scheduleMovePayload(item,newStartKey);
+ const oldSnapshot={...item};
+ // Dates move as noon-UTC calendar days. appointment_time is not sent, so the
+ // stored Eastern time stays on the row.
+ const {data,error}=await db.rpc('bowenbuilder_move_schedule_item',{
+   p_item_id:item.id,
+   p_start:moved.p_start,
+   p_end:moved.p_end
+ });
+ if(error)throw error;
+ const idx=items.findIndex(x=>String(x.id)===String(item.id));
+ if(idx>=0)items[idx]=data;
+ else items.push(data);
+ await cleanupCalendarMarksForDeletedItem(oldSnapshot);
+ return {changed:true,item:data};
+}
 async function moveScheduleItemToDate(id,newStartKey){
  if(scheduleMoveBusy)return;
  const item=items.find(x=>String(x.id)===String(id));
  if(!item)return cancelScheduleMove();
  if(!requireEditPermission(subdivisionForLot(item.lot_id))){cancelScheduleMove();return}
  const oldStart=itemStartKey(item);
- const oldEnd=itemEndKey(item)||oldStart;
  if(!oldStart)return;
  if(newStartKey===oldStart){
    scheduleMoveItemId='';
    renderScheduleCalendar();
    return;
  }
- const moved=scheduleMovePayload(item,newStartKey);
- const oldSnapshot={...item};
  scheduleMoveBusy=true;
  renderScheduleMoveBanner();
  try{
-   // Dates move as noon-UTC calendar days. appointment_time is not sent, so the
-   // stored Eastern time stays on the row.
-   const {data,error}=await db.rpc('bowenbuilder_move_schedule_item',{
-     p_item_id:item.id,
-     p_start:moved.p_start,
-     p_end:moved.p_end
-   });
-   if(error)throw error;
-
-   const idx=items.findIndex(x=>String(x.id)===String(item.id));
-   if(idx>=0)items[idx]=data;
-   await cleanupCalendarMarksForDeletedItem(oldSnapshot);
+   await persistScheduleMove(item,newStartKey);
 
    scheduleSelectedDate=newStartKey;
    const d=dateFromKey(newStartKey);
@@ -19057,6 +19117,19 @@ async function portalScheduleHydrateMedia(root){
   holder.innerHTML=await portalScheduleMediaMarkup(item)||'<span class="muted">Attachments unavailable</span>';
  }
 }
+async function commitScheduleWrite({id,payload}){
+ const writeSchedule=()=>id
+   ? db.rpc('bowenbuilder_update_schedule_item',{p_item_id:id,p_payload:payload})
+   : db.from('schedule_items').insert(payload).select().single();
+ let result=await writeSchedule();
+ // If the token expired between the pre-save check and the database request,
+ // refresh once and retry the exact same write. Never retry more than once.
+ if(result.error && isBowenBuilderAuthOrRlsError(result.error)){
+   const refreshed=await ensureBowenBuilderSession({showAlert:false,forceRefresh:true});
+   if(refreshed)result=await writeSchedule();
+ }
+ return result;
+}
 async function saveSchedule(e){
  e.preventDefault();
 
@@ -19096,18 +19169,7 @@ async function saveSchedule(e){
    };
    if(!payload.name){alert('Please enter a schedule item name.');return}
 
-   const writeSchedule=()=>id
-     ? db.rpc('bowenbuilder_update_schedule_item',{p_item_id:id,p_payload:payload})
-     : db.from('schedule_items').insert(payload).select().single();
-
-   let result=await writeSchedule();
-
-   // If the token expired between the pre-save check and the database request,
-   // refresh once and retry the exact same write. Never retry more than once.
-   if(result.error && isBowenBuilderAuthOrRlsError(result.error)){
-     const refreshed=await ensureBowenBuilderSession({showAlert:false,forceRefresh:true});
-     if(refreshed)result=await writeSchedule();
-   }
+   const result=await commitScheduleWrite({id,payload});
 
    if(result.error){
      if(isBowenBuilderAuthOrRlsError(result.error)){
@@ -20831,6 +20893,103 @@ if($('myOutstandingLotPicker')) $('myOutstandingLotPicker').onclick=event=>{
   fillOutstandingAssigneeSelect(assigneeSubdivisionForOutstandingAdd(), $('myOutstandingAssignee'), {preferSelf:myOutstandingAddForMe});
 };
 
+async function ensureScheduleItemLoaded(id){
+ const existing=items.find(x=>String(x.id)===String(id));
+ if(existing)return existing;
+ const {data,error}=await db.from('schedule_items').select('*').eq('id',id).maybeSingle();
+ if(error||!data)throw new Error(error?.message||'That schedule item is no longer available.');
+ items.push(data);
+ return data;
+}
+async function refreshAfterAssistantWrite(){
+ const screen=currentScreen();
+ if(screen==='schedule'){
+   await refreshPreservingCalendar();
+   return;
+ }
+ const {data,error}=await db.from('schedule_items').select('*').order('starts_at');
+ if(!error&&data)items=data;
+ if(screen==='lot')showLot(true);
+ else if(screen==='lots'&&subdivisionViewMode==='agenda')renderSubdivisionAgenda();
+}
+async function applyAssistantProposal(proposal){
+ const session=await ensureBowenBuilderSession({showAlert:true});
+ if(!session)throw new Error('Your BowenBuilder session has expired. Sign in again. Nothing was saved.');
+ const lot=lots.find(row=>String(row.id)===String(proposal.lot_id));
+ const subdivisionId=lot?.subdivision_id||subdivisionForLot(proposal.lot_id);
+ if(!canEditSubdivision(subdivisionId))throw new Error('You do not have edit permission for this subdivision.');
+ let savedId=proposal.item_id||'';
+ if(proposal.kind==='create'){
+   const times=scheduleWriteTimes(proposal.start_date,proposal.end_date,proposal.appointment_time||'');
+   const payload={
+     lot_id:proposal.lot_id,
+     item_type:proposal.item_type,
+     name:proposal.name,
+     status:proposal.status,
+     crew:proposal.crew||'',
+     starts_at:times.starts_at,
+     ends_at:times.ends_at,
+     appointment_time:times.appointment_time,
+     location:proposal.location||'',
+     inspection_status:proposal.inspection_status,
+     notes:proposal.notes||''
+   };
+   const result=await commitScheduleWrite({id:'',payload});
+   if(result.error)throw new Error(result.error.message||'Could not add that schedule item.');
+   if(result.data){
+     savedId=result.data.id;
+     const index=items.findIndex(row=>String(row.id)===String(result.data.id));
+     if(index>=0)items[index]=result.data;
+     else items.push(result.data);
+   }
+ }else{
+   const item=await ensureScheduleItemLoaded(proposal.item_id);
+   if(proposal.kind==='move'){
+     const moved=await persistScheduleMove(item,proposal.start_date);
+     if(!moved.changed)throw new Error('That item is already on that day.');
+   }else if(proposal.kind==='reschedule'){
+     const times=scheduleWriteTimes(proposal.start_date,proposal.end_date,proposal.time_included?(proposal.appointment_time||''):scheduleAppointmentTimeValue(item.appointment_time));
+     const payload={
+       starts_at:times.starts_at,
+       ends_at:times.ends_at,
+       crew:proposal.crew||'',
+       status:proposal.status,
+       location:proposal.location||'',
+       inspection_status:proposal.inspection_status
+     };
+     if(proposal.time_included)payload.appointment_time=times.appointment_time;
+     const result=await commitScheduleWrite({id:item.id,payload});
+     if(result.error)throw new Error(result.error.message||'Could not reschedule that item.');
+     if(result.data){
+       const index=items.findIndex(row=>String(row.id)===String(item.id));
+       if(index>=0)items[index]=result.data;
+     }
+   }else if(proposal.kind==='add_note'){
+     const existing=String(item.notes||'').trim();
+     const note=String(proposal.notes||'').trim();
+     const result=await commitScheduleWrite({id:item.id,payload:{notes:existing?`${existing}\n${note}`:note}});
+     if(result.error)throw new Error(result.error.message||'Could not add that note.');
+     if(result.data){
+       const index=items.findIndex(row=>String(row.id)===String(item.id));
+       if(index>=0)items[index]=result.data;
+     }
+   }else{
+     throw new Error('That change is not supported.');
+   }
+ }
+ scheduleAlertsKick();
+ logBowenActivity(proposal.kind==='create'?'schedule_created':'schedule_updated',{
+   label:proposal.summary,
+   entityType:'schedule_item',
+   entityId:savedId,
+   subdivisionId,
+   lotId:proposal.lot_id,
+   force:true,
+   metadata:{source:'assistant',kind:proposal.kind,start_date:proposal.start_date}
+ });
+ await refreshAfterAssistantWrite();
+}
+
 })();
 
 
@@ -20851,9 +21010,10 @@ if($('myOutstandingLotPicker')) $('myOutstandingLotPicker').onclick=event=>{
 })();
 
 </script>
+<script src="/assistant-client.js"></script>
 
 <div id="bbBuildVersion" class="bb-build-version">
-  BowenBuilder 6.6</div>
+  BowenBuilder 6.7</div>
 
 
 
