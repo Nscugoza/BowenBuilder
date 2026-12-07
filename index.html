@@ -4220,6 +4220,7 @@ button.teams-file-row:hover{border-color:#bdccdd}
       <div class="lot-tabs">
         <button class="lot-tab active" data-lottab="overview" type="button">Overview</button>
         <button class="lot-tab" data-lottab="punchout" type="button">Punchout</button>
+        <button id="outstandingTab" class="lot-tab hidden" data-lottab="outstanding" type="button">Outstanding</button>
         <button class="lot-tab" data-lottab="files" type="button">Files</button>
         <button class="lot-tab" data-lottab="specs" type="button">Specifications</button>
         <button id="powerCompanyButton" class="power-company-trigger hidden" type="button">Power Company</button>
@@ -4227,7 +4228,7 @@ button.teams-file-row:hover{border-color:#bdccdd}
       <div id="specsPanel" class="hidden"><div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px"><div><strong>Lot Specifications</strong><div class="muted">View the current selections or switch to editing.</div></div><div style="display:flex;gap:8px"><button id="bbSpecsViewMode" class="primary" type="button">View</button><button id="bbSpecsEditMode" class="secondary" type="button">Edit</button></div></div><div id="bbLotSpecsReadOnly"></div><div id="bbLotSpecs" class="hidden"></div></div><div id="overviewPanel"><div id="lotSchedule" class="schedule-list"></div></div>
       <div id="punchoutPanel" class="hidden">
         <div class="toolbar">
-          <div><strong>Punchout Items</strong><div id="punchoutPanelNote" class="muted">Track corrections, notes, and jobsite photos. A photo is required when completing an item.</div></div>
+          <div><strong>Punchout Items</strong><div id="punchoutPanelNote" class="muted">Track corrections, notes, and jobsite photos. A photo is required when completing an item. Vendors can see open Punchout items in the portal.</div></div>
           <button id="addPunchout" class="primary" type="button">+ Add Punchout Item</button>
         </div>
         <div id="punchoutShareBar" class="punchout-share-bar hidden">
@@ -4239,6 +4240,13 @@ button.teams-file-row:hover{border-color:#bdccdd}
           </div>
         </div>
         <div id="punchoutList" class="punchout-list"></div>
+      </div>
+      <div id="outstandingPanel" class="hidden">
+        <div class="toolbar">
+          <div><strong>Outstanding Items</strong><div class="muted">Internal list for Punchout and the superintendent. Vendors do not see this. A photo is required to mark an item done, and the superintendent verifies it.</div></div>
+          <button id="addOutstanding" class="primary hidden" type="button">+ Add Outstanding Item</button>
+        </div>
+        <div id="outstandingList" class="punchout-list"></div>
       </div>
       <div id="filesPanel" class="hidden">
         <div class="teams-files-shell">
@@ -5032,18 +5040,6 @@ button.teams-file-row:hover{border-color:#bdccdd}
         <div class="muted">Loading Portal companies…</div>
       </div>
     </div>
-    <div id="punchoutOutstandingFields">
-      <label>Route To
-        <select id="punchoutAssignee">
-          <option value="">All Punchout people for this subdivision</option>
-        </select>
-        <span class="muted">Leave this on all Punchout people when more than one person covers the subdivision. One person is selected automatically.</span>
-      </label>
-      <label>Due Date
-        <input id="punchoutDue" type="date">
-        <span class="muted">Optional.</span>
-      </label>
-    </div>
     <label>Punchout Item
       <textarea id="punchoutText" rows="5" required placeholder="Describe the item that needs attention..."></textarea>
     </label>
@@ -5058,6 +5054,36 @@ button.teams-file-row:hover{border-color:#bdccdd}
   </form>
 </dialog>
 
+
+<dialog id="outstandingDialog">
+  <form id="outstandingForm" class="sheet">
+    <div class="dialog-head">
+      <h2>Add Outstanding Item</h2>
+      <button id="outstandingX" class="xbtn" type="button">×</button>
+    </div>
+    <p class="muted">This stays inside BowenBuilder. The vendor portal does not show it. Punchout marks it done with a photo, then the superintendent verifies it.</p>
+    <label>Trade
+      <input id="outstandingTrade" type="text" maxlength="80" placeholder="Optional">
+    </label>
+    <label>Route To
+      <select id="outstandingAssignee">
+        <option value="">All Punchout people for this subdivision</option>
+      </select>
+      <span class="muted">One Punchout person is selected automatically. Leave this on everyone when several people cover the subdivision.</span>
+    </label>
+    <label>Due Date
+      <input id="outstandingDue" type="date">
+      <span class="muted">Optional.</span>
+    </label>
+    <label>Item
+      <textarea id="outstandingText" rows="5" required placeholder="Describe what still needs attention..."></textarea>
+    </label>
+    <div class="actions">
+      <button id="outstandingCancel" class="secondary" type="button">Cancel</button>
+      <button id="outstandingSave" class="primary" type="submit">Save Outstanding Item</button>
+    </div>
+  </form>
+</dialog>
 
 <dialog id="punchoutVendorDialog">
   <div class="sheet">
@@ -9221,6 +9247,8 @@ async function resetCrewQr(){
 
 let subdivisions=[],lots=[],items=[],punchouts=[],punchoutPhotos=[],punchoutCompanyAssignments=[],profiles=[],planCrewLinks=[],selectedPunchouts=new Set(),currentSubdivision=null,currentLot=null;
 let subdivisionRoleAssignments=[];
+let outstandingItems=[];
+let outstandingPhotos=[];
 let outstandingSchemaReady=false;
 let subdivisionRolesReady=false;
 const punchoutVendorOptionsCache=new Map();
@@ -9754,13 +9782,32 @@ async function refreshSubdivisionRoles(){
  subdivisionRoleAssignments=error?[]:(data||[]);
  return !error;
 }
+function canViewOutstanding(subdivisionId){
+ return outstandingSchemaReady && (isBowenBuilderAdmin() || isSubdivisionRole(subdivisionId,'punchout') || isSubdivisionRole(subdivisionId,'superintendent'));
+}
+function canAddOutstanding(subdivisionId){
+ if(!outstandingSchemaReady) return false;
+ if(isBowenBuilderAdmin()) return true;
+ return canPunchoutAdd(subdivisionId) && currentMembershipPermissions.some(row=>String(row.subdivision_id)===String(subdivisionId));
+}
+async function loadOutstandingItems(){
+ const {data,error}=await db.from('outstanding_items').select('*').order('created_at',{ascending:false});
+ if(error){
+   outstandingSchemaReady=false;
+   outstandingItems=[];
+   outstandingPhotos=[];
+   return;
+ }
+ outstandingSchemaReady=true;
+ outstandingItems=data||[];
+ const photos=await db.from('outstanding_photos').select('*').order('created_at');
+ outstandingPhotos=photos.error?[]:(photos.data||[]);
+}
 function updateMyItemsTab(){
  const tab=$('myItemsTab');
  if(!tab) return;
  const show=isBowenBuilderAdmin()
-   || subdivisionRoleAssignments.some(row=>String(row.user_id)===String(currentAuthUserId))
-   || punchouts.some(item=>String(item.assigned_to||'')===String(currentAuthUserId))
-   || currentMembershipPermissions.some(row=>row.can_punchout_edit||row.can_punchout_add);
+   || subdivisionRoleAssignments.some(row=>String(row.user_id)===String(currentAuthUserId) && (row.role==='punchout' || row.role==='superintendent'));
  tab.classList.toggle('hidden',!show);
 }
 function openOutstandingDeepLink(){
@@ -9780,7 +9827,7 @@ function openOutstandingDeepLink(){
  currentLot=lot.id;
  showLot();
  requestAnimationFrame(()=>{
-   document.querySelector('.lot-tab[data-lottab="punchout"]')?.click();
+   document.querySelector('.lot-tab[data-lottab="outstanding"]')?.click();
  });
  params.delete('open_lot');
  params.delete('open_item');
@@ -9791,9 +9838,10 @@ function openOutstandingDeepLink(){
 function outstandingMineOpen(item){
  if(outstandingItemStatus(item)!=='open') return false;
  const subdivisionId=subdivisionForLot(item.lot_id);
+ if(!isSubdivisionPunchout(subdivisionId) && !isBowenBuilderAdmin()) return false;
  if(String(item.assigned_to||'')===String(currentAuthUserId)) return true;
  if(item.assigned_to) return false;
- return isSubdivisionPunchout(subdivisionId) || (!subdivisionRolesReady && canPunchoutEdit(subdivisionId));
+ return isSubdivisionPunchout(subdivisionId);
 }
 function outstandingMineVerify(item){
  if(outstandingItemStatus(item)!=='done') return false;
@@ -9810,8 +9858,8 @@ function renderMyOutstanding(){
    root.innerHTML='<div class="card muted">Outstanding routing turns on after the BowenBuilder 6.4 database update. Punchout on each lot still works the way it does today.</div>';
    return;
  }
- const openItems=punchouts.filter(outstandingMineOpen).sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
- const verifyItems=punchouts.filter(outstandingMineVerify).sort((a,b)=>new Date(b.completed_at||b.created_at||0)-new Date(a.completed_at||a.created_at||0));
+ const openItems=outstandingItems.filter(outstandingMineOpen).sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
+ const verifyItems=outstandingItems.filter(outstandingMineVerify).sort((a,b)=>new Date(b.completed_at||b.created_at||0)-new Date(a.completed_at||a.created_at||0));
  if(summary){
    summary.textContent=`${openItems.length} open for you · ${verifyItems.length} awaiting your verification`;
  }
@@ -9835,8 +9883,7 @@ function renderMyOutstanding(){
      </div>
    </article>`;
  };
- const reachableOpen=punchouts.some(item=>outstandingItemStatus(item)==='open' && (canPunchoutEdit(subdivisionForLot(item.lot_id))||canPunchoutAdd(subdivisionForLot(item.lot_id))));
- const openHtml=openItems.length?openItems.map(item=>card(item,'open')).join(''):`<div class="card muted">No open items are routed to you.${reachableOpen?' Open items are still on each lot until an administrator assigns Punchout people for that subdivision.':''}</div>`;
+ const openHtml=openItems.length?openItems.map(item=>card(item,'open')).join(''):'<div class="card muted">No open outstanding items are routed to you.</div>';
  const verifyHtml=verifyItems.length?verifyItems.map(item=>card(item,'verify')).join(''):'';
  root.innerHTML=`<section class="my-outstanding-group"><h3>To do</h3>${openHtml}</section>`
    +(verifyItems.length?`<section class="my-outstanding-group"><h3>Awaiting your verification</h3>${verifyHtml}</section>`:'');
@@ -9847,7 +9894,7 @@ function renderMyOutstanding(){
      currentSubdivision=lot.subdivision_id;
      currentLot=lot.id;
      showLot();
-     requestAnimationFrame(()=>document.querySelector('.lot-tab[data-lottab="punchout"]')?.click());
+     requestAnimationFrame(()=>document.querySelector('.lot-tab[data-lottab="outstanding"]')?.click());
    };
  });
  root.querySelectorAll('[data-my-verify]').forEach(btn=>btn.onclick=()=>verifyOutstandingItem(btn.dataset.myVerify));
@@ -9864,38 +9911,191 @@ function showMyOutstanding(){
 }
 async function applyOutstandingRow(row){
  if(!row?.id) return;
- const index=punchouts.findIndex(item=>String(item.id)===String(row.id));
- if(index>=0) punchouts[index]={...punchouts[index],...row};
- else punchouts.unshift(row);
- if(currentScreen()==='lot' && String(row.lot_id)===String(currentLot)) await renderPunchout(currentLot);
+ const index=outstandingItems.findIndex(item=>String(item.id)===String(row.id));
+ if(index>=0) outstandingItems[index]={...outstandingItems[index],...row};
+ else outstandingItems.unshift(row);
+ if(currentScreen()==='lot' && String(row.lot_id)===String(currentLot)) await renderOutstanding(currentLot);
  if(currentScreen()==='myitems') renderMyOutstanding();
- if(currentScreen()==='lots') showLots();
+ if(currentScreen()==='lots' || currentScreen()==='subdivisions'){
+   if(currentScreen()==='lots') showLots();
+   else showSubs();
+ }
 }
 async function verifyOutstandingItem(id){
  const {data,error}=await db.rpc('bowenbuilder_verify_outstanding_item',{p_item_id:id});
  if(error){alert(error.message);return}
  const row=Array.isArray(data)?data[0]:data;
- await applyOutstandingRow(row||{id,status:'verified',completed:true});
- const item=punchouts.find(entry=>String(entry.id)===String(id));
- logBowenActivity('outstanding_verified',{label:`Verified outstanding item: ${item?.description||'item'}`,entityType:'punchout_item',entityId:id,subdivisionId:subdivisionForLot(item?.lot_id),lotId:item?.lot_id||null,force:true});
+ await applyOutstandingRow(row||{id,status:'verified'});
+ const item=outstandingItems.find(entry=>String(entry.id)===String(id));
+ logBowenActivity('outstanding_verified',{label:`Verified outstanding item: ${item?.description||'item'}`,entityType:'outstanding_item',entityId:id,subdivisionId:subdivisionForLot(item?.lot_id),lotId:item?.lot_id||null,force:true});
 }
 async function returnOutstandingItem(id){
  const {data,error}=await db.rpc('bowenbuilder_return_outstanding_item',{p_item_id:id});
  if(error){alert(error.message);return}
  const row=Array.isArray(data)?data[0]:data;
- await applyOutstandingRow(row||{id,status:'open',completed:false,completed_at:null,completed_by:null,verified_at:null,verified_by:null});
- const item=punchouts.find(entry=>String(entry.id)===String(id));
- logBowenActivity('outstanding_returned',{label:`Sent outstanding item back: ${item?.description||'item'}`,entityType:'punchout_item',entityId:id,subdivisionId:subdivisionForLot(item?.lot_id),lotId:item?.lot_id||null,force:true});
+ await applyOutstandingRow(row||{id,status:'open',completed_at:null,completed_by:null,verified_at:null,verified_by:null});
+ const item=outstandingItems.find(entry=>String(entry.id)===String(id));
+ logBowenActivity('outstanding_returned',{label:`Sent outstanding item back: ${item?.description||'item'}`,entityType:'outstanding_item',entityId:id,subdivisionId:subdivisionForLot(item?.lot_id),lotId:item?.lot_id||null,force:true});
 }
-function fillPunchoutAssigneeSelect(subdivisionId){
- const select=$('punchoutAssignee');
+function fillOutstandingAssigneeSelect(subdivisionId){
+ const select=$('outstandingAssignee');
  if(!select) return;
  const people=punchoutPeopleFor(subdivisionId);
- const options=['<option value="">All Punchout people for this subdivision</option>']
-   .concat(people.map(person=>`<option value="${esc(person.user_id)}">${esc(profileName(person.user_id))}</option>`));
- select.innerHTML=options.join('');
- if(people.length===1) select.value=people[0].user_id;
- else select.value='';
+ select.innerHTML=['<option value="">All Punchout people for this subdivision</option>']
+   .concat(people.map(person=>`<option value="${esc(person.user_id)}">${esc(profileName(person.user_id))}</option>`))
+   .join('');
+ select.value=people.length===1?people[0].user_id:'';
+}
+async function signedOutstandingUrl(path){
+ if(!path) return '';
+ const {data,error}=await db.storage.from('outstanding-photos').createSignedUrl(path,3600);
+ if(error) return '';
+ return data?.signedUrl||'';
+}
+async function renderOutstanding(lotId){
+ const root=$('outstandingList');
+ if(!root) return;
+ const subdivisionId=subdivisionForLot(lotId);
+ if(!canViewOutstanding(subdivisionId) && !canAddOutstanding(subdivisionId)){
+   root.innerHTML='';
+   return;
+ }
+ if(!canViewOutstanding(subdivisionId)){
+   root.innerHTML='<div class="card muted">You can add an outstanding item. Punchout and the superintendent are the only people who can see the list.</div>';
+   return;
+ }
+ const list=outstandingItems
+   .filter(item=>String(item.lot_id)===String(lotId))
+   .sort((a,b)=>{
+     const rank={open:0,done:1,verified:2};
+     const diff=(rank[outstandingItemStatus(a)]??9)-(rank[outstandingItemStatus(b)]??9);
+     if(diff) return diff;
+     return new Date(b.created_at||0)-new Date(a.created_at||0);
+   });
+ if(!list.length){
+   root.innerHTML='<div class="card punchout-empty">No outstanding items yet.</div>';
+   return;
+ }
+ const cards=await Promise.all(list.map(async item=>{
+   const status=outstandingItemStatus(item);
+   const label=status==='done'?'Awaiting verify':status==='verified'?'Verified':'Open';
+   const photos=outstandingPhotos.filter(photo=>String(photo.outstanding_item_id)===String(item.id));
+   const urls=await Promise.all(photos.map(async photo=>({url:await signedOutstandingUrl(photo.storage_path)})));
+   const due=item.due_on?`Due ${new Date(item.due_on+'T12:00:00').toLocaleDateString()}`:'';
+   const routed=item.assigned_to?`Routed to ${profileName(item.assigned_to)}`:'Routed to all Punchout people';
+   return `<div class="punchout-card ${status==='verified'?'completed':''}">
+     <div class="punchout-topline-main">
+       <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">
+         <div>
+           ${item.trade_category?`<div class="punchout-trade-badge">${esc(item.trade_category)}</div>`:''}
+           <div class="punchout-text">${esc(item.description)}</div>
+         </div>
+         <span class="outstanding-badge ${esc(status)}">${esc(label)}</span>
+       </div>
+       ${urls.some(photo=>photo.url)?`<div class="punchout-gallery">${urls.filter(photo=>photo.url).map(photo=>`<img class="punchout-photo" src="${photo.url}" alt="Outstanding item photo">`).join('')}</div>`:''}
+     </div>
+     <div class="punchout-meta">
+       <span class="muted">Added by <strong>${esc(profileName(item.created_by))}</strong><br>${esc(routed)}${due?`<br>${esc(due)}`:''}</span>
+       <div class="punchout-actions">
+         ${status==='open' && (isBowenBuilderAdmin()||isSubdivisionPunchout(subdivisionId))?`<button class="complete-btn" type="button" data-outstanding-done="${item.id}">Mark Done + Photo</button>`:''}
+         ${status==='done' && canVerifyOutstanding(subdivisionId)?`<button class="primary" type="button" data-verify-outstanding="${item.id}">Verify</button><button class="secondary" type="button" data-return-outstanding="${item.id}">Send Back</button>`:''}
+         ${status==='verified' && canVerifyOutstanding(subdivisionId)?`<button class="secondary" type="button" data-return-outstanding="${item.id}">Send Back</button>`:''}
+       </div>
+     </div>
+   </div>`;
+ }));
+ root.innerHTML=cards.join('');
+ root.querySelectorAll('[data-outstanding-done]').forEach(btn=>btn.onclick=()=>markOutstandingDone(btn.dataset.outstandingDone,btn));
+ root.querySelectorAll('[data-verify-outstanding]').forEach(btn=>btn.onclick=()=>verifyOutstandingItem(btn.dataset.verifyOutstanding));
+ root.querySelectorAll('[data-return-outstanding]').forEach(btn=>btn.onclick=()=>returnOutstandingItem(btn.dataset.returnOutstanding));
+}
+function openOutstandingDialog(){
+ if(!canAddOutstanding(subdivisionForLot(currentLot))){
+   alert('You do not have permission to add outstanding items in this subdivision.');
+   return;
+ }
+ $('outstandingForm')?.reset();
+ fillOutstandingAssigneeSelect(subdivisionForLot(currentLot));
+ $('outstandingDialog')?.showModal();
+}
+async function saveOutstanding(event){
+ event.preventDefault();
+ const subdivisionId=subdivisionForLot(currentLot);
+ if(!canAddOutstanding(subdivisionId))return;
+ const description=$('outstandingText')?.value.trim()||'';
+ if(!description){alert('Describe the outstanding item.');return}
+ const save=$('outstandingSave');
+ if(save){save.disabled=true;save.textContent='Saving...';}
+ const assignee=$('outstandingAssignee')?.value||null;
+ const due=$('outstandingDue')?.value||null;
+ const {data,error}=await db.rpc('bowenbuilder_add_outstanding_item',{
+   p_lot_id:currentLot,
+   p_description:description,
+   p_trade:$('outstandingTrade')?.value.trim()||null,
+   p_assigned_to:assignee,
+   p_due_on:due
+ });
+ if(save){save.disabled=false;save.textContent='Save Outstanding Item';}
+ if(error){alert(error.message);return}
+ $('outstandingDialog')?.close();
+ const row=Array.isArray(data)?data[0]:data;
+ if(row && canViewOutstanding(subdivisionId)) await applyOutstandingRow(row);
+ else alert('Saved. Punchout and the superintendent can see it. The vendor portal cannot.');
+ logBowenActivity('outstanding_added',{label:`Added outstanding item: ${description}`,entityType:'outstanding_item',entityId:row?.id||null,subdivisionId,lotId:currentLot,force:true});
+}
+async function markOutstandingDone(id,triggerButton){
+ const item=outstandingItems.find(row=>String(row.id)===String(id));
+ if(!item) return;
+ const subdivisionId=subdivisionForLot(item.lot_id);
+ if(!isBowenBuilderAdmin() && !isSubdivisionPunchout(subdivisionId)){
+   alert('Only Punchout can mark this item done.');
+   return;
+ }
+ const input=document.createElement('input');
+ input.type='file';
+ input.accept='image/*';
+ input.style.position='fixed';
+ input.style.left='-9999px';
+ document.body.appendChild(input);
+ input.onchange=async()=>{
+   const photo=input.files?.[0];
+   input.remove();
+   if(!photo) return;
+   if(photo.size>8*1024*1024){alert('Keep the photo under 8 MB.');return}
+   if(triggerButton){triggerButton.disabled=true;triggerButton.textContent='Uploading Photo...';}
+   const ext=(photo.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
+   const fileId=crypto.randomUUID?crypto.randomUUID():`${Date.now()}`;
+   const photoPath=`${item.lot_id}/${item.id}/completion-${fileId}.${ext}`;
+   try{
+     const {error:uploadError}=await db.storage.from('outstanding-photos').upload(photoPath,photo,{
+       cacheControl:'3600',
+       upsert:false,
+       contentType:photo.type||undefined
+     });
+     if(uploadError) throw uploadError;
+     const {data:photoRow,error:photoError}=await db.from('outstanding_photos').insert({
+       outstanding_item_id:item.id,
+       storage_path:photoPath
+     }).select().single();
+     if(photoError){
+       await db.storage.from('outstanding-photos').remove([photoPath]);
+       throw photoError;
+     }
+     const {data:updated,error:updateError}=await db.from('outstanding_items').update({status:'done'}).eq('id',item.id).select().single();
+     if(updateError){
+       if(photoRow?.id) await db.from('outstanding_photos').delete().eq('id',photoRow.id);
+       await db.storage.from('outstanding-photos').remove([photoPath]);
+       throw updateError;
+     }
+     if(photoRow) outstandingPhotos.push(photoRow);
+     await applyOutstandingRow(updated||{...item,status:'done'});
+     logBowenActivity('outstanding_done',{label:`Marked outstanding item done: ${item.description||'item'}`,entityType:'outstanding_item',entityId:item.id,subdivisionId,lotId:item.lot_id,force:true});
+   }catch(err){
+     alert(err?.message||'The item was not marked done.');
+     if(triggerButton){triggerButton.disabled=false;triggerButton.textContent='Mark Done + Photo';}
+   }
+ };
+ input.click();
 }
 function subdivisionForLot(lotId){return lots.find(l=>l.id===lotId)?.subdivision_id||null}
 function requireEditPermission(subdivisionId=currentSubdivision){
@@ -10041,6 +10241,7 @@ function scheduleRealtimeReload(){
     profiles=pr||[];
     currentSubdivision=keepSub;
     currentLot=keepLot;
+    await loadOutstandingItems();
 
     if(screen==='lot' && currentLot && lots.some(x=>x.id===currentLot)){
       showLot(true);
@@ -10075,6 +10276,8 @@ function startRealtimeUpdates(){
     .on('postgres_changes',{event:'*',schema:'public',table:'punchout_items'},handlePunchoutRealtime)
     .on('postgres_changes',{event:'*',schema:'public',table:'punchout_photos'},handlePunchoutPhotosRealtime)
     .on('postgres_changes',{event:'*',schema:'public',table:'punchout_vendor_companies'},scheduleRealtimeReload)
+    .on('postgres_changes',{event:'*',schema:'public',table:'outstanding_items'},scheduleRealtimeReload)
+    .on('postgres_changes',{event:'*',schema:'public',table:'outstanding_photos'},scheduleRealtimeReload)
     .subscribe();
 }
 
@@ -10489,11 +10692,8 @@ async function load(){
  ]);
  if(se||le||ie||pe||ppe||pae||pre||mpe||pcle){alert((se||le||ie||pe||ppe||pae||pre||mpe||pcle).message);return}
  subdivisions=s||[];lots=l||[];items=i||[];punchouts=p||[];punchoutPhotos=pp||[];punchoutCompanyAssignments=parsePunchoutAssignmentData(pa);profiles=pr||[];currentMembershipPermissions=mp||[];planCrewLinks=pcl||[];
- outstandingSchemaReady=punchouts.some(row=>Object.prototype.hasOwnProperty.call(row,'status'));
- if(!outstandingSchemaReady){
-   const probe=await db.from('punchout_items').select('status').limit(1);
-   outstandingSchemaReady=!probe.error;
- }
+ await refreshSubdivisionRoles();
+ await loadOutstandingItems();
  const staffNames=await db.rpc('bowenbuilder_visible_staff');
  if(!staffNames.error && Array.isArray(staffNames.data)){
    const byId=new Map(profiles.map(person=>[person.id,person]));
@@ -10504,7 +10704,6 @@ async function load(){
    });
    profiles=[...byId.values()];
  }
- await refreshSubdivisionRoles();
  updateMyItemsTab();
  if(!openOutstandingDeepLink()) showSubs();
  refreshPushPrompt();
@@ -10749,7 +10948,7 @@ function showSubs(){
  $('subdivisionsView').classList.remove('hidden');$('heroTitle').textContent='Subdivisions';$('heroSub').textContent='Choose a subdivision to view its lots.';updateHeroSiteMap(null);
  $('subdivisionGrid').innerHTML=subdivisions.map(s=>{
    const lotIds=lots.filter(l=>l.subdivision_id===s.id).map(l=>l.id);
-   const counts=outstandingCounts(punchouts.filter(p=>lotIds.includes(p.lot_id)));
+   const counts=outstandingCounts(outstandingItems.filter(p=>lotIds.includes(p.lot_id)));
    const countText=outstandingCountText(counts);
    return `<button class="card click-card sub-card" data-sub="${s.id}"><div><span class="pill">Subdivision</span><h3>${esc(s.name)}</h3></div><div><div class="muted">${lots.filter(l=>l.subdivision_id===s.id).length} lots</div>${countText?`<div class="outstanding-counts">${esc(countText)}</div>`:''}</div></button>`;
  }).join('');
@@ -10913,7 +11112,7 @@ function renderSubdivisionAgenda(){
 }
 function subdivisionOpenPunchoutItems(){
  const lotIds=new Set(lots.filter(l=>l.subdivision_id===currentSubdivision).map(l=>String(l.id)));
- return punchouts.filter(p=>lotIds.has(String(p.lot_id)) && outstandingItemStatus(p)!=='verified');
+ return punchouts.filter(p=>lotIds.has(String(p.lot_id)) && !p.completed);
 }
 
 function renderSubdivisionPunchout(){
@@ -10938,9 +11137,8 @@ function renderSubdivisionPunchout(){
 
  if(summary){
    const lotCount=groups.length;
-   const counts=outstandingCounts(openItems);
-   const countText=outstandingCountText(counts)||'0 open';
-   summary.textContent=`${countText} across ${lotCount} lot${lotCount===1?'':'s'}`;
+   const itemCount=openItems.length;
+   summary.textContent=`${itemCount} open Punchout item${itemCount===1?'':'s'} across ${lotCount} lot${lotCount===1?'':'s'}`;
  }
 
  if(!groups.length){
@@ -10954,12 +11152,9 @@ function renderSubdivisionPunchout(){
      const photoCount=punchoutPhotos.filter(ph=>String(ph.punchout_item_id)===String(p.id)).length;
      const addedBy=profileName(p.created_by);
      const addedDate=p.created_at?new Date(p.created_at).toLocaleDateString():'';
-     const itemStatus=outstandingItemStatus(p);
-     const statusLabel=itemStatus==='done'?'Awaiting verify':itemStatus==='verified'?'Verified':'Open';
      return `<div class="subdivision-punchout-item">
        ${p.trade_category?`<div class="punchout-trade-badge">${esc(p.trade_category)}</div>`:''}
        <div class="subdivision-punchout-description">${esc(p.description||'Punchout item')}</div>
-       <div class="outstanding-badge ${esc(itemStatus)}">${esc(statusLabel)}</div>
        ${punchoutCompanyBadgesMarkup(p.id)}
        <div class="subdivision-punchout-item-meta">
          ${addedBy?`<span>Added by ${esc(addedBy)}</span>`:''}
@@ -10975,7 +11170,7 @@ function renderSubdivisionPunchout(){
          <div class="subdivision-punchout-lot-name">${esc(lot.lot_name||'Lot')}</div>
          ${lot.address?`<div class="subdivision-punchout-lot-address">${esc(lot.address)}</div>`:''}
        </div>
-       <div class="subdivision-punchout-count">${esc(outstandingCountText(outstandingCounts(lotItems))||`${lotItems.length} open`)}</div>
+       <div class="subdivision-punchout-count">${lotItems.length} open</div>
      </div>
      <div class="subdivision-punchout-items">${itemsHtml}</div>
      <div class="subdivision-punchout-lot-actions">
@@ -12308,7 +12503,7 @@ function showLots(){
     <div class="muted">${esc(l.plan_name||'Plan not added')}</div>
     <div class="muted" style="margin-top:8px"><strong>Included Options:</strong>${includedOptionsBullets(l.included_options)}</div>
     <div class="muted" style="margin-top:10px">${items.filter(i=>i.lot_id===l.id).length} schedule items</div>
-    ${outstandingCountText(outstandingCounts(punchouts.filter(p=>p.lot_id===l.id)))?`<div class="outstanding-counts">${esc(outstandingCountText(outstandingCounts(punchouts.filter(p=>p.lot_id===l.id))))}</div>`:''}
+    ${outstandingCountText(outstandingCounts(outstandingItems.filter(p=>p.lot_id===l.id)))?`<div class="outstanding-counts">${esc(outstandingCountText(outstandingCounts(outstandingItems.filter(p=>p.lot_id===l.id))))}</div>`:''}
   </button>
 </div>`).join('');
 
@@ -12662,12 +12857,10 @@ async function renderPunchout(lotId){
   const list=punchouts
     .filter(p=>p.lot_id===lotId)
     .sort((a,b)=>{
-      const rank={open:0,done:1,verified:2};
-      const diff=(rank[outstandingItemStatus(a)]??9)-(rank[outstandingItemStatus(b)]??9);
-      if(diff) return diff;
+      if(!!a.completed!==!!b.completed) return a.completed?1:-1;
       return new Date(b.created_at||0)-new Date(a.created_at||0);
     });
-  selectedPunchouts=new Set([...selectedPunchouts].filter(id=>list.some(p=>p.id===id && outstandingItemStatus(p)==='open')));
+  selectedPunchouts=new Set([...selectedPunchouts].filter(id=>list.some(p=>p.id===id && !p.completed)));
 
   if(!list.length){
     root.innerHTML='<div class="card punchout-empty">No punchout items yet. Tap <strong>Add Punchout Item</strong> to create one.</div>';
@@ -12684,17 +12877,14 @@ async function renderPunchout(lotId){
       url:await signedPunchoutUrl(ph.storage_path)
     })));
     const created=p.created_at?new Date(p.created_at).toLocaleDateString():'';
-    const itemStatus=outstandingItemStatus(p);
-    const status=itemStatus==='done'?'Awaiting verify':itemStatus==='verified'?'Verified':'Open';
+    const status=p.completed?'Completed':'Open';
     const subdivisionId=subdivisionForLot(p.lot_id);
     const canAssign=canPunchoutEdit(subdivisionId);
     const assignmentRows=punchoutAssignmentsFor(p.id);
-    const dueLabel=p.due_on?`Due ${new Date(p.due_on+'T12:00:00').toLocaleDateString()}`:'';
-    const assigneeLabel=outstandingSchemaReady?(p.assigned_to?`Routed to ${profileName(p.assigned_to)}`:'Routed to all Punchout people'):'';
 
-    return `<div class="punchout-card ${itemStatus==='verified'?'completed':''}" data-punchout="${p.id}">
+    return `<div class="punchout-card ${p.completed?'completed':''}" data-punchout="${p.id}">
       <div class="punchout-topline">
-        ${itemStatus==='open'?`<input class="punchout-select" type="checkbox" data-select-punchout="${p.id}" ${selectedPunchouts.has(p.id)?'checked':''} aria-label="Select punchout item">`:''}
+        ${p.completed?'':`<input class="punchout-select" type="checkbox" data-select-punchout="${p.id}" ${selectedPunchouts.has(p.id)?'checked':''} aria-label="Select punchout item">`}
         <div class="punchout-topline-main">
           <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap">
             <div style="min-width:0;flex:1">
@@ -12702,7 +12892,7 @@ async function renderPunchout(lotId){
               <div class="punchout-text">${esc(p.description)}</div>
               ${punchoutCompanyBadgesMarkup(p.id,{showUnassigned:true})}
             </div>
-            <span class="punchout-status ${itemStatus==='verified'?'completed':''} outstanding-badge ${esc(itemStatus)}">${esc(status)}</span>
+            <span class="punchout-status ${p.completed?'completed':''}">${status}</span>
           </div>
           ${urls.some(x=>x.url)?(()=>{
           const visibleUrls=urls.filter(x=>x.url);
@@ -12722,17 +12912,13 @@ async function renderPunchout(lotId){
       <div class="punchout-meta">
         <span class="muted">
           Added by <strong>${esc(profileName(p.created_by))}</strong>${created?' · '+esc(created):''}
-          ${assigneeLabel?`<br>${esc(assigneeLabel)}`:''}
-          ${dueLabel?`<br>${esc(dueLabel)}`:''}
-          ${itemStatus!=='open'?`<br>${itemStatus==='verified'?'Verified':'Marked done'} by <strong>${esc(profileName(itemStatus==='verified'?(p.verified_by||p.completed_by):p.completed_by))}</strong>`:''}
+          ${p.completed?`<br>Completed by <strong>${esc(profileName(p.completed_by))}</strong>${p.completed_at?' · '+esc(new Date(p.completed_at).toLocaleDateString()):''}`:''}
         </span>
         <div class="punchout-actions">
           <button class="share-btn" type="button" data-text-punchout="${p.id}">Text</button>
           <button class="share-btn" type="button" data-email-punchout="${p.id}">Email</button>
           ${canAssign?`<button class="secondary" type="button" data-assign-punchout="${p.id}">${assignmentRows.length?'Edit Vendor':'Assign Vendor'}</button>`:''}
-          ${itemStatus==='done' && canVerifyOutstanding(subdivisionId)?`<button class="primary" type="button" data-verify-outstanding="${p.id}">Verify</button><button class="secondary" type="button" data-return-outstanding="${p.id}">Send Back</button>`:''}
-          ${itemStatus==='verified' && canVerifyOutstanding(subdivisionId)?`<button class="secondary" type="button" data-return-outstanding="${p.id}">Send Back</button>`:''}
-          ${canPunchoutEdit(subdivisionId)?`<button class="${itemStatus==='open'?'complete-btn':'reopen-btn'}" type="button" data-toggle-punchout="${p.id}">${itemStatus==='open'?(outstandingSchemaReady?'Mark Done + Photo':'Complete + Photo'):'Reopen'}</button>`:''}
+          ${canPunchoutEdit(subdivisionId)?`<button class="${p.completed?'reopen-btn':'complete-btn'}" type="button" data-toggle-punchout="${p.id}">${p.completed?'Reopen':'Complete + Photo'}</button>`:''}
           ${canPunchoutDelete(subdivisionId)?`<button class="secondary danger" type="button" data-delete-punchout="${p.id}">Delete</button>`:''}
         </div>
       </div>
@@ -12768,12 +12954,6 @@ async function renderPunchout(lotId){
   });
   root.querySelectorAll('[data-delete-punchout]').forEach(btn=>{
     btn.onclick=()=>deletePunchoutItem(btn.dataset.deletePunchout);
-  });
-  root.querySelectorAll('[data-verify-outstanding]').forEach(btn=>{
-    btn.onclick=()=>verifyOutstandingItem(btn.dataset.verifyOutstanding);
-  });
-  root.querySelectorAll('[data-return-outstanding]').forEach(btn=>{
-    btn.onclick=()=>returnOutstandingItem(btn.dataset.returnOutstanding);
   });
 
   updatePunchoutShareBar();
@@ -13238,28 +13418,17 @@ async function togglePunchoutComplete(id,triggerButton=null){
 
   // Reopening does not require a photo.
   if(item.completed){
-    const reopenPatch={
+    const {error}=await db.from('punchout_items').update({
       completed:false,
       completed_at:null,
       completed_by:null
-    };
-    if(outstandingSchemaReady){
-      reopenPatch.status='open';
-      reopenPatch.verified_at=null;
-      reopenPatch.verified_by=null;
-    }
-    const {error}=await db.from('punchout_items').update(reopenPatch).eq('id',id);
+    }).eq('id',id);
 
     if(error){alert(error.message);return}
 
     item.completed=false;
     item.completed_at=null;
     item.completed_by=null;
-    if(outstandingSchemaReady){
-      item.status='open';
-      item.verified_at=null;
-      item.verified_by=null;
-    }
     logBowenActivity('punchout_reopened',{label:`Reopened punchout: ${item.description||'item'}`,entityType:'punchout_item',entityId:item.id,subdivisionId:subdivisionForLot(item.lot_id),lotId:item.lot_id,force:true});
     await renderPunchout(currentLot);
     return;
@@ -13333,17 +13502,11 @@ async function togglePunchoutComplete(id,triggerButton=null){
 
       const completedAt=new Date().toISOString();
       const completedBy=user?.id||null;
-      const completedPatch={
+      const {error:updateError}=await db.from('punchout_items').update({
         completed:true,
         completed_at:completedAt,
         completed_by:completedBy
-      };
-      if(outstandingSchemaReady && outstandingItemStatus(item)!=='verified'){
-        completedPatch.status='done';
-        completedPatch.verified_at=null;
-        completedPatch.verified_by=null;
-      }
-      const {error:updateError}=await db.from('punchout_items').update(completedPatch).eq('id',id);
+      }).eq('id',id);
 
       if(updateError){
         if(insertedPhoto?.id){
@@ -13360,11 +13523,6 @@ async function togglePunchoutComplete(id,triggerButton=null){
       item.completed=true;
       item.completed_at=completedAt;
       item.completed_by=completedBy;
-      if(outstandingSchemaReady && item.status!=='verified'){
-        item.status='done';
-        item.verified_at=null;
-        item.verified_by=null;
-      }
       if(insertedPhoto)punchoutPhotos.push(insertedPhoto);
       logBowenActivity('punchout_completed',{label:`Completed punchout: ${item.description||'item'}`,entityType:'punchout_item',entityId:item.id,subdivisionId:subdivisionForLot(item.lot_id),lotId:item.lot_id,force:true,metadata:{completion_photo:true}});
 
@@ -13410,8 +13568,6 @@ function openPunchoutDialog(){
   $('punchoutCustomTradeWrap').classList.add('hidden');
   $('punchoutCustomTrade').required=false;
   $('punchoutCompanyChoices').innerHTML='<div class="muted">Loading Portal companies…</div>';
-  if($('punchoutOutstandingFields')) $('punchoutOutstandingFields').classList.toggle('hidden',!outstandingSchemaReady);
-  if(outstandingSchemaReady) fillPunchoutAssigneeSelect(subdivisionForLot(currentLot));
   $('punchoutDialog').showModal();
 
   const subdivisionId=subdivisionForLot(currentLot);
@@ -13443,21 +13599,14 @@ async function savePunchout(e){
   $('punchoutSave').textContent='Saving...';
 
   const {data:{user}}=await db.auth.getUser();
-  const insertRow={
-    lot_id:currentLot,
-    description,
-    trade_category:trade,
-    created_by:user?.id||null,
-    completed:false
-  };
-  if(outstandingSchemaReady){
-    const assignee=$('punchoutAssignee')?.value||'';
-    const due=$('punchoutDue')?.value||'';
-    if(assignee) insertRow.assigned_to=assignee;
-    if(due) insertRow.due_on=due;
-  }
   const {data:item,error:itemError}=await db.from('punchout_items')
-    .insert(insertRow)
+    .insert({
+      lot_id:currentLot,
+      description,
+      trade_category:trade,
+      created_by:user?.id||null,
+      completed:false
+    })
     .select()
     .single();
 
@@ -13827,12 +13976,9 @@ function showLot(preserveScroll=false){
  renderLotChecklist();
  void warmOverviewCommunicationData();
  if($('addPunchout'))$('addPunchout').classList.toggle('hidden',!canPunchoutAdd(l.subdivision_id));
- if($('punchoutPanelNote')){
-   $('punchoutPanelNote').textContent=outstandingSchemaReady
-     ? 'A photo is required to mark an item done. The subdivision superintendent verifies it before it fully closes.'
-     : 'Track corrections, notes, and jobsite photos. A photo is required when completing an item.';
- }
- if($('punchoutOutstandingFields')) $('punchoutOutstandingFields').classList.toggle('hidden',!outstandingSchemaReady);
+ if($('outstandingTab')) $('outstandingTab').classList.toggle('hidden',!(canViewOutstanding(l.subdivision_id)||canAddOutstanding(l.subdivision_id)));
+ if($('addOutstanding')) $('addOutstanding').classList.toggle('hidden',!canAddOutstanding(l.subdivision_id));
+ renderOutstanding(l.id);
 
  wireLotDocumentButtons();
  wireLotTeamsDocumentButtons();
@@ -15060,7 +15206,7 @@ function renderAdminSubdivisionRoles(){
    const email=String(user.email||'').toLowerCase();
    return email!==ADMIN_EMAIL && user.id!==ADMIN_USER_ID;
  });
- root.innerHTML=`<div class="card admin-note" style="margin-bottom:12px"><strong>Superintendent and Punchout</strong><div class="muted" style="margin-top:5px">Assign who covers each subdivision. A subdivision can have more than one Punchout person, and one person can cover several subdivisions. Assigning Punchout also turns on Punch Add and Punch Edit for that person. You can still change those checkboxes afterward.</div></div>`
+ root.innerHTML=`<div class="card admin-note" style="margin-bottom:12px"><strong>Superintendent and Punchout</strong><div class="muted" style="margin-top:5px">Assign who covers each subdivision. A subdivision can have more than one Punchout person, and one person can cover several subdivisions. These two roles are the only staff who can see Outstanding Items. Vendors still see Punchout, not Outstanding Items. Assigning Punchout also turns on Punch Add and Punch Edit so that person can add items and mark them done. You can still change those checkboxes afterward.</div></div>`
    +subdivisions.slice().sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''))).map(sub=>{
      const personRow=(user,role)=>{
        const checked=subdivisionRoleAssignments.some(row=>row.role===role && String(row.subdivision_id)===String(sub.id) && String(row.user_id)===String(user.id));
@@ -18702,10 +18848,12 @@ document.querySelectorAll('.lot-tab').forEach(b=>b.onclick=()=>{
   b.scrollIntoView({behavior:'smooth',block:'nearest',inline:'nearest'});
   $('overviewPanel').classList.toggle('hidden',b.dataset.lottab!=='overview');
   $('punchoutPanel').classList.toggle('hidden',b.dataset.lottab!=='punchout');
+  if($('outstandingPanel')) $('outstandingPanel').classList.toggle('hidden',b.dataset.lottab!=='outstanding');
   $('filesPanel').classList.toggle('hidden',b.dataset.lottab!=='files');
   $('specsPanel').classList.toggle('hidden',b.dataset.lottab!=='specs');
   if(b.dataset.lottab==='specs')bbSetSpecsMode(bbSpecIsEditing && isBowenBuilderAdmin());
   if(b.dataset.lottab==='punchout' && currentLot) renderPunchout(currentLot);
+  if(b.dataset.lottab==='outstanding' && currentLot) renderOutstanding(currentLot);
   if(b.dataset.lottab==='files'){
     if(!teamsFilesLoaded){
       teamsFilesStableMinHeight=0;
@@ -18976,6 +19124,10 @@ $('punchoutTrade').onchange=()=>{
 };
 $('punchoutForm').onsubmit=savePunchout;
 $('punchoutX').onclick=()=>$('punchoutDialog').close();
+if($('addOutstanding')) $('addOutstanding').onclick=openOutstandingDialog;
+if($('outstandingForm')) $('outstandingForm').onsubmit=saveOutstanding;
+if($('outstandingX')) $('outstandingX').onclick=()=>$('outstandingDialog').close();
+if($('outstandingCancel')) $('outstandingCancel').onclick=()=>$('outstandingDialog').close();
 $('punchoutCancel').onclick=()=>$('punchoutDialog').close();
 
 $('punchoutVendorSave').onclick=savePunchoutVendorAssignments;

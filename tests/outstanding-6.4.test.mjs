@@ -8,6 +8,10 @@ const migration = fs.readFileSync(
   new URL('../supabase/migrations/20261207160000_outstanding_items_push.sql', import.meta.url),
   'utf8'
 );
+const separateList = fs.readFileSync(
+  new URL('../supabase/migrations/20261207190000_separate_outstanding_items.sql', import.meta.url),
+  'utf8'
+);
 const edge = fs.readFileSync(
   new URL('../supabase/functions/outstanding-notify/index.ts', import.meta.url),
   'utf8'
@@ -81,6 +85,26 @@ test('the migration wires roles, status sync, push, and the weekday digest', () 
   assert.match(migration, /set search_path = public/);
   assert.doesNotMatch(migration, /user_metadata/);
   assert.doesNotMatch(migration, /VAPID_PRIVATE_KEY/);
+});
+
+test('outstanding items are a separate staff list and punchout is restored', () => {
+  assert.match(separateList, /create table if not exists public\.outstanding_items/);
+  assert.match(separateList, /drop column if exists assigned_to/);
+  assert.match(separateList, /drop column if exists status/);
+  assert.match(separateList, /drop trigger if exists punchout_items_outstanding_notify/);
+  assert.match(separateList, /bowenbuilder_can_view_outstanding/);
+  assert.match(separateList, /A photo is required to mark this outstanding item done/);
+  assert.match(separateList, /revoke all on function public\.bowenbuilder_outstanding_notify\(\) from public, anon, authenticated/);
+  assert.match(separateList, /revoke all on function public\.bowenbuilder_outstanding_before_write\(\) from public, anon, authenticated/);
+  assert.doesNotMatch(separateList, /create extension/);
+  assert.match(separateList, /extensions schema/);
+  assert.match(html, /from\('outstanding_items'\)/);
+  assert.match(html, /bowenbuilder_add_outstanding_item/);
+  assert.match(html, /data-lottab="outstanding"/);
+  assert.doesNotMatch(html, /completedPatch\.status/);
+  assert.doesNotMatch(html, /reopenPatch\.status/);
+  assert.doesNotMatch(edge, /from\('punchout_items'\)/);
+  assert.match(edge, /from\('outstanding_items'\)/);
 });
 
 test('the edge function reads VAPID secrets and does not embed a private key', () => {

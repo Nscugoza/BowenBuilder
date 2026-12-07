@@ -167,7 +167,7 @@ async function buildMessage(
     if (!recipients.length) return null;
 
     const { data: openItems } = await admin
-      .from('punchout_items')
+      .from('outstanding_items')
       .select('id, description, lot_id, assigned_to, status')
       .eq('status', 'open');
 
@@ -214,7 +214,7 @@ async function buildMessage(
   if (!itemId) return null;
 
   const { data: item } = await admin
-    .from('punchout_items')
+    .from('outstanding_items')
     .select('id, description, trade_category, lot_id, assigned_to, status')
     .eq('id', itemId)
     .maybeSingle();
