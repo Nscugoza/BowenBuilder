@@ -69,7 +69,9 @@ test('a superintendent sees every open item in their subdivisions and done items
   ]);
   assert.equal(queue.filter((entry) => entry.item.id === 'open-mine').length, 1);
   assert.equal(queue.find((entry) => entry.item.id === 'done-alpha').mode, 'verify');
+  assert.equal(queue.find((entry) => entry.item.id === 'open-mine').mode, 'mine');
   assert.equal(queue.find((entry) => entry.item.id === 'open-other').mode, 'open');
+  assert.equal(queue.find((entry) => entry.item.id === 'open-unassigned').mode, 'open');
   assert.equal(queue.some((entry) => entry.item.id === 'verified-alpha'), false);
   assert.equal(queue.some((entry) => entry.item.id === 'open-elsewhere'), false);
 });

@@ -4001,7 +4001,10 @@ button.teams-file-row:hover{border-color:#bdccdd}
 .my-outstanding-lot>h4{margin:4px 0 0;font-size:15px;color:var(--ink)}
 .my-outstanding-card{display:grid;gap:6px}
 .my-outstanding-card.awaiting-verify{border-color:#e0b400;background:#fff8e6;box-shadow:inset 4px 0 0 #d3aa27}
+.my-outstanding-card.mine{border-color:#9eb6d4;background:var(--blue-soft);box-shadow:inset 4px 0 0 var(--blue)}
 .my-outstanding-flag{font-size:13px;font-weight:800;color:#8a5a00}
+.my-outstanding-mine{color:var(--c-173f6c)}
+.my-outstanding-lot-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .my-outstanding-toolbar-actions{display:flex;gap:8px;flex-wrap:wrap}
 .my-outstanding-toolbar-actions .primary,.my-outstanding-toolbar-actions .secondary{min-height:44px}
 .my-outstanding-add{display:grid;gap:4px;margin:0 0 16px}
@@ -4149,7 +4152,9 @@ html[data-theme="dark"] dialog .power-company-icon{
 html[data-theme="dark"] .app .outstanding-badge.done{background:#3d3118;color:#ffe1a8}
 html[data-theme="dark"] .app .outstanding-badge.verified{background:#143226;color:#b7f0d0}
 html[data-theme="dark"] .app .my-outstanding-card.awaiting-verify{background:#3d3416;border-color:#e0bf4a;color:var(--text)}
+html[data-theme="dark"] .app .my-outstanding-card.mine{background:#1a3148;border-color:#8fb4d8;color:var(--text)}
 html[data-theme="dark"] .app .my-outstanding-flag{color:#ffe1a8}
+html[data-theme="dark"] .app .my-outstanding-mine{color:#d7e7f8}
 html[data-theme="dark"] .app .notice{
   background:#123226;
   color:#b7f0d0;
@@ -4765,6 +4770,7 @@ html[data-theme="dark"] .settings-toggle input:checked{background:#2f6fbc}
         </div>
         <div class="my-outstanding-toolbar-actions">
           <button id="myOutstandingAddToggle" class="primary hidden" type="button" aria-expanded="false" aria-controls="myOutstandingAddForm">Add outstanding item</button>
+          <button id="myOutstandingAddForMe" class="secondary hidden" type="button">Add for me</button>
           <button id="myOutstandingRefresh" class="secondary" type="button">↻ Refresh</button>
         </div>
       </div>
@@ -4773,7 +4779,7 @@ html[data-theme="dark"] .settings-toggle input:checked{background:#2f6fbc}
           <strong>Add outstanding item</strong>
           <button id="myOutstandingAddClose" class="xbtn" type="button" aria-label="Close add form">×</button>
         </div>
-        <p class="muted">Pick a lot, then enter the same details as Add Outstanding Item on the lot. Saving notifies Punchout. Vendors do not see it.</p>
+        <p class="muted">Pick a lot, then enter the same details as Add Outstanding Item on the lot. Routing it to Punchout notifies them. Routing it to yourself does not. Vendors do not see it.</p>
         <div class="my-outstanding-lot-field">
           <label for="myOutstandingLotSearch">Lot</label>
           <input id="myOutstandingLotSearch" type="search" placeholder="Search lots" autocomplete="off" enterkeyhint="search" aria-controls="myOutstandingLotPicker" aria-label="Search lots">
@@ -4794,6 +4800,7 @@ html[data-theme="dark"] .settings-toggle input:checked{background:#2f6fbc}
             <option value="">All Punchout people for this subdivision</option>
           </select>
           <span class="muted">One Punchout person is selected automatically. Leave this on everyone when several people cover the subdivision.</span>
+          <span class="muted hidden" data-outstanding-self-help>Choose Me (Superintendent) to keep this on your list. Punchout is not notified. You mark it done with a photo, and it does not wait for a second verification.</span>
         </label>
         <label>Item
           <textarea id="myOutstandingText" rows="4" required placeholder="Describe what still needs attention..."></textarea>
@@ -5561,6 +5568,7 @@ html[data-theme="dark"] .settings-toggle input:checked{background:#2f6fbc}
         <option value="">All Punchout people for this subdivision</option>
       </select>
       <span class="muted">One Punchout person is selected automatically. Leave this on everyone when several people cover the subdivision.</span>
+      <span class="muted hidden" data-outstanding-self-help>Choose Me (Superintendent) to keep this on your list. Punchout is not notified. You mark it done with a photo, and it does not wait for a second verification.</span>
     </label>
     <label>Due Date
       <input id="outstandingDue" type="date">
@@ -9744,6 +9752,7 @@ let outstandingPhotos=[];
 let outstandingSchemaReady=false;
 let myOutstandingAddLotId='';
 let myOutstandingAddGroups=[];
+let myOutstandingAddForMe=false;
 let subdivisionRolesReady=false;
 const punchoutVendorOptionsCache=new Map();
 let punchoutVendorEditItemId=null;
@@ -10352,7 +10361,7 @@ function myOutstandingQueue(items, {userId='', admin=false, roles=[], subdivisio
    if(outstandingItemStatus(item)!=='open') return;
    const subdivisionId=subdivisionForLotId(item.lot_id);
    if(same(subdivisionId, 'superintendent')){
-     add(item, 'open');
+     add(item, String(item.assigned_to||'')===String(userId) ? 'mine' : 'open');
      return;
    }
    if(!same(subdivisionId, 'punchout') && !admin) return;
@@ -10390,37 +10399,45 @@ function myOutstandingGroups(queue, {lotById=()=>null, subdivisionById=()=>null}
          id:lot.id,
          name:lot.name,
          items:lot.items.slice().sort((a,b)=>{
-           if(a.mode!==b.mode) return a.mode==='verify'?-1:1;
+           const rank={verify:0,mine:1,open:2};
+           if(a.mode!==b.mode) return (rank[a.mode]??9)-(rank[b.mode]??9);
            return String(a.item.description||'').localeCompare(String(b.item.description||''));
          })
        }))
    }));
 }
-function myOutstandingMarkup(groups, {canAddLot}={}){
+function myOutstandingMarkup(groups, {canAddLot, canAddForMe}={}){
  const escHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  if(!groups?.length) return '<div class="card muted">No outstanding items need you right now.</div>';
  return groups.map(group=>`<section class="my-outstanding-subdivision"><h3>${escHtml(group.name)}</h3>${group.lots.map(lot=>{
    const addButton=typeof canAddLot==='function' && canAddLot(lot.id)
      ? `<button class="secondary my-outstanding-lot-add" type="button" data-my-add-lot="${escHtml(lot.id)}">+ Add</button>`
      : '';
-   return `<div class="my-outstanding-lot"><div class="my-outstanding-lot-head"><h4>${escHtml(lot.name)}</h4>${addButton}</div>${lot.items.map(({item, mode})=>{
+   const forMeButton=typeof canAddForMe==='function' && canAddForMe(lot.id)
+     ? `<button class="secondary my-outstanding-lot-add" type="button" data-my-add-for-me="${escHtml(lot.id)}">For me</button>`
+     : '';
+   const lotActions=(addButton||forMeButton)?`<div class="my-outstanding-lot-actions">${addButton}${forMeButton}</div>`:'';
+   return `<div class="my-outstanding-lot"><div class="my-outstanding-lot-head"><h4>${escHtml(lot.name)}</h4>${lotActions}</div>${lot.items.map(({item, mode})=>{
    const status=outstandingItemStatus(item);
    const waiting=mode==='verify';
+   const mine=mode==='mine';
    const due=item.due_on?`Due ${new Date(item.due_on+'T12:00:00').toLocaleDateString()}`:'';
-   const routed=item.assigned_to?`Routed to ${item.assigneeName||'a Punchout person'}`:'Routed to all Punchout people';
-   return `<article class="card my-outstanding-card${waiting?' awaiting-verify':''}">
+   const routed=mine?'Assigned to you (Superintendent)':item.assigned_to?`Routed to ${item.assigneeName||'a Punchout person'}`:'Routed to all Punchout people';
+   return `<article class="card my-outstanding-card${waiting?' awaiting-verify':''}${mine?' mine':''}">
      <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
        <div>
          ${waiting?'<div class="my-outstanding-flag">Waiting on superintendent verification</div>':''}
+         ${mine?'<div class="my-outstanding-flag my-outstanding-mine">Your item</div>':''}
          ${item.trade_category?`<div class="punchout-trade-badge">${escHtml(item.trade_category)}</div>`:''}
          <div class="punchout-text">${escHtml(item.description||'Outstanding item')}</div>
          <div class="muted">${escHtml(routed)}${due?` · ${escHtml(due)}`:''}</div>
        </div>
-       <span class="outstanding-badge ${escHtml(status)}">${waiting?'Awaiting verify':'Open'}</span>
+       <span class="outstanding-badge ${escHtml(mine?'mine':status)}">${waiting?'Awaiting verify':mine?'Yours':'Open'}</span>
      </div>
      <div class="punchout-actions">
        <button class="secondary" type="button" data-my-open-lot="${escHtml(item.lot_id)}">Open Lot</button>
        ${waiting?`<button class="primary" type="button" data-my-verify="${escHtml(item.id)}">Verify</button><button class="secondary" type="button" data-my-return="${escHtml(item.id)}">Return</button>`:''}
+       ${mine?`<button class="primary" type="button" data-my-done="${escHtml(item.id)}">Mark Done + Photo</button>`:''}
      </div>
    </article>`;
  }).join('')}</div>`;
@@ -10481,6 +10498,17 @@ function outstandingAddLotPickerMarkup(groups, {selectedId='', query=''}={}){
    return `<button type="button" class="my-outstanding-lot-option" role="option" data-add-lot="${escHtml(lot.id)}" aria-selected="${selected?'true':'false'}">${escHtml(lot.name)}${address}</button>`;
  }).join('')}</div>`).join('');
 }
+function outstandingAssigneeOptions(people, {selfUserId='', selfLabel='Me (Superintendent)', preferSelf=false}={}){
+ const selfId=String(selfUserId||'');
+ const others=(people||[]).filter(person=>String(person.user_id||'') && String(person.user_id)!==selfId);
+ const options=[{value:'',label:'All Punchout people for this subdivision'}];
+ if(selfId) options.push({value:selfId,label:selfLabel||'Me (Superintendent)'});
+ others.forEach(person=>options.push({value:String(person.user_id),label:person.name||'Punchout'}));
+ let value='';
+ if(preferSelf && selfId) value=selfId;
+ else if(others.length===1) value=String(others[0].user_id);
+ return {options, value};
+}
 function renderMyOutstanding(){
  const root=$('myOutstandingList');
  const summary=$('myOutstandingSummary');
@@ -10489,6 +10517,7 @@ function renderMyOutstanding(){
  if(!outstandingSchemaReady && !subdivisionRolesReady){
    if(summary) summary.textContent='';
    $('myOutstandingAddToggle')?.classList.add('hidden');
+   $('myOutstandingAddForMe')?.classList.add('hidden');
    closeMyOutstandingAddForm();
    root.innerHTML='<div class="card muted">Outstanding routing turns on after the BowenBuilder 6.4 database update. Punchout on each lot still works the way it does today.</div>';
    return;
@@ -10506,15 +10535,22 @@ function renderMyOutstanding(){
    lotById:id=>lots.find(row=>String(row.id)===String(id)),
    subdivisionById:id=>subdivisions.find(row=>String(row.id)===String(id))
  });
- const openCount=queue.filter(entry=>entry.mode==='open').length;
+ const openCount=queue.filter(entry=>entry.mode==='open'||entry.mode==='mine').length;
  const verifyCount=queue.filter(entry=>entry.mode==='verify').length;
  if(summary) summary.textContent=`${openCount} open · ${verifyCount} awaiting verification`;
  const offerAdd=userMayAddOutstandingSomewhere();
  $('myOutstandingAddToggle')?.classList.toggle('hidden',!offerAdd);
+ $('myOutstandingAddForMe')?.classList.toggle('hidden',!userMayAddOutstandingForSelf());
  if(!offerAdd) closeMyOutstandingAddForm();
- root.innerHTML=myOutstandingMarkup(groups,{canAddLot:id=>canAddOutstanding(subdivisionForLot(id))});
+ root.innerHTML=myOutstandingMarkup(groups,{
+   canAddLot:id=>canAddOutstanding(subdivisionForLot(id)),
+   canAddForMe:id=>canAddOutstanding(subdivisionForLot(id)) && isSubdivisionRole(subdivisionForLot(id),'superintendent')
+ });
  root.querySelectorAll('[data-my-add-lot]').forEach(btn=>{
    btn.onclick=()=>openMyOutstandingAddForm(btn.dataset.myAddLot);
+ });
+ root.querySelectorAll('[data-my-add-for-me]').forEach(btn=>{
+   btn.onclick=()=>openMyOutstandingAddForm(btn.dataset.myAddForMe,{forMe:true});
  });
  root.querySelectorAll('[data-my-open-lot]').forEach(btn=>{
    btn.onclick=()=>{
@@ -10528,6 +10564,7 @@ function renderMyOutstanding(){
  });
  root.querySelectorAll('[data-my-verify]').forEach(btn=>btn.onclick=()=>verifyOutstandingItem(btn.dataset.myVerify));
  root.querySelectorAll('[data-my-return]').forEach(btn=>btn.onclick=()=>returnOutstandingItem(btn.dataset.myReturn));
+ root.querySelectorAll('[data-my-done]').forEach(btn=>btn.onclick=()=>markOutstandingDone(btn.dataset.myDone,btn));
 }
 function showMyOutstanding(){
  document.querySelectorAll('.tab').forEach(tab=>tab.classList.toggle('active',tab.dataset.view==='myitems'));
@@ -10566,14 +10603,28 @@ async function returnOutstandingItem(id){
  const item=outstandingItems.find(entry=>String(entry.id)===String(id));
  logBowenActivity('outstanding_returned',{label:`Sent outstanding item back: ${item?.description||'item'}`,entityType:'outstanding_item',entityId:id,subdivisionId:subdivisionForLot(item?.lot_id),lotId:item?.lot_id||null,force:true});
 }
-function fillOutstandingAssigneeSelect(subdivisionId, select){
+function fillOutstandingAssigneeSelect(subdivisionId, select, {preferSelf=false}={}){
  const target=select||$('outstandingAssignee');
  if(!target) return;
- const people=subdivisionId?punchoutPeopleFor(subdivisionId):[];
- target.innerHTML=['<option value="">All Punchout people for this subdivision</option>']
-   .concat(people.map(person=>`<option value="${esc(person.user_id)}">${esc(profileName(person.user_id))}</option>`))
-   .join('');
- target.value=people.length===1?people[0].user_id:'';
+ const people=subdivisionId?punchoutPeopleFor(subdivisionId).map(person=>({
+   user_id:person.user_id,
+   name:profileName(person.user_id)
+ })):[];
+ const selfId=subdivisionId && isSubdivisionRole(subdivisionId,'superintendent') ? currentAuthUserId : '';
+ const built=outstandingAssigneeOptions(people,{selfUserId:selfId,preferSelf:preferSelf&&!!selfId});
+ target.innerHTML=built.options.map(option=>`<option value="${esc(option.value)}">${esc(option.label)}</option>`).join('');
+ target.value=built.value;
+ target.form?.querySelectorAll('[data-outstanding-self-help]').forEach(help=>{
+   help.classList.toggle('hidden',!selfId);
+ });
+}
+function userMayAddOutstandingForSelf(){
+ if(!outstandingSchemaReady) return false;
+ const ids=new Set();
+ lots.forEach(lot=>ids.add(String(lot.subdivision_id||'')));
+ subdivisions.forEach(sub=>ids.add(String(sub.id||'')));
+ ids.delete('');
+ return [...ids].some(id=>canAddOutstanding(id) && isSubdivisionRole(id,'superintendent'));
 }
 function userMayAddOutstandingSomewhere(){
  // Same people the lot page allows: admins, and members who pass
@@ -10606,9 +10657,11 @@ function closeMyOutstandingAddForm(){
  if(form){
    form.reset();
    form.classList.add('hidden');
+   form.querySelectorAll('[data-outstanding-self-help]').forEach(help=>help.classList.add('hidden'));
  }
  myOutstandingAddLotId='';
  myOutstandingAddGroups=[];
+ myOutstandingAddForMe=false;
  const picker=$('myOutstandingLotPicker');
  if(picker) picker.innerHTML='';
  const chosen=$('myOutstandingLotChosen');
@@ -10617,9 +10670,13 @@ function closeMyOutstandingAddForm(){
  if(search) search.placeholder='Search lots';
  $('myOutstandingAddToggle')?.setAttribute('aria-expanded','false');
 }
-function openMyOutstandingAddForm(prefillLotId){
+function openMyOutstandingAddForm(prefillLotId, {forMe=false}={}){
  if(!userMayAddOutstandingSomewhere()){
    alert('You do not have permission to add outstanding items.');
+   return;
+ }
+ if(forMe && !userMayAddOutstandingForSelf()){
+   alert('Only a superintendent can add an outstanding item for themselves.');
    return;
  }
  const form=$('myOutstandingAddForm');
@@ -10632,7 +10689,9 @@ function openMyOutstandingAddForm(prefillLotId){
    form.reset();
    if(search) search.value='';
    myOutstandingAddLotId='';
+   myOutstandingAddForMe=false;
  }
+ if(forMe) myOutstandingAddForMe=true;
  myOutstandingAddGroups=outstandingAddLotGroups(lots,subdivisions,id=>canAddOutstanding(id));
  if(search){
    search.placeholder=myOutstandingAddGroups.length===1
@@ -10644,7 +10703,7 @@ function openMyOutstandingAddForm(prefillLotId){
  myOutstandingAddLotId=allowed?String(requested):defaultOutstandingAddLotId(myOutstandingAddGroups);
  renderMyOutstandingLotPicker();
  $('myOutstandingLotPicker')?.querySelector('[aria-selected="true"]')?.scrollIntoView({block:'nearest'});
- fillOutstandingAssigneeSelect(assigneeSubdivisionForOutstandingAdd(), $('myOutstandingAssignee'));
+ fillOutstandingAssigneeSelect(assigneeSubdivisionForOutstandingAdd(), $('myOutstandingAssignee'), {preferSelf:myOutstandingAddForMe});
  if(prefillLotId) $('myOutstandingText')?.focus();
  else if(opening) search?.focus();
  form.scrollIntoView({block:'nearest'});
@@ -10700,7 +10759,7 @@ async function renderOutstanding(lotId){
      <div class="punchout-meta">
        <span class="muted">Added by <strong>${esc(profileName(item.created_by))}</strong><br>${esc(routed)}${due?`<br>${esc(due)}`:''}</span>
        <div class="punchout-actions">
-         ${status==='open' && (isBowenBuilderAdmin()||isSubdivisionPunchout(subdivisionId))?`<button class="complete-btn" type="button" data-outstanding-done="${item.id}">Mark Done + Photo</button>`:''}
+         ${status==='open' && (isBowenBuilderAdmin()||isSubdivisionPunchout(subdivisionId)||(isSubdivisionRole(subdivisionId,'superintendent')&&String(item.assigned_to||'')===String(currentAuthUserId)))?`<button class="complete-btn" type="button" data-outstanding-done="${item.id}">Mark Done + Photo</button>`:''}
          ${status==='done' && canVerifyOutstanding(subdivisionId)?`<button class="primary" type="button" data-verify-outstanding="${item.id}">Verify</button><button class="secondary" type="button" data-return-outstanding="${item.id}">Send Back</button>`:''}
          ${status==='verified' && canVerifyOutstanding(subdivisionId)?`<button class="secondary" type="button" data-return-outstanding="${item.id}">Send Back</button>`:''}
        </div>
@@ -10777,8 +10836,9 @@ async function markOutstandingDone(id,triggerButton){
  const item=outstandingItems.find(row=>String(row.id)===String(id));
  if(!item) return;
  const subdivisionId=subdivisionForLot(item.lot_id);
- if(!isBowenBuilderAdmin() && !isSubdivisionPunchout(subdivisionId)){
-   alert('Only Punchout can mark this item done.');
+ const selfAssigned=isSubdivisionRole(subdivisionId,'superintendent') && String(item.assigned_to||'')===String(currentAuthUserId);
+ if(!isBowenBuilderAdmin() && !isSubdivisionPunchout(subdivisionId) && !selfAssigned){
+   alert('Only Punchout or the assigned superintendent can mark this item done.');
    return;
  }
  const input=document.createElement('input');
@@ -20755,6 +20815,7 @@ if($('myOutstandingAddToggle')) $('myOutstandingAddToggle').onclick=()=>{
   if(form && !form.classList.contains('hidden')) closeMyOutstandingAddForm();
   else openMyOutstandingAddForm();
 };
+if($('myOutstandingAddForMe')) $('myOutstandingAddForMe').onclick=()=>openMyOutstandingAddForm(myOutstandingAddLotId||'',{forMe:true});
 if($('myOutstandingAddForm')) $('myOutstandingAddForm').onsubmit=saveMyOutstanding;
 if($('myOutstandingAddCancel')) $('myOutstandingAddCancel').onclick=()=>closeMyOutstandingAddForm();
 if($('myOutstandingAddClose')) $('myOutstandingAddClose').onclick=()=>closeMyOutstandingAddForm();
@@ -20767,7 +20828,7 @@ if($('myOutstandingLotPicker')) $('myOutstandingLotPicker').onclick=event=>{
   if(!button) return;
   myOutstandingAddLotId=button.dataset.addLot||'';
   renderMyOutstandingLotPicker();
-  fillOutstandingAssigneeSelect(assigneeSubdivisionForOutstandingAdd(), $('myOutstandingAssignee'));
+  fillOutstandingAssigneeSelect(assigneeSubdivisionForOutstandingAdd(), $('myOutstandingAssignee'), {preferSelf:myOutstandingAddForMe});
 };
 
 })();

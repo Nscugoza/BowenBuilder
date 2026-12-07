@@ -9,7 +9,7 @@ function addApi() {
   const end = html.indexOf('function renderMyOutstanding(');
   assert.ok(start !== -1 && end > start);
   return new Function(
-    `${html.slice(start, end)}\nreturn {outstandingAddLotGroups, filterOutstandingAddLotGroups, defaultOutstandingAddLotId, outstandingAddAssigneeSubdivision, outstandingAddLotPickerMarkup};`
+    `${html.slice(start, end)}\nreturn {outstandingAddLotGroups, filterOutstandingAddLotGroups, defaultOutstandingAddLotId, outstandingAddAssigneeSubdivision, outstandingAddLotPickerMarkup, outstandingAssigneeOptions};`
   )();
 }
 
@@ -107,6 +107,89 @@ test('My Items offers + Add only on lots the user may add to', () => {
   assert.doesNotMatch(markup, /data-my-add-lot="g9"/);
   const plain = myOutstandingMarkup(groups);
   assert.doesNotMatch(plain, /data-my-add-lot/);
+});
+
+test('route to can include the superintendent without replacing Punchout', () => {
+  const { outstandingAssigneeOptions } = addApi();
+  const people = [
+    { user_id: 'punch-1', name: 'Alex Punchout' },
+    { user_id: 'super-1', name: 'Sam Superintendent' }
+  ];
+  const normal = outstandingAssigneeOptions(people, { selfUserId: 'super-1' });
+  assert.deepEqual(normal.options.map((option) => option.label), [
+    'All Punchout people for this subdivision',
+    'Me (Superintendent)',
+    'Alex Punchout'
+  ]);
+  assert.equal(normal.options.filter((option) => option.value === 'super-1').length, 1);
+  assert.equal(normal.value, 'punch-1');
+
+  const forMe = outstandingAssigneeOptions(people, { selfUserId: 'super-1', preferSelf: true });
+  assert.equal(forMe.value, 'super-1');
+
+  const punchoutOnly = outstandingAssigneeOptions([{ user_id: 'punch-1', name: 'Alex Punchout' }], {});
+  assert.equal(punchoutOnly.options.some((option) => option.label === 'Me (Superintendent)'), false);
+  assert.equal(punchoutOnly.value, 'punch-1');
+});
+
+test('a self-assigned item is the superintendent\'s own to-do', () => {
+  const { myOutstandingGroups, myOutstandingMarkup } = queueApi();
+  const statusStart = html.indexOf('function outstandingItemStatus(item){');
+  const queueStart = html.indexOf('function myOutstandingQueue(');
+  const queueEnd = html.indexOf('function myOutstandingGroups(');
+  const { myOutstandingQueue } = new Function(
+    `${html.slice(statusStart, html.indexOf('function outstandingCounts(list){'))}\n${html.slice(queueStart, queueEnd)}\nreturn {myOutstandingQueue};`
+  )();
+  const queue = myOutstandingQueue(
+    [
+      { id: 'mine', lot_id: 'a2', status: 'open', description: 'Order the mailbox', assigned_to: 'super-1' },
+      { id: 'theirs', lot_id: 'a2', status: 'open', description: 'Fix the soffit', assigned_to: 'punch-1' }
+    ],
+    {
+      userId: 'super-1',
+      roles: [{ subdivision_id: 'alpha', role: 'superintendent', user_id: 'super-1' }],
+      subdivisionForLotId: () => 'alpha'
+    }
+  );
+  assert.equal(queue.find((entry) => entry.item.id === 'mine').mode, 'mine');
+  assert.equal(queue.find((entry) => entry.item.id === 'theirs').mode, 'open');
+  const groups = myOutstandingGroups(queue, {
+    lotById: () => ({ id: 'a2', subdivision_id: 'alpha', lot_name: 'Lot 2' }),
+    subdivisionById: () => ({ id: 'alpha', name: 'Alpha Ridge' })
+  });
+  const markup = myOutstandingMarkup(groups, {
+    canAddLot: () => true,
+    canAddForMe: (id) => id === 'a2'
+  });
+  assert.match(markup, /class="card my-outstanding-card mine"/);
+  assert.match(markup, /Your item/);
+  assert.match(markup, /Assigned to you \(Superintendent\)/);
+  assert.match(markup, />Yours</);
+  assert.match(markup, /data-my-done="mine"/);
+  assert.match(markup, />Mark Done \+ Photo</);
+  assert.doesNotMatch(markup, /data-my-verify="mine"/);
+  assert.match(markup, /data-my-add-for-me="a2"/);
+  assert.match(markup, />For me</);
+});
+
+test('self-assign needs the reviewed trigger change and stays off the vendor portal', () => {
+  const migration = fs.readFileSync(
+    new URL('../supabase/migrations/20261207210000_superintendent_self_outstanding.sql', import.meta.url),
+    'utf8'
+  );
+  assert.match(migration, /Do not run supabase db push/);
+  assert.match(migration, /Assignee must be Punchout or the superintendent for this subdivision/);
+  assert.match(migration, /Only Punchout or the assigned superintendent can mark this item done/);
+  assert.match(migration, /A photo is required to mark this outstanding item done/);
+  assert.match(migration, /new\.status := 'verified'/);
+  assert.match(migration, /if not coalesce\(v_self, false\) then/);
+  assert.match(migration, /bowenbuilder_queue_outstanding_push\('created', new\.id\)/);
+  assert.doesNotMatch(migration, /alter table/);
+  assert.doesNotMatch(migration, /create table/);
+  assert.match(html, /Me \(Superintendent\)/);
+  assert.match(html, /id="myOutstandingAddForMe" class="secondary hidden"/);
+  const portal = html.slice(html.indexOf('id="portalAppView"'), html.indexOf('<section id="app"'));
+  assert.doesNotMatch(portal, /myOutstandingAddForMe|data-my-done|Me \(Superintendent\)/);
 });
 
 test('My Items adds through the lot-page save path and stays off the vendor portal', () => {
