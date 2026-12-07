@@ -110,6 +110,9 @@ test('outstanding items are a separate staff list and punchout is restored', () 
 test('neighborhood role rows are staff-only and one checkbox wide', () => {
   assert.match(html, /function neighborhoodRolePeople\(\)/);
   assert.match(html, /staffIds=new Set\(\(profiles\|\|\[\]\)/);
+  const rolePicker = html.slice(html.indexOf('function neighborhoodRolePeople()'), html.indexOf('function neighborhoodRoleMeta'));
+  assert.doesNotMatch(rolePicker, /ADMIN_EMAIL/);
+  assert.doesNotMatch(rolePicker, /ADMIN_USER_ID/);
   assert.match(html, /class="neighborhood-role-row"/);
   assert.match(html, /label\.neighborhood-role-row input\[type="checkbox"\]\{width:22px/);
   assert.match(html, /Neighborhood Roles/);

@@ -15221,7 +15221,6 @@ function neighborhoodRolePeople(){
    const id=String(user.id||'');
    if(!staffIds.has(id)) return false;
    const email=String(user.email||'').toLowerCase();
-   if(email===ADMIN_EMAIL || id===ADMIN_USER_ID) return false;
    const name=String(user.full_name||'').trim();
    const looksLikeTest=/^(test|testing)$/i.test(name) || /(^|[.+_-])test(ing)?@/i.test(email);
    if(!looksLikeTest) return true;
@@ -15259,7 +15258,7 @@ function renderAdminSubdivisionRoles(){
      </div>
    </details>`;
  }).join('');
- root.innerHTML=`<div class="card admin-note"><strong>Neighborhood Roles</strong><div class="muted" style="margin-top:5px">Choose the superintendent and Punchout people for each subdivision. Only BowenBuilder staff are listed. Vendor portal accounts are not. Assigning Punchout also turns on Punch Add and Punch Edit.</div></div>
+ root.innerHTML=`<div class="card admin-note"><strong>Neighborhood Roles</strong><div class="muted" style="margin-top:5px">Choose the superintendent and Punchout people for each subdivision. Administrators are listed and can be assigned. Vendor portal accounts are not. Assigning Punchout also turns on Punch Add and Punch Edit.</div></div>
    <label class="admin-search">Find a person<input id="neighborhoodRoleSearch" type="search" placeholder="Name or email"></label>
    <div class="neighborhood-roles">${cards||'<div class="muted">No subdivisions found.</div>'}</div>`;
  const search=$('neighborhoodRoleSearch');
