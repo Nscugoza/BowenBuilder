@@ -5,8 +5,30 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="bowenbuilder-version" content="6.4">
+<meta name="bowenbuilder-version" content="6.5">
 <meta name="theme-color" content="#0b2f57">
+<script>
+(function(){
+  var params=new URLSearchParams(location.search);
+  var locked=params.get('portal')==='1'||!!params.get('crew')||!!params.get('guest');
+  var choice='classic';
+  if(!locked){
+    try{choice=localStorage.getItem('bowenbuilder-theme')||'classic';}catch(e){}
+  }
+  if(choice!=='classic'&&choice!=='dark'&&choice!=='light'&&choice!=='system') choice='classic';
+  var resolved=choice==='system'
+    ?(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')
+    :choice;
+  if(locked) resolved='classic';
+  var root=document.documentElement;
+  root.setAttribute('data-theme', resolved);
+  root.setAttribute('data-theme-choice', locked?'classic':choice);
+  if(locked) root.setAttribute('data-theme-locked','1');
+  var colors={classic:'#0b2f57',light:'#ffffff',dark:'#0a1624'};
+  var meta=document.querySelector('meta[name="theme-color"]');
+  if(meta) meta.setAttribute('content', colors[resolved]||colors.classic);
+})();
+</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -21,6 +43,7 @@
 <style>
 
 :root{
+  color-scheme:light;
   --navy:#0b2f57;
   --navy-2:#123e6d;
   --blue:#2f6fbc;
@@ -28,11 +51,41 @@
   --bg:#f4f7fb;
   --card:#ffffff;
   --text:#142033;
+  --ink:#0b2f57;
   --muted:#6b778c;
   --border:#dfe7f0;
   --success:#2d8a5b;
   --danger:#b42318;
   --shadow:0 12px 34px rgba(24,50,82,.08);
+  --topbar-bg:linear-gradient(135deg,#0a2a4e,#123f70);
+  --topbar-fg:#fff;
+  --topbar-btn-bg:rgba(255,255,255,.1);
+  --topbar-btn-border:rgba(255,255,255,.22);
+  --tabbar-bg:rgba(255,255,255,.97);
+  --input-bg:#fff;
+  --input-border:#d7e0eb;
+  --surface-2:#f7f9fc;
+  --footer:#8a96a8;
+  --c-667085:#667085;
+  --c-173f6c:#173f6c;
+  --c-174f86:#174f86;
+  --c-344054:#344054;
+  --c-244f7e:#244f7e;
+  --c-475467:#475467;
+  --c-10233c:#10233c;
+  --c-334155:#334155;
+  --c-59667b:#59667b;
+  --c-415069:#415069;
+  --c-728097:#728097;
+  --c-23334b:#23334b;
+  --c-1b293b:#1b293b;
+  --c-10243e:#10243e;
+  --c-26384f:#26384f;
+  --c-173b63:#173b63;
+  --c-5f6f82:#5f6f82;
+  --c-475569:#475569;
+  --c-8a96a8:#8a96a8;
+  --c-64748b:#64748b;
 }
 *{box-sizing:border-box}
 html{background:var(--bg)}
@@ -73,7 +126,8 @@ button{cursor:pointer}
   position:relative;
   z-index:1;
   width:min(450px,100%);
-  background:rgba(255,255,255,.98);
+  background:var(--card);
+  color:var(--text);
   border-radius:28px;
   padding:30px;
   box-shadow:0 34px 90px rgba(0,0,0,.28);
@@ -97,22 +151,22 @@ button{cursor:pointer}
   font-size:18px;
   box-shadow:0 10px 24px rgba(13,49,90,.22);
 }
-.brand h1{margin:0;font-size:29px;color:var(--navy);font-weight:850}
+.brand h1{margin:0;font-size:29px;color:var(--ink);font-weight:850}
 .brand p{margin:4px 0 0;color:var(--muted);font-size:14px}
 label{
   display:grid;
   gap:7px;
   font-weight:750;
   font-size:13px;
-  color:#334155;
+  color:var(--c-334155);
   margin-bottom:15px;
 }
 input,select,textarea{
   width:100%;
-  border:1px solid #d7e0eb;
+  border:1px solid var(--input-border);
   border-radius:14px;
   padding:13px 14px;
-  background:#fff;
+  background:var(--input-bg);
   color:var(--text);
   font-size:16px;
   outline:none;
@@ -135,12 +189,12 @@ textarea{resize:vertical}
 }
 .primary:hover{filter:brightness(1.04)}
 .secondary{
-  background:#fff;
+  background:var(--card);
   border:1px solid var(--border);
   border-radius:13px;
   padding:11px 14px;
   font-weight:750;
-  color:#23334b;
+  color:var(--c-23334b);
 }
 .ms-btn{
   width:100%;
@@ -159,8 +213,8 @@ textarea{resize:vertical}
 
 .app{min-height:100vh}
 .topbar{
-  background:linear-gradient(135deg,#0a2a4e,#123f70);
-  color:#fff;
+  background:var(--topbar-bg);
+  color:var(--topbar-fg);
   padding:18px 28px;
   display:flex;
   justify-content:space-between;
@@ -173,14 +227,14 @@ textarea{resize:vertical}
 .topbar small{opacity:.78}
 .top-actions{display:flex;gap:8px}
 .top-actions button{
-  background:rgba(255,255,255,.1);
-  color:#fff;
-  border:1px solid rgba(255,255,255,.22);
+  background:var(--topbar-btn-bg);
+  color:var(--topbar-fg);
+  border:1px solid var(--topbar-btn-border);
   border-radius:12px;
   padding:9px 12px;
 }
 .tabs{
-  background:rgba(255,255,255,.97);
+  background:var(--tabbar-bg);
   border-bottom:1px solid var(--border);
   display:flex;
   gap:6px;
@@ -197,11 +251,11 @@ textarea{resize:vertical}
   border-radius:12px;
   padding:10px 14px;
   font-weight:800;
-  color:#728097;
+  color:var(--c-728097);
 }
 .tab.active{
   background:var(--blue-soft);
-  color:var(--navy);
+  color:var(--ink);
 }
 
 main{max-width:1240px;margin:0 auto;padding:26px}
@@ -209,13 +263,13 @@ main{max-width:1240px;margin:0 auto;padding:26px}
   margin-bottom:20px;
   padding:2px 2px 0;
 }
-.hero h2{margin:0 0 5px;font-size:31px;color:#10233c;font-weight:850}
+.hero h2{margin:0 0 5px;font-size:31px;color:var(--c-10233c);font-weight:850}
 .hero p{margin:0;color:var(--muted);font-size:15px}
 
 .hero-layout{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;flex-wrap:wrap}
 .hero-copy{min-width:220px;flex:1 1 280px}
 .hero-subdivision-resources{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
-.hero-site-map{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:126px;padding:8px;border:1px solid var(--line);border-radius:18px;background:#fff;box-shadow:0 8px 24px rgba(16,35,60,.06);cursor:pointer;color:var(--navy);font-weight:800}
+.hero-site-map{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:126px;padding:8px;border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:0 8px 24px rgba(16,35,60,.06);cursor:pointer;color:var(--ink);font-weight:800}
 .hero-site-map img{display:block;width:118px;height:88px;object-fit:cover;border-radius:12px;border:1px solid #d8e2ee;background:#f3f6fa}
 #heroStandardFeaturesImage{object-fit:contain;background:#fff}
 .hero-site-map span{font-size:13px;line-height:1.2;text-align:center}
@@ -299,7 +353,7 @@ main{max-width:1240px;margin:0 auto;padding:26px}
   place-items:center;
   min-height:155px;
   font-weight:850;
-  color:var(--navy);
+  color:var(--ink);
   box-shadow:none;
 }
 .back{margin-bottom:15px}
@@ -318,7 +372,7 @@ main{max-width:1240px;margin:0 auto;padding:26px}
   gap:11px;
 }
 .info{
-  background:#fff;
+  background:var(--card);
   border:1px solid var(--border);
   border-radius:16px;
   padding:15px;
@@ -330,7 +384,7 @@ main{max-width:1240px;margin:0 auto;padding:26px}
   padding:9px 12px;
   border-radius:11px;
   background:#eaf2fb;
-  color:#174f86;
+  color:var(--c-174f86);
   text-decoration:none;
   font-weight:800;
   font-size:13px;
@@ -354,11 +408,11 @@ main{max-width:1240px;margin:0 auto;padding:26px}
   white-space:nowrap;
   scroll-snap-align:start;
   border:1px solid var(--border);
-  background:#fff;
+  background:var(--card);
   border-radius:999px;
   padding:9px 15px;
   font-weight:800;
-  color:#59667b;
+  color:var(--c-59667b);
 }
 .lot-tab.active{
   background:linear-gradient(180deg,#174f86,#0d3967);
@@ -367,7 +421,7 @@ main{max-width:1240px;margin:0 auto;padding:26px}
 }
 .schedule-list{display:grid;gap:11px}
 .schedule-card{
-  background:#fff;
+  background:var(--card);
   border:1px solid var(--border);
   border-radius:17px;
   padding:15px;
@@ -386,7 +440,7 @@ main{max-width:1240px;margin:0 auto;padding:26px}
 .schedule-actions{display:flex;gap:6px}
 .iconbtn{
   border:1px solid var(--border);
-  background:#fff;
+  background:var(--card);
   border-radius:11px;
   padding:8px 11px;
   font-weight:700;
@@ -402,7 +456,7 @@ main{max-width:1240px;margin:0 auto;padding:26px}
   align-items:center;
   text-decoration:none;
   color:var(--text);
-  background:#fff;
+  background:var(--card);
   border:1px solid var(--border);
   border-radius:16px;
   padding:13px;
@@ -426,9 +480,11 @@ dialog{
   width:min(650px,calc(100% - 24px));
   box-shadow:0 28px 84px rgba(0,0,0,.32);
   overflow:hidden;
+  background:var(--card);
+  color:var(--text);
 }
 dialog::backdrop{background:rgba(7,21,39,.7);backdrop-filter:blur(4px)}
-.sheet{padding:22px;background:#fff}
+.sheet{padding:22px;background:var(--card)}
 .dialog-head{
   display:flex;
   justify-content:space-between;
@@ -437,11 +493,11 @@ dialog::backdrop{background:rgba(7,21,39,.7);backdrop-filter:blur(4px)}
   padding-bottom:12px;
   border-bottom:1px solid #edf1f6;
 }
-.dialog-head h2{margin:0;color:#10233c}
+.dialog-head h2{margin:0;color:var(--c-10233c)}
 .xbtn{
   border:0;
   background:#eef3f8;
-  color:#415069;
+  color:var(--c-415069);
   border-radius:12px;
   width:42px;
   height:42px;
@@ -468,7 +524,7 @@ dialog::backdrop{background:rgba(7,21,39,.7);backdrop-filter:blur(4px)}
 @media(max-width:700px){
   main{padding:17px}
   .topbar{padding:16px 17px}
-  .tabs{padding:9px 14px}
+  .tabs{padding:9px 14px;flex-wrap:wrap;overflow:visible}
   .two{grid-template-columns:1fr}
   .schedule-card{grid-template-columns:1fr}
   .hero h2{font-size:25px}
@@ -491,13 +547,13 @@ dialog::backdrop{background:rgba(7,21,39,.7);backdrop-filter:blur(4px)}
   position:sticky;
   top:0;
   z-index:3;
-  background:#fff;
+  background:var(--card);
 }
 #lotDialog .actions{
   position:sticky;
   bottom:0;
   z-index:3;
-  background:#fff;
+  background:var(--card);
   padding-top:12px;
   padding-bottom:max(12px, env(safe-area-inset-bottom));
   border-top:1px solid #edf1f6;
@@ -531,13 +587,13 @@ dialog::backdrop{background:rgba(7,21,39,.7);backdrop-filter:blur(4px)}
   position:sticky;
   top:0;
   z-index:3;
-  background:#fff;
+  background:var(--card);
 }
 #scheduleDialog .actions{
   position:sticky;
   bottom:0;
   z-index:3;
-  background:#fff;
+  background:var(--card);
   padding-top:12px;
   padding-bottom:max(12px, env(safe-area-inset-bottom));
   border-top:1px solid #edf1f6;
@@ -570,13 +626,13 @@ dialog::backdrop{background:rgba(7,21,39,.7);backdrop-filter:blur(4px)}
   position:sticky;
   top:0;
   z-index:4;
-  background:#fff;
+  background:var(--card);
 }
 #scheduleDialog .actions{
   position:sticky;
   bottom:0;
   z-index:4;
-  background:#fff;
+  background:var(--card);
   padding:12px 0 max(12px, env(safe-area-inset-bottom));
   border-top:1px solid #edf1f6;
 }
@@ -629,7 +685,7 @@ dialog::backdrop{background:rgba(7,21,39,.7);backdrop-filter:blur(4px)}
   z-index:2;
   transition:transform .2s ease;
   touch-action:pan-y pinch-zoom;
-  background:#fff;
+  background:var(--card);
 }
 .lot-swipe-wrap.revealed .lot-swipe-card{
   transform:translateX(-96px);
@@ -674,7 +730,7 @@ dialog::backdrop{background:rgba(7,21,39,.7);backdrop-filter:blur(4px)}
   border-radius:999px;
   background:#eef4fb;
   border:1px solid #d8e4f0;
-  color:#244f7e;
+  color:var(--c-244f7e);
   font-size:12px;
   font-weight:800;
 }
@@ -703,7 +759,7 @@ dialog::backdrop{background:rgba(7,21,39,.7);backdrop-filter:blur(4px)}
   gap:12px;
 }
 .punchout-card{
-  background:#fff;
+  background:var(--card);
   border:1px solid var(--border);
   border-radius:17px;
   padding:14px;
@@ -752,13 +808,13 @@ dialog::backdrop{background:rgba(7,21,39,.7);backdrop-filter:blur(4px)}
   position:sticky;
   top:0;
   z-index:4;
-  background:#fff;
+  background:var(--card);
 }
 #punchoutDialog .actions{
   position:sticky;
   bottom:0;
   z-index:4;
-  background:#fff;
+  background:var(--card);
   padding:12px 0 max(12px, env(safe-area-inset-bottom));
   border-top:1px solid #edf1f6;
 }
@@ -815,7 +871,7 @@ dialog::backdrop{background:rgba(7,21,39,.7);backdrop-filter:blur(4px)}
 }
 .reopen-btn{
   background:#eef4fb;
-  color:#244f7e;
+  color:var(--c-244f7e);
   border:1px solid #d8e4f0;
   border-radius:12px;
   padding:9px 12px;
@@ -835,7 +891,7 @@ dialog::backdrop{background:rgba(7,21,39,.7);backdrop-filter:blur(4px)}
   padding:10px 12px;
   margin-bottom:12px;
   font-weight:800;
-  color:#244f7e;
+  color:var(--c-244f7e);
 }
 .punchout-select{
   width:22px;
@@ -854,8 +910,8 @@ dialog::backdrop{background:rgba(7,21,39,.7);backdrop-filter:blur(4px)}
   flex:1;
 }
 .share-btn{
-  background:#fff;
-  color:#244f7e;
+  background:var(--card);
+  color:var(--c-244f7e);
   border:1px solid #d8e4f0;
   border-radius:12px;
   padding:9px 12px;
@@ -899,7 +955,7 @@ dialog::backdrop{background:rgba(7,21,39,.7);backdrop-filter:blur(4px)}
 
 
 #scheduleStatus{font-weight:800;transition:background .15s,border-color .15s,color .15s}
-#scheduleStatus.status-scheduled{background:#eaf2fb;border-color:#a9c9eb;color:#174f86}
+#scheduleStatus.status-scheduled{background:#eaf2fb;border-color:#a9c9eb;color:var(--c-174f86)}
 #scheduleStatus.status-progress{background:#fff7d6;border-color:#ead071;color:#765b00}
 #scheduleStatus.status-delayed{background:#fdeceb;border-color:#efaaa4;color:#a1271d}
 #scheduleStatus.status-complete{background:#edf9f2;border-color:#a9d9be;color:#1f704b}
@@ -913,7 +969,7 @@ dialog::backdrop{background:rgba(7,21,39,.7);backdrop-filter:blur(4px)}
   font-weight:850;
   border:1px solid transparent;
 }
-.schedule-status-pill.scheduled{background:#eaf2fb;border-color:#a9c9eb;color:#174f86}
+.schedule-status-pill.scheduled{background:#eaf2fb;border-color:#a9c9eb;color:var(--c-174f86)}
 .schedule-status-pill.in_progress{background:#fff7d6;border-color:#ead071;color:#765b00}
 .schedule-status-pill.delayed{background:#fdeceb;border-color:#efaaa4;color:#a1271d}
 .schedule-status-pill.complete{background:#edf9f2;border-color:#a9d9be;color:#1f704b}
@@ -926,7 +982,7 @@ dialog::backdrop{background:rgba(7,21,39,.7);backdrop-filter:blur(4px)}
 }
 .ai-file-list{display:grid;gap:8px;margin-top:8px}
 .ai-file{padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:#f8fafc;font-size:13px}
-.ai-review-banner{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-radius:14px;background:#eef4fb;border:1px solid #d8e4f0;color:#244f7e;margin-bottom:14px}
+.ai-review-banner{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-radius:14px;background:#eef4fb;border:1px solid #d8e4f0;color:var(--c-244f7e);margin-bottom:14px}
 .ai-review-banner span{font-size:13px;font-weight:500}
 .ai-detected{margin-top:12px;padding:12px;border:1px solid #e1e8f0;border-radius:14px;background:#fafcfe}
 .ai-detected .ai-file{margin-top:8px}
@@ -945,7 +1001,7 @@ dialog::backdrop{background:rgba(7,21,39,.7);backdrop-filter:blur(4px)}
   display:flex;
   flex-direction:column;
   padding:16px;
-  background:#fff;
+  background:var(--card);
   overflow-y:auto;
   -webkit-overflow-scrolling:touch;
   overscroll-behavior:contain;
@@ -981,12 +1037,12 @@ dialog::backdrop{background:rgba(7,21,39,.7);backdrop-filter:blur(4px)}
   position:sticky;
   bottom:0;
   z-index:5;
-  background:#fff;
+  background:var(--card);
   margin:12px -4px -4px;
   padding:12px 4px max(12px,env(safe-area-inset-bottom));
   border-top:1px solid var(--border);
 }
-.document-resource{border:0;cursor:pointer;padding:9px 12px;border-radius:11px;background:#eaf2fb;color:#174f86;font-weight:800;font-size:13px}
+.document-resource{border:0;cursor:pointer;padding:9px 12px;border-radius:11px;background:#eaf2fb;color:var(--c-174f86);font-weight:800;font-size:13px}
 @media(max-width:700px){
   .document-viewer-dialog{
     width:calc(100% - 8px);
@@ -1014,10 +1070,10 @@ dialog::backdrop{background:rgba(7,21,39,.7);backdrop-filter:blur(4px)}
 .bb-calendar-actions{display:flex;gap:8px;margin-bottom:10px}
 .bb-calendar-weekdays,.bb-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
 .bb-calendar-weekdays div{text-align:center;font-size:12px;font-weight:800;color:var(--muted);padding:6px 2px}
-.bb-calendar-grid{background:#fff;border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.bb-calendar-grid{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden}
 .bb-calendar-day{
   min-height:112px;padding:7px 6px;border:0;border-right:1px solid var(--border);border-bottom:1px solid var(--border);
-  background:#fff;text-align:left;color:inherit;overflow:hidden;position:relative;
+  background:var(--card);text-align:left;color:inherit;overflow:hidden;position:relative;
 }
 .bb-calendar-day:nth-child(7n){border-right:0}
 .bb-calendar-day.other-month{background:#f7f9fc;color:#a1acba}
@@ -1031,7 +1087,7 @@ dialog::backdrop{background:rgba(7,21,39,.7);backdrop-filter:blur(4px)}
 .bb-calendar-event.delayed{background:#ffe2e2;color:#982929}
 .bb-calendar-event.complete{background:#dff5e7;color:#216b3b}
 .bb-calendar-more{font-size:10px;color:var(--muted);font-weight:700;padding-left:3px}
-.bb-calendar-day-panel{margin-top:15px;background:#fff;border:1px solid var(--border);border-radius:16px;padding:14px}
+.bb-calendar-day-panel{margin-top:15px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px}
 .bb-calendar-day-head{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
 .bb-calendar-selected-items{display:grid;gap:8px;margin-top:12px}
 .bb-calendar-selected-item{display:flex;justify-content:space-between;gap:10px;align-items:center;border:1px solid var(--border);border-radius:12px;padding:11px;background:#fafcfe}
@@ -1232,7 +1288,7 @@ button.danger:hover{filter:brightness(.96)}
   font-size:10px;
   font-weight:800;
   line-height:1;
-  background:#fff;
+  background:var(--card);
   border:1px solid rgba(15,23,42,.18);
   box-shadow:0 1px 2px rgba(15,23,42,.08);
 }
@@ -1288,9 +1344,9 @@ button.danger:hover{filter:brightness(.96)}
   padding:12px;
   border:1px solid #dbe3ee;
   border-radius:14px;
-  background:#fff;
+  background:var(--card);
 }
-.admin-contact-name{font-weight:800;color:var(--navy);padding-bottom:11px}
+.admin-contact-name{font-weight:800;color:var(--ink);padding-bottom:11px}
 .admin-contact-card label{margin:0}
 .admin-contact-card input{margin-top:5px}
 .admin-contact-save{min-width:78px}
@@ -1321,7 +1377,7 @@ button.danger:hover{filter:brightness(.96)}
 .admin-user-card{
   border:1px solid #dbe3ee;
   border-radius:14px;
-  background:#fff;
+  background:var(--card);
   padding:14px;
 }
 .admin-user-head{
@@ -1331,8 +1387,8 @@ button.danger:hover{filter:brightness(.96)}
   align-items:flex-start;
   margin-bottom:12px;
 }
-.admin-user-name{font-weight:800;color:var(--navy);font-size:16px}
-.admin-user-email{font-size:12px;color:#667085;margin-top:2px}
+.admin-user-name{font-weight:800;color:var(--ink);font-size:16px}
+.admin-user-email{font-size:12px;color:var(--c-667085);margin-top:2px}
 .admin-badge{
   display:inline-flex;
   align-items:center;
@@ -1363,13 +1419,13 @@ button.danger:hover{filter:brightness(.96)}
 
 
 .admin-inner-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
-.admin-inner-tab{border:1px solid #d0d5dd;background:#fff;color:#344054;border-radius:999px;padding:9px 14px;font-weight:800}
-.admin-inner-tab.active{background:#eaf2fb;color:var(--navy);border-color:#c7d7ea}
+.admin-inner-tab{border:1px solid #d0d5dd;background:var(--card);color:var(--c-344054);border-radius:999px;padding:9px 14px;font-weight:800}
+.admin-inner-tab.active{background:#eaf2fb;color:var(--ink);border-color:#c7d7ea}
 .admin-permission-head,.admin-permission-row{display:grid;grid-template-columns:minmax(150px,1fr) repeat(6,82px);gap:8px;align-items:center}
-.admin-permission-head{padding:0 8px 7px;font-size:11px;font-weight:800;color:#667085;text-align:center}
+.admin-permission-head{padding:0 8px 7px;font-size:11px;font-weight:800;color:var(--c-667085);text-align:center}
 .admin-permission-head div:first-child{text-align:left}
 .admin-permission-row{border:1px solid #e4e7ec;border-radius:11px;padding:9px 8px;background:#f9fafb;margin-top:7px}
-.admin-permission-sub{font-size:13px;font-weight:700;color:#344054}
+.admin-permission-sub{font-size:13px;font-weight:700;color:var(--c-344054)}
 .admin-permission-toggle{display:flex;justify-content:center;align-items:center;margin:0}
 .admin-permission-toggle input{width:22px;height:22px;margin:0;padding:0;flex:0 0 22px}
 @media(max-width:620px){
@@ -1394,7 +1450,7 @@ button.danger:hover{filter:brightness(.96)}
   margin:0;
   font-size:12px;
   font-weight:700;
-  color:#344054;
+  color:var(--c-344054);
 }
 .admin-share-option input{
   width:18px;
@@ -1412,7 +1468,7 @@ button.danger:hover{filter:brightness(.96)}
   border-left-width:6px;
   border-radius:12px;
   padding:10px 12px;
-  background:#fff;
+  background:var(--card);
   transition:border-color .15s,background .15s;
 }
 .checklist-row.checklist-status-not_started{border-left-color:#98a2b3}
@@ -1420,7 +1476,7 @@ button.danger:hover{filter:brightness(.96)}
 .checklist-row.checklist-status-needs_attention{border-left-color:#d92d20;background:#fff7f6}
 .checklist-row.checklist-status-complete{border-left-color:#12b76a;background:#f6fdf9}
 .checklist-row input[type="checkbox"]{width:20px;height:20px;margin:0;flex:0 0 auto}
-.checklist-row-label{font-weight:700;color:#344054;flex:1;min-width:0}
+.checklist-row-label{font-weight:700;color:var(--c-344054);flex:1;min-width:0}
 .checklist-custom-row .checklist-row-label{font-style:italic}
 .checklist-status-select{
   flex:0 0 auto;
@@ -1433,9 +1489,9 @@ button.danger:hover{filter:brightness(.96)}
   font-weight:800;
   border:1px solid #d0d5dd;
   background:#f8fafc;
-  color:#475467;
+  color:var(--c-475467);
 }
-.checklist-status-select.status-not_started{background:#f2f4f7;border-color:#d0d5dd;color:#475467}
+.checklist-status-select.status-not_started{background:#f2f4f7;border-color:#d0d5dd;color:var(--c-475467)}
 .checklist-status-select.status-in_progress{background:#fff7d6;border-color:#ead071;color:#765b00}
 .checklist-status-select.status-needs_attention{background:#fdeceb;border-color:#efaaa4;color:#a1271d}
 .checklist-status-select.status-complete{background:#edf9f2;border-color:#a9d9be;color:#1f704b}
@@ -1581,7 +1637,7 @@ button.danger:hover{filter:brightness(.96)}
   border:0;
   border-radius:50%;
   background:rgba(255,255,255,.92);
-  color:#10243e;
+  color:var(--c-10243e);
   font-size:32px;
   line-height:1;
   box-shadow:0 4px 18px rgba(0,0,0,.25);
@@ -1592,18 +1648,18 @@ button.danger:hover{filter:brightness(.96)}
 .teams-files-shell{display:grid;gap:12px}
 .teams-files-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
 .teams-files-breadcrumbs{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13px}
-.teams-files-crumb{border:0;background:transparent;color:#174f86;font-weight:800;padding:3px 0;cursor:pointer}
-.teams-files-crumb.current{color:#475467;cursor:default}
-.teams-files-status{padding:12px 14px;border:1px solid var(--border);border-radius:14px;background:#fff;color:var(--muted);font-size:14px}
+.teams-files-crumb{border:0;background:transparent;color:var(--c-174f86);font-weight:800;padding:3px 0;cursor:pointer}
+.teams-files-crumb.current{color:var(--c-475467);cursor:default}
+.teams-files-status{padding:12px 14px;border:1px solid var(--border);border-radius:14px;background:var(--card);color:var(--muted);font-size:14px}
 .teams-files-list{display:grid;gap:9px}
-.teams-file-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--border);border-radius:14px;padding:12px 13px;background:#fff;color:var(--text);box-shadow:0 5px 16px rgba(24,50,82,.04)}
+.teams-file-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--border);border-radius:14px;padding:12px 13px;background:var(--card);color:var(--text);box-shadow:0 5px 16px rgba(24,50,82,.04)}
 button.teams-file-row{cursor:pointer}
 button.teams-file-row:hover{border-color:#bdccdd}
 .teams-file-row-icon{width:42px;height:42px;border-radius:12px;background:#eef4fb;display:grid;place-items:center;font-size:20px;flex:0 0 auto}
 .teams-file-row-main{min-width:0;flex:1}
 .teams-file-row-name{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .teams-file-row-meta{font-size:12px;color:var(--muted);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.teams-file-row-arrow{color:#8a96a8;font-size:22px;flex:0 0 auto}
+.teams-file-row-arrow{color:var(--c-8a96a8);font-size:22px;flex:0 0 auto}
 .teams-files-actions{display:flex;gap:8px;flex-wrap:wrap}
 .teams-files-refresh,.teams-files-back{white-space:nowrap}
 .teams-files-back:disabled{opacity:.45;cursor:default}
@@ -1611,7 +1667,7 @@ button.teams-file-row:hover{border-color:#bdccdd}
 
 
 /* Lot document links stored as read-only Microsoft Teams references. */
-.teams-doc-link-field{border:1px solid var(--border);border-radius:14px;padding:12px;background:#fff;display:grid;gap:9px}
+.teams-doc-link-field{border:1px solid var(--border);border-radius:14px;padding:12px;background:var(--card);display:grid;gap:9px}
 .teams-doc-link-head{display:grid;gap:3px}
 .teams-doc-link-head .muted{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .teams-doc-link-actions{display:flex;gap:8px;flex-wrap:wrap}
@@ -1620,9 +1676,9 @@ button.teams-file-row:hover{border-color:#bdccdd}
 /* Teams document picker shown while the lot form is temporarily closed. */
 .teams-picker-overlay{position:fixed;inset:0;z-index:1000001;background:#eef3f8;display:flex;flex-direction:column;width:100vw;height:100dvh;overflow:hidden}
 .teams-picker-overlay.hidden{display:none!important}
-.teams-picker-head{flex:0 0 auto;background:#fff;border-bottom:1px solid var(--border);padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 10px max(12px,env(safe-area-inset-left));display:grid;gap:10px}
+.teams-picker-head{flex:0 0 auto;background:var(--card);border-bottom:1px solid var(--border);padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 10px max(12px,env(safe-area-inset-left));display:grid;gap:10px}
 .teams-picker-title-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.teams-picker-title{font-weight:850;color:#10233c}
+.teams-picker-title{font-weight:850;color:var(--c-10233c)}
 .teams-picker-sub{font-size:12px;color:var(--muted)}
 .teams-picker-actions{display:flex;gap:8px}
 .teams-picker-actions button{flex:1}
@@ -1648,11 +1704,11 @@ button.teams-file-row:hover{border-color:#bdccdd}
   justify-content:space-between;
   gap:10px;
   padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 10px max(12px,env(safe-area-inset-left));
-  background:#fff;
+  background:var(--card);
   border-bottom:1px solid var(--border);
 }
 .teams-viewer-title-wrap{min-width:0;flex:1}
-.teams-viewer-title{font-weight:850;color:#10233c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.teams-viewer-title{font-weight:850;color:var(--c-10233c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .teams-viewer-meta{font-size:12px;color:var(--muted);margin-top:2px}
 .teams-viewer-close{
   flex:0 0 auto;
@@ -1661,7 +1717,7 @@ button.teams-file-row:hover{border-color:#bdccdd}
   border:0;
   border-radius:50%;
   background:#eef3f8;
-  color:#10243e;
+  color:var(--c-10243e);
   font-size:29px;
   line-height:1;
   touch-action:manipulation;
@@ -1678,14 +1734,14 @@ button.teams-file-row:hover{border-color:#bdccdd}
 }
 .teams-viewer-body iframe{width:100%;height:100%;border:0;background:#fff}
 .teams-viewer-body img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;margin:auto}
-.teams-viewer-loading{padding:22px;text-align:center;color:#475467}
+.teams-viewer-loading{padding:22px;text-align:center;color:var(--c-475467)}
 .teams-viewer-actions{
   flex:0 0 auto;
   display:flex;
   gap:8px;
   justify-content:flex-end;
   padding:10px max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
-  background:#fff;
+  background:var(--card);
   border-top:1px solid var(--border);
 }
 @media(max-width:700px){.teams-viewer-actions>a{width:100%;text-align:center}.teams-viewer-actions{justify-content:stretch}}
@@ -1705,7 +1761,7 @@ button.teams-file-row:hover{border-color:#bdccdd}
 @media(max-width:520px){.admin-info-field-grid{grid-template-columns:1fr}}
 
 .admin-online-list{display:grid;gap:10px}
-.admin-online-card{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--border);border-radius:14px;padding:12px;background:#fff}
+.admin-online-card{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--border);border-radius:14px;padding:12px;background:var(--card)}
 .admin-online-person{min-width:0}
 .admin-online-name{font-weight:850;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .admin-online-meta{font-size:12px;color:var(--muted);margin-top:3px}
@@ -1729,8 +1785,8 @@ button.teams-file-row:hover{border-color:#bdccdd}
   padding:8px 10px;
   border-radius:10px;
   border:1px solid #d8e4f0;
-  background:#fff;
-  color:#244f7e;
+  background:var(--card);
+  color:var(--c-244f7e);
   font-weight:800;
   font-size:12px;
 }
@@ -1751,7 +1807,7 @@ button.teams-file-row:hover{border-color:#bdccdd}
   justify-content:space-between;
   gap:10px;
   padding:max(10px,env(safe-area-inset-top)) 12px 10px;
-  background:#fff;
+  background:var(--card);
   border-bottom:1px solid #dde5ee;
 }
 .punchout-markup-title{
@@ -1775,13 +1831,13 @@ button.teams-file-row:hover{border-color:#bdccdd}
   max-height:100%;
   width:auto;
   height:auto;
-  background:#fff;
+  background:var(--card);
   box-shadow:0 4px 24px rgba(0,0,0,.35);
   touch-action:none;
 }
 .punchout-markup-tools{
   flex:0 0 auto;
-  background:#fff;
+  background:var(--card);
   border-top:1px solid #dde5ee;
   padding:10px 10px max(10px,env(safe-area-inset-bottom));
 }
@@ -1796,8 +1852,8 @@ button.teams-file-row:hover{border-color:#bdccdd}
 .punchout-markup-tool{
   flex:0 0 auto;
   border:1px solid #d8e4f0;
-  background:#fff;
-  color:#244f7e;
+  background:var(--card);
+  color:var(--c-244f7e);
   border-radius:10px;
   padding:8px 10px;
   font-weight:800;
@@ -1814,7 +1870,7 @@ button.teams-file-row:hover{border-color:#bdccdd}
   padding:2px;
   border-radius:10px;
   border:1px solid #d8e4f0;
-  background:#fff;
+  background:var(--card);
 }
 .punchout-markup-range{
   width:105px;
@@ -1836,8 +1892,8 @@ button.teams-file-row:hover{border-color:#bdccdd}
 .subdivision-inner-tab{
   flex:0 0 auto;
   border:1px solid #d8e4f0;
-  background:#fff;
-  color:#244f7e;
+  background:var(--card);
+  color:var(--c-244f7e);
   border-radius:999px;
   padding:9px 14px;
   font-weight:850;
@@ -1849,15 +1905,15 @@ button.teams-file-row:hover{border-color:#bdccdd}
 }
 
 .subdivision-inspection-card{max-width:620px;padding:18px}
-.subdivision-inspection-label{font-weight:850;color:#10233c;margin-bottom:10px}
+.subdivision-inspection-label{font-weight:850;color:var(--c-10233c);margin-bottom:10px}
 .subdivision-inspection-dropdown-wrap{position:relative;max-width:430px}
 .subdivision-inspection-dropdown-button{width:100%;display:flex;justify-content:space-between;align-items:center;text-align:left;min-height:48px}
-.subdivision-inspection-menu{position:absolute;top:calc(100% + 7px);left:0;right:0;z-index:20;background:#fff;border:1px solid var(--border);border-radius:14px;box-shadow:0 16px 42px rgba(24,50,82,.18);max-height:360px;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px}
-.subdivision-inspection-lot{display:flex;flex-direction:column;gap:3px;width:100%;padding:11px 12px;border:0;border-radius:10px;background:#fff;color:#173f6c;text-decoration:none;text-align:left}
+.subdivision-inspection-menu{position:absolute;top:calc(100% + 7px);left:0;right:0;z-index:20;background:var(--card);border:1px solid var(--border);border-radius:14px;box-shadow:0 16px 42px rgba(24,50,82,.18);max-height:360px;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px}
+.subdivision-inspection-lot{display:flex;flex-direction:column;gap:3px;width:100%;padding:11px 12px;border:0;border-radius:10px;background:var(--card);color:var(--c-173f6c);text-decoration:none;text-align:left}
 .subdivision-inspection-lot:hover{background:#eef4fb}
 .subdivision-inspection-lot-name{font-weight:850}
 .subdivision-inspection-lot-meta{font-size:12px;color:var(--muted)}
-.subdivision-inspection-lot.disabled{opacity:.5;cursor:not-allowed;background:#f7f9fc;color:#667085}
+.subdivision-inspection-lot.disabled{opacity:.5;cursor:not-allowed;background:#f7f9fc;color:var(--c-667085)}
 .subdivision-inspection-help{margin-top:10px}
 @media(max-width:700px){
   .subdivision-inspection-card{max-width:none}
@@ -1889,7 +1945,7 @@ button.teams-file-row:hover{border-color:#bdccdd}
 .subdivision-agenda-card{
   border:1px solid var(--border);
   border-radius:14px;
-  background:#fff;
+  background:var(--card);
   padding:12px;
 }
 .subdivision-agenda-card h4{
@@ -1928,7 +1984,7 @@ button.teams-file-row:hover{border-color:#bdccdd}
   gap:16px;
 }
 .subdivision-punchout-lot{
-  background:#fff;
+  background:var(--card);
   border:1px solid var(--border);
   border-radius:16px;
   overflow:hidden;
@@ -1956,7 +2012,7 @@ button.teams-file-row:hover{border-color:#bdccdd}
   flex:0 0 auto;
   border-radius:999px;
   background:#eef4fb;
-  color:#244f7e;
+  color:var(--c-244f7e);
   border:1px solid #d8e4f0;
   font-size:12px;
   font-weight:850;
@@ -1988,7 +2044,7 @@ button.teams-file-row:hover{border-color:#bdccdd}
 }
 .subdivision-punchout-photo-count{
   font-weight:750;
-  color:#244f7e;
+  color:var(--c-244f7e);
 }
 .subdivision-punchout-lot-actions{
   padding:0 15px 14px;
@@ -1996,7 +2052,7 @@ button.teams-file-row:hover{border-color:#bdccdd}
 .subdivision-punchout-empty{
   border:1px solid var(--border);
   border-radius:16px;
-  background:#fff;
+  background:var(--card);
   padding:22px 16px;
   text-align:center;
   color:var(--muted);
@@ -2010,14 +2066,14 @@ button.teams-file-row:hover{border-color:#bdccdd}
 .crew-hero h1{margin:0 0 4px;font-size:26px}
 .crew-hero p{margin:0;opacity:.9}
 .crew-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.crew-card{background:#fff;border:1px solid #dfe7ef;border-radius:16px;padding:15px;margin-bottom:12px}
+.crew-card{background:var(--card);border:1px solid #dfe7ef;border-radius:16px;padding:15px;margin-bottom:12px}
 .crew-card h2,.crew-card h3{margin:0 0 10px}
-.crew-info small{display:block;color:#64748b;margin-bottom:3px}
+.crew-info small{display:block;color:var(--c-64748b);margin-bottom:3px}
 .crew-info strong{display:block;white-space:pre-wrap}
 .crew-schedule-item{padding:11px 0;border-top:1px solid #edf1f5}
 .crew-schedule-item:first-child{border-top:0;padding-top:0}
 .crew-resource-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.crew-resource{display:block;width:100%;text-align:center;text-decoration:none;border:1px solid #cbd8e6;border-radius:12px;padding:12px;font:inherit;font-weight:800;color:#244f7e;background:#fff;cursor:pointer}
+.crew-resource{display:block;width:100%;text-align:center;text-decoration:none;border:1px solid #cbd8e6;border-radius:12px;padding:12px;font:inherit;font-weight:800;color:var(--c-244f7e);background:var(--card);cursor:pointer}
 .crew-qr-canvas-wrap{display:flex;justify-content:center;padding:14px;background:#fff;border-radius:14px}
 .crew-qr-url{font-size:12px;word-break:break-all;background:#f8fafc;padding:9px;border-radius:9px;margin-top:10px}
 @media(max-width:600px){.crew-grid,.crew-resource-grid{grid-template-columns:1fr}.crew-public{padding:12px}.crew-hero{padding:17px}}
@@ -2061,7 +2117,7 @@ button.teams-file-row:hover{border-color:#bdccdd}
   display:inline-flex;align-items:center;
   margin:0 0 7px;padding:5px 9px;
   border-radius:999px;background:#eef4fb;
-  border:1px solid #d8e4f0;color:#244f7e;
+  border:1px solid #d8e4f0;color:var(--c-244f7e);
   font-size:11px;font-weight:850;line-height:1.1;
 }
 
@@ -2100,7 +2156,7 @@ button.teams-file-row:hover{border-color:#bdccdd}
   border:1px solid #9fc0e5;
   border-radius:14px;
   background:#eef6ff;
-  color:#173f6c;
+  color:var(--c-173f6c);
 }
 .calendar-move-banner #calendarMoveHelp{font-size:12px;margin-top:3px;color:#496985}
 .calendar-move-banner button{flex:0 0 auto}
@@ -2117,7 +2173,7 @@ button.teams-file-row:hover{border-color:#bdccdd}
 .calendar-item-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
 .calendar-move-btn{
   background:#eef6ff;
-  color:#174f86;
+  color:var(--c-174f86);
   border:1px solid #bcd2e9;
   border-radius:12px;
   padding:9px 12px;
@@ -2174,19 +2230,19 @@ button.teams-file-row:hover{border-color:#bdccdd}
 
 .power-company-trigger{
   border:1px solid var(--border);
-  background:#fff;
+  background:var(--card);
   border-radius:999px;
   padding:9px 15px;
   font-weight:800;
-  color:#59667b;
+  color:var(--c-59667b);
 }
-.power-company-trigger:hover{border-color:#a9bfd7;color:var(--navy);background:#f8fbff}
+.power-company-trigger:hover{border-color:#a9bfd7;color:var(--ink);background:#f8fbff}
 .power-company-trigger:active{transform:scale(.99)}
 .power-company-overlay{position:fixed;inset:0;z-index:1000006;background:rgba(9,28,50,.28);display:flex;align-items:flex-end;justify-content:center;padding:18px max(14px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));backdrop-filter:blur(2px)}
 .power-company-overlay.hidden{display:none!important}
-.power-company-bubble{width:min(440px,100%);background:#fff;border:1px solid var(--border);border-radius:24px;padding:18px;box-shadow:0 24px 70px rgba(6,25,45,.28)}
+.power-company-bubble{width:min(440px,100%);background:var(--card);border:1px solid var(--border);border-radius:24px;padding:18px;box-shadow:0 24px 70px rgba(6,25,45,.28)}
 .power-company-bubble-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
-.power-company-bubble-head strong{font-size:20px;color:var(--navy)}
+.power-company-bubble-head strong{font-size:20px;color:var(--ink)}
 .power-company-title-block{min-width:0;flex:1}
 .power-company-tax{
   flex:0 0 auto;
@@ -2210,24 +2266,24 @@ button.teams-file-row:hover{border-color:#bdccdd}
 .power-company-tax strong{
   display:block;
   margin-top:4px;
-  color:#174f86;
+  color:var(--c-174f86);
   font-size:18px;
   font-weight:900;
   white-space:nowrap;
 }
-.power-company-close{border:0;background:#eef3f8;color:#415069;border-radius:12px;width:40px;height:40px;font-size:24px;line-height:1;flex:0 0 auto}
+.power-company-close{border:0;background:#eef3f8;color:var(--c-415069);border-radius:12px;width:40px;height:40px;font-size:24px;line-height:1;flex:0 0 auto}
 .power-company-actions{display:grid;gap:10px}
 .power-company-contact{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--text);border:1px solid var(--border);border-radius:16px;padding:14px;background:#f9fbfd;min-width:0}
 .power-company-contact:hover{border-color:#aac2dc;background:#f2f7fd}
 .power-company-contact:active{transform:scale(.99)}
 .power-company-contact span:last-child{min-width:0;display:grid;gap:2px}
 .power-company-contact small{color:var(--muted);font-size:12px;font-weight:700}
-.power-company-contact strong{color:#174f86;overflow-wrap:anywhere}
-.power-company-icon{width:42px;height:42px;flex:0 0 auto;border-radius:12px;display:grid;place-items:center;background:#eaf2fb;color:#174f86;font-size:20px}
+.power-company-contact strong{color:var(--c-174f86);overflow-wrap:anywhere}
+.power-company-icon{width:42px;height:42px;flex:0 0 auto;border-radius:12px;display:grid;place-items:center;background:#eaf2fb;color:var(--c-174f86);font-size:20px}
 .admin-power-list{display:grid;gap:12px}
-.admin-power-card{border:1px solid #dbe3ee;border-radius:16px;background:#fff;padding:14px}
+.admin-power-card{border:1px solid #dbe3ee;border-radius:16px;background:var(--card);padding:14px}
 .admin-power-card-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:12px}
-.admin-power-card-name{font-weight:850;color:var(--navy);font-size:17px}
+.admin-power-card-name{font-weight:850;color:var(--ink);font-size:17px}
 .admin-power-fields{display:grid;grid-template-columns:1.1fr .9fr 1.2fr;gap:10px}
 .admin-power-fields label{margin:0}
 .admin-power-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:12px}
@@ -2256,10 +2312,10 @@ button.teams-file-row:hover{border-color:#bdccdd}
   opacity:.88;
 }
 .bb-calendar-inspection.requested{color:#7a5310}
-.bb-calendar-inspection.scheduled{color:#174f86}
+.bb-calendar-inspection.scheduled{color:var(--c-174f86)}
 .bb-calendar-inspection.passed{color:#1f704b}
 .bb-calendar-inspection.failed{color:#a1271d}
-.bb-calendar-inspection.cancelled{color:#667085}
+.bb-calendar-inspection.cancelled{color:var(--c-667085)}
 .bb-calendar-inspection.check_county{color:#6941c6}
 
 @media(max-width:640px){
@@ -2281,8 +2337,8 @@ button.teams-file-row:hover{border-color:#bdccdd}
 }
 .overview-quick-btn{
   border:1px solid #d5dde7;
-  background:#fff;
-  color:#334155;
+  background:var(--card);
+  color:var(--c-334155);
   border-radius:10px;
   padding:7px 10px;
   font-size:12px;
@@ -2303,7 +2359,7 @@ button.teams-file-row:hover{border-color:#bdccdd}
 .overview-quick-btn.complete.active{
   background:#eaf2fb;
   border-color:#aac8e6;
-  color:#174f86;
+  color:var(--c-174f86);
 }
 .overview-quick-btn:disabled{
   opacity:.72;
@@ -2319,7 +2375,7 @@ button.teams-file-row:hover{border-color:#bdccdd}
   font-weight:850;
   border:1px solid #d5dde7;
   background:#f8fafc;
-  color:#475467;
+  color:var(--c-475467);
 }
 .overview-inspection-result.passed{
   background:#edf9f2;
@@ -2373,7 +2429,7 @@ button.teams-file-row:hover{border-color:#bdccdd}
 }
 .lot-options-editor-title{
   font-weight:850;
-  color:var(--navy);
+  color:var(--ink);
   font-size:15px;
   margin-bottom:10px;
 }
@@ -2389,7 +2445,7 @@ button.teams-file-row:hover{border-color:#bdccdd}
   border:1px solid #dbe3ee;
   border-radius:12px;
   padding:10px 11px;
-  background:#fff;
+  background:var(--card);
   margin:0;
   cursor:pointer;
 }
@@ -2402,7 +2458,7 @@ button.teams-file-row:hover{border-color:#bdccdd}
 .lot-option-check span{
   font-size:13px;
   font-weight:750;
-  color:#344054;
+  color:var(--c-344054);
   line-height:1.3;
 }
 .lot-option-check:has(input:checked){
@@ -2444,7 +2500,7 @@ button.teams-file-row:hover{border-color:#bdccdd}
 }
 .crew-plan-link-title{
   font-weight:850;
-  color:var(--navy);
+  color:var(--ink);
   font-size:15px;
   margin-bottom:4px;
 }
@@ -2481,13 +2537,13 @@ button.teams-file-row:hover{border-color:#bdccdd}
 }
 .crew-plan-website-copy strong{
   display:block;
-  color:#174f86;
+  color:var(--c-174f86);
   font-size:16px;
   line-height:1.2;
 }
 .crew-plan-website-copy small{
   display:block;
-  color:#667085;
+  color:var(--c-667085);
   margin-top:4px;
   line-height:1.3;
 }
@@ -2501,14 +2557,14 @@ button.teams-file-row:hover{border-color:#bdccdd}
 .admin-activity-toolbar{display:grid;grid-template-columns:minmax(180px,1fr) minmax(170px,.8fr) auto;gap:10px;align-items:end;margin-top:12px}
 .admin-activity-toolbar label{margin:0}
 .admin-activity-log-list{display:grid;gap:9px}
-.admin-activity-row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:11px;align-items:start;border:1px solid #dbe3ee;border-radius:15px;padding:11px 12px;background:#fff}
-.admin-activity-avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#eaf2fb;color:#174f86;font-weight:900;font-size:14px}
+.admin-activity-row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:11px;align-items:start;border:1px solid #dbe3ee;border-radius:15px;padding:11px 12px;background:var(--card)}
+.admin-activity-avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#eaf2fb;color:var(--c-174f86);font-weight:900;font-size:14px}
 .admin-activity-main{min-width:0}
-.admin-activity-name{font-weight:850;color:var(--navy)}
-.admin-activity-label{margin-top:2px;font-weight:700;color:#344054;line-height:1.35}
+.admin-activity-name{font-weight:850;color:var(--ink)}
+.admin-activity-label{margin-top:2px;font-weight:700;color:var(--c-344054);line-height:1.35}
 .admin-activity-meta{margin-top:4px;color:var(--muted);font-size:12px;line-height:1.4}
 .admin-activity-time{font-size:12px;color:var(--muted);white-space:nowrap;text-align:right}
-.admin-activity-pill{display:inline-flex;align-items:center;border-radius:999px;padding:3px 7px;background:#f2f4f7;color:#475467;font-size:10px;font-weight:850;text-transform:uppercase;letter-spacing:.03em;margin-left:5px}
+.admin-activity-pill{display:inline-flex;align-items:center;border-radius:999px;padding:3px 7px;background:#f2f4f7;color:var(--c-475467);font-size:10px;font-weight:850;text-transform:uppercase;letter-spacing:.03em;margin-left:5px}
 @media(max-width:700px){.admin-activity-toolbar{grid-template-columns:1fr 1fr}.admin-activity-toolbar button{grid-column:1/-1}.admin-activity-row{grid-template-columns:38px minmax(0,1fr)}.admin-activity-avatar{width:36px;height:36px;font-size:12px}.admin-activity-time{grid-column:2;text-align:left;margin-top:-4px}}
 
 
@@ -2530,7 +2586,7 @@ button.teams-file-row:hover{border-color:#bdccdd}
   width:min(430px,100%);
   border-radius:24px;
   padding:24px;
-  background:#fff;
+  background:var(--card);
   box-shadow:0 24px 80px rgba(0,0,0,.28);
   text-align:center;
 }
@@ -2542,18 +2598,18 @@ button.teams-file-row:hover{border-color:#bdccdd}
   display:grid;
   place-items:center;
   background:#eaf3fc;
-  color:#174f86;
+  color:var(--c-174f86);
   font-size:30px;
   font-weight:900;
 }
 .bb-update-card h2{
   margin:0;
-  color:#173b63;
+  color:var(--c-173b63);
   font-size:23px;
 }
 .bb-update-card p{
   margin:10px 0 0;
-  color:#5f6f82;
+  color:var(--c-5f6f82);
   line-height:1.5;
 }
 .bb-update-version{
@@ -2562,7 +2618,7 @@ button.teams-file-row:hover{border-color:#bdccdd}
   padding:6px 10px;
   border-radius:999px;
   background:#f1f5f9;
-  color:#475569;
+  color:var(--c-475569);
   font-size:12px;
   font-weight:800;
 }
@@ -2603,8 +2659,8 @@ button.teams-file-row:hover{border-color:#bdccdd}
   padding:14px;
   border:1px solid #d8e4f0;
   border-radius:16px;
-  background:#fff;
-  color:#173f6c;
+  background:var(--card);
+  color:var(--c-173f6c);
   text-align:left;
   cursor:pointer;
   box-shadow:0 5px 16px rgba(22,50,82,.04);
@@ -2621,7 +2677,7 @@ button.teams-file-row:hover{border-color:#bdccdd}
   place-items:center;
   border-radius:10px;
   background:#eaf2fb;
-  color:#174f86;
+  color:var(--c-174f86);
   font-size:24px;
 }
 .subdivision-file-folder-copy{
@@ -2643,7 +2699,7 @@ button.teams-file-row:hover{border-color:#bdccdd}
   flex:0 0 auto;
   border-radius:999px;
   background:#f2f4f7;
-  color:#475467;
+  color:var(--c-475467);
   font-size:11px;
   font-weight:850;
   padding:5px 8px;
@@ -2660,7 +2716,7 @@ button.teams-file-row:hover{border-color:#bdccdd}
   padding:11px 12px;
   border:1px solid #dbe3ee;
   border-radius:14px;
-  background:#fff;
+  background:var(--card);
 }
 .subdivision-file-icon{
   width:40px;
@@ -2669,7 +2725,7 @@ button.teams-file-row:hover{border-color:#bdccdd}
   place-items:center;
   border-radius:11px;
   background:#eef4fb;
-  color:#244f7e;
+  color:var(--c-244f7e);
   font-size:18px;
   font-weight:900;
 }
@@ -2678,7 +2734,7 @@ button.teams-file-row:hover{border-color:#bdccdd}
 }
 .subdivision-file-name{
   font-weight:850;
-  color:#173f6c;
+  color:var(--c-173f6c);
   overflow:hidden;
   text-overflow:ellipsis;
   white-space:nowrap;
@@ -2723,14 +2779,14 @@ button.teams-file-row:hover{border-color:#bdccdd}
 .guest-access-create{margin-top:12px}
 .guest-access-create-title{
   font-weight:900;
-  color:var(--navy);
+  color:var(--ink);
   font-size:17px;
   margin-bottom:12px;
 }
 .guest-access-subtitle{
   font-size:12px;
   font-weight:850;
-  color:#475467;
+  color:var(--c-475467);
   margin:8px 0;
   text-transform:uppercase;
   letter-spacing:.04em;
@@ -2748,10 +2804,10 @@ button.teams-file-row:hover{border-color:#bdccdd}
   padding:10px 11px;
   border:1px solid #dbe3ee;
   border-radius:12px;
-  background:#fff;
+  background:var(--card);
   font-size:13px;
   font-weight:750;
-  color:#344054;
+  color:var(--c-344054);
 }
 .guest-access-subdivision-check input{
   width:19px;
@@ -2769,7 +2825,7 @@ button.teams-file-row:hover{border-color:#bdccdd}
   margin-top:10px;
   padding:10px 11px;
   border-radius:10px;
-  background:#fff;
+  background:var(--card);
   border:1px solid #cfe1d7;
   font-size:12px;
   color:#315942;
@@ -2788,7 +2844,7 @@ button.teams-file-row:hover{border-color:#bdccdd}
 .guest-access-row{
   border:1px solid #dbe3ee;
   border-radius:15px;
-  background:#fff;
+  background:var(--card);
   padding:13px;
 }
 .guest-access-row-head{
@@ -2799,11 +2855,11 @@ button.teams-file-row:hover{border-color:#bdccdd}
 }
 .guest-access-row-name{
   font-weight:900;
-  color:var(--navy);
+  color:var(--ink);
 }
 .guest-access-row-email{
   margin-top:2px;
-  color:#667085;
+  color:var(--c-667085);
   font-size:12px;
 }
 .guest-access-status{
@@ -2816,13 +2872,13 @@ button.teams-file-row:hover{border-color:#bdccdd}
   letter-spacing:.04em;
 }
 .guest-access-status.active{background:#eaf8ef;color:#28734c}
-.guest-access-status.expired{background:#f2f4f7;color:#667085}
+.guest-access-status.expired{background:#f2f4f7;color:var(--c-667085)}
 .guest-access-status.revoked{background:#fdecea;color:#a1271d}
 .guest-access-row-meta{
   margin-top:9px;
   display:grid;
   gap:4px;
-  color:#667085;
+  color:var(--c-667085);
   font-size:12px;
   line-height:1.4;
 }
@@ -2853,8 +2909,8 @@ button.teams-file-row:hover{border-color:#bdccdd}
   width:100%;
   text-align:left;
   border:1px solid #d7e2ee;
-  background:#fff;
-  color:#173f6c;
+  background:var(--card);
+  color:var(--c-173f6c);
   border-radius:15px;
   padding:13px;
   cursor:pointer;
@@ -2871,7 +2927,7 @@ button.teams-file-row:hover{border-color:#bdccdd}
 }
 .guest-portal-folder-copy{min-width:0;flex:1}
 .guest-portal-folder-copy strong{display:block}
-.guest-portal-folder-copy small{display:block;margin-top:3px;color:#667085;line-height:1.3}
+.guest-portal-folder-copy small{display:block;margin-top:3px;color:var(--c-667085);line-height:1.3}
 .guest-portal-file{
   display:grid;
   grid-template-columns:42px minmax(0,1fr) auto;
@@ -2880,20 +2936,20 @@ button.teams-file-row:hover{border-color:#bdccdd}
   border:1px solid #dbe3ee;
   border-radius:13px;
   padding:10px;
-  background:#fff;
+  background:var(--card);
   margin-top:8px;
 }
 .guest-portal-file-icon{
   width:38px;height:38px;border-radius:10px;
   display:grid;place-items:center;
-  background:#eef4fb;color:#244f7e;
+  background:#eef4fb;color:var(--c-244f7e);
   font-size:11px;font-weight:900;
 }
 .guest-portal-file-name{
-  font-weight:800;color:#173f6c;
+  font-weight:800;color:var(--c-173f6c);
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }
-.guest-portal-file-meta{font-size:11px;color:#667085;margin-top:3px}
+.guest-portal-file-meta{font-size:11px;color:var(--c-667085);margin-top:3px}
 .guest-portal-file-actions{display:flex;gap:6px;flex-wrap:wrap}
 .guest-portal-back{margin-bottom:10px}
 @media(max-width:640px){
@@ -2917,7 +2973,7 @@ button.teams-file-row:hover{border-color:#bdccdd}
   padding:11px 12px;
   border:1px solid #dbe3ee;
   border-radius:12px;
-  background:#fff;
+  background:var(--card);
   cursor:pointer;
 }
 .guest-access-never-check input{
@@ -2932,12 +2988,12 @@ button.teams-file-row:hover{border-color:#bdccdd}
 }
 .guest-access-never-check strong{
   display:block;
-  color:#344054;
+  color:var(--c-344054);
   font-size:13px;
 }
 .guest-access-never-check small{
   display:block;
-  color:#667085;
+  color:var(--c-667085);
   margin-top:3px;
   line-height:1.3;
 }
@@ -2972,7 +3028,7 @@ button.teams-file-row:hover{border-color:#bdccdd}
   place-items:center;
   flex:0 0 auto;
   color:#fff;
-  background:#fff;
+  background:var(--card);
   font-size:17px;
   font-weight:900;
 }
@@ -3041,7 +3097,7 @@ button.teams-file-row:hover{border-color:#bdccdd}
 .portal-auth.hidden{display:none}
 .portal-auth-card{
   width:min(450px,100%);
-  background:#fff;
+  background:var(--card);
   border:1px solid #dce5ef;
   border-radius:24px;
   padding:22px;
@@ -3053,9 +3109,9 @@ button.teams-file-row:hover{border-color:#bdccdd}
   gap:12px;
   margin-bottom:20px;
 }
-.portal-auth-brand h1{margin:0;color:var(--navy);font-size:22px}
+.portal-auth-brand h1{margin:0;color:var(--ink);font-size:22px}
 .portal-auth-brand p{margin:3px 0 0;color:var(--muted)}
-.portal-auth-card h2{color:var(--navy);margin:0 0 4px}
+.portal-auth-card h2{color:var(--ink);margin:0 0 4px}
 .portal-auth-card label{display:block;margin-top:12px}
 .portal-auth-card input{width:100%}
 .portal-auth-card .primary{width:100%;margin-top:16px;min-height:46px}
@@ -3078,7 +3134,7 @@ button.teams-file-row:hover{border-color:#bdccdd}
 .portal-invite-company{
   margin-top:10px;
   font-weight:900;
-  color:var(--navy);
+  color:var(--ink);
   font-size:18px;
 }
 
@@ -3093,7 +3149,7 @@ button.teams-file-row:hover{border-color:#bdccdd}
   gap:14px;
   align-items:center;
   padding:12px 18px;
-  background:#fff;
+  background:var(--card);
   border-bottom:1px solid #dce5ee;
 }
 .portal-topbar-brand{
@@ -3101,10 +3157,10 @@ button.teams-file-row:hover{border-color:#bdccdd}
   align-items:center;
   gap:10px;
 }
-.portal-topbar-brand strong{display:block;color:var(--navy);font-size:16px}
+.portal-topbar-brand strong{display:block;color:var(--ink);font-size:16px}
 .portal-topbar-brand small{display:block;color:var(--muted);margin-top:1px}
 .portal-topbar-actions{display:flex;align-items:center;gap:10px}
-.portal-user-name{font-size:12px;color:#667085;font-weight:750}
+.portal-user-name{font-size:12px;color:var(--c-667085);font-weight:750}
 .portal-shell{max-width:1100px;margin:0 auto;padding:18px}
 .portal-page-head{
   display:flex;
@@ -3114,7 +3170,7 @@ button.teams-file-row:hover{border-color:#bdccdd}
   flex-wrap:wrap;
   margin-bottom:14px;
 }
-.portal-page-head h1,.portal-page-head h2{margin:0;color:var(--navy)}
+.portal-page-head h1,.portal-page-head h2{margin:0;color:var(--ink)}
 .portal-project-grid{
   display:grid;
   grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
@@ -3123,15 +3179,15 @@ button.teams-file-row:hover{border-color:#bdccdd}
 .portal-project-card{
   border:1px solid #d8e3ee;
   border-radius:17px;
-  background:#fff;
+  background:var(--card);
   padding:16px;
   text-align:left;
   cursor:pointer;
-  color:#173f6c;
+  color:var(--c-173f6c);
   min-height:110px;
 }
 .portal-project-card strong{display:block;font-size:17px}
-.portal-project-card small{display:block;margin-top:5px;color:#667085;line-height:1.35}
+.portal-project-card small{display:block;margin-top:5px;color:var(--c-667085);line-height:1.35}
 .portal-project-card .portal-project-arrow{float:right;font-size:20px;color:#6b8bab}
 .portal-files-list{display:grid;gap:9px}
 .portal-file-row{
@@ -3142,24 +3198,24 @@ button.teams-file-row:hover{border-color:#bdccdd}
   border:1px solid #dbe3ee;
   border-radius:14px;
   padding:10px 11px;
-  background:#fff;
+  background:var(--card);
 }
 .portal-file-icon{
   width:38px;height:38px;border-radius:10px;
-  display:grid;place-items:center;background:#eef4fb;color:#244f7e;
+  display:grid;place-items:center;background:#eef4fb;color:var(--c-244f7e);
   font-size:11px;font-weight:900;
 }
-.portal-file-name{font-weight:850;color:#173f6c;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.portal-file-meta{font-size:11px;color:#667085;margin-top:3px}
+.portal-file-name{font-weight:850;color:var(--c-173f6c);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.portal-file-meta{font-size:11px;color:var(--c-667085);margin-top:3px}
 .portal-file-actions{display:flex;gap:7px;flex-wrap:wrap}
 .portal-upload-actions{display:flex;gap:8px;flex-wrap:wrap}
 .portal-empty{
   border:1px dashed #c9d6e3;
-  background:#fff;
+  background:var(--card);
   border-radius:16px;
   padding:25px 16px;
   text-align:center;
-  color:#667085;
+  color:var(--c-667085);
 }
 
 .portal-admin-chooser{
@@ -3176,21 +3232,21 @@ button.teams-file-row:hover{border-color:#bdccdd}
   padding:13px;
   border-radius:15px;
   border:1px solid #dbe3ee;
-  background:#fff;
-  color:#344054;
+  background:var(--card);
+  color:var(--c-344054);
 }
 .portal-admin-choice.active{
   border-color:#7aa7d2;
   background:#f1f7fd;
-  color:#174f86;
+  color:var(--c-174f86);
 }
 .portal-admin-choice-icon{
   width:40px;height:40px;border-radius:11px;
-  display:grid;place-items:center;background:#eaf2fb;color:#174f86;
+  display:grid;place-items:center;background:#eaf2fb;color:var(--c-174f86);
   font-size:20px;flex:0 0 auto;
 }
 .portal-admin-choice strong{display:block}
-.portal-admin-choice small{display:block;margin-top:3px;color:#667085}
+.portal-admin-choice small{display:block;margin-top:3px;color:var(--c-667085)}
 
 .portal-company-list-head,.portal-company-detail-head,.portal-company-section-head{
   display:flex;
@@ -3213,19 +3269,19 @@ button.teams-file-row:hover{border-color:#bdccdd}
   padding:13px;
   border:1px solid #dbe3ee;
   border-radius:15px;
-  background:#fff;
-  color:#344054;
+  background:var(--card);
+  color:var(--c-344054);
   cursor:pointer;
 }
 .portal-company-card:hover{border-color:#adc3d8}
 .portal-company-logo{
   width:44px;height:44px;border-radius:12px;
   display:grid;place-items:center;
-  background:#eaf2fb;color:#174f86;
+  background:#eaf2fb;color:var(--c-174f86);
   font-weight:950;font-size:15px;
 }
-.portal-company-card-name{font-weight:900;color:var(--navy);font-size:15px}
-.portal-company-card-meta{margin-top:3px;color:#667085;font-size:12px;line-height:1.4}
+.portal-company-card-name{font-weight:900;color:var(--ink);font-size:15px}
+.portal-company-card-meta{margin-top:3px;color:var(--c-667085);font-size:12px;line-height:1.4}
 .portal-company-card-arrow{font-size:22px;color:#87a0b9}
 .portal-company-card.inactive{opacity:.62}
 .portal-company-status{
@@ -3234,9 +3290,9 @@ button.teams-file-row:hover{border-color:#bdccdd}
   font-size:10px;font-weight:900;text-transform:uppercase;
   margin-left:6px;background:#eaf8ef;color:#28734c;
 }
-.portal-company-status.inactive{background:#f2f4f7;color:#667085}
+.portal-company-status.inactive{background:#f2f4f7;color:var(--c-667085)}
 .portal-company-detail-title-wrap{flex:1;min-width:220px}
-.portal-company-detail-title-wrap h2{margin:0;color:var(--navy)}
+.portal-company-detail-title-wrap h2{margin:0;color:var(--ink)}
 .portal-company-section{margin-top:12px}
 .portal-company-active-toggle{
   display:flex!important;
@@ -3248,7 +3304,7 @@ button.teams-file-row:hover{border-color:#bdccdd}
 }
 .portal-company-active-toggle input{width:20px;height:20px;margin:1px 0 0}
 .portal-company-active-toggle strong,.portal-company-active-toggle small{display:block}
-.portal-company-active-toggle small{margin-top:2px;color:#667085}
+.portal-company-active-toggle small{margin-top:2px;color:var(--c-667085)}
 .portal-company-access-grid{display:grid;gap:8px;margin-top:12px}
 .portal-access-row{
   display:grid;
@@ -3259,10 +3315,10 @@ button.teams-file-row:hover{border-color:#bdccdd}
   border:1px solid #e0e6ed;
   border-radius:12px;
 }
-.portal-access-row-name{font-weight:800;color:#344054}
+.portal-access-row-name{font-weight:800;color:var(--c-344054)}
 .portal-access-check{
   display:flex;align-items:center;gap:6px;margin:0!important;
-  font-size:12px;font-weight:750;color:#667085;
+  font-size:12px;font-weight:750;color:var(--c-667085);
 }
 .portal-access-check input{width:19px;height:19px;margin:0}
 .portal-company-users-list{display:grid;gap:8px;margin-top:12px}
@@ -3277,11 +3333,11 @@ button.teams-file-row:hover{border-color:#bdccdd}
 }
 .portal-user-avatar{
   width:38px;height:38px;border-radius:50%;
-  display:grid;place-items:center;background:#eef4fb;color:#174f86;
+  display:grid;place-items:center;background:#eef4fb;color:var(--c-174f86);
   font-weight:900;font-size:12px;
 }
-.portal-user-row-name{font-weight:850;color:#344054}
-.portal-user-row-meta{font-size:11px;color:#667085;margin-top:3px;line-height:1.4}
+.portal-user-row-name{font-weight:850;color:var(--c-344054)}
+.portal-user-row-meta{font-size:11px;color:var(--c-667085);margin-top:3px;line-height:1.4}
 .portal-user-row-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 .portal-user-row-actions select{width:auto;min-width:120px;padding:7px 8px}
 .portal-user-invite{
@@ -3289,7 +3345,7 @@ button.teams-file-row:hover{border-color:#bdccdd}
   padding-top:14px;
   border-top:1px solid #e5e9ef;
 }
-.portal-user-invite-title{font-weight:900;color:var(--navy);margin-bottom:8px}
+.portal-user-invite-title{font-weight:900;color:var(--ink);margin-bottom:8px}
 
 @media(max-width:700px){
   .portal-topbar{align-items:flex-start}
@@ -3307,7 +3363,7 @@ button.teams-file-row:hover{border-color:#bdccdd}
 
 
 /* Compact previews are limited to Portal file rows and automatic lot folders. */
-.portal-preview{width:64px;height:64px;flex:0 0 64px;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:9px;background:#eef4fb;color:#244f7e;font-size:13px;font-weight:850}
+.portal-preview{width:64px;height:64px;flex:0 0 64px;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:9px;background:#eef4fb;color:var(--c-244f7e);font-size:13px;font-weight:850}
 .portal-preview img,.portal-preview canvas{display:block;max-width:100%;max-height:100%;object-fit:contain}
 .portal-file-row,.guest-portal-file,.subdivision-file-row{grid-template-columns:64px minmax(0,1fr) auto}
 .portal-file-row>div,.guest-portal-file>div{min-width:0}
@@ -3319,10 +3375,10 @@ button.teams-file-row:hover{border-color:#bdccdd}
 
 /* Company schedule alerts */
 .schedule-alert-rules,.schedule-alert-inbox{display:grid;gap:10px;margin:12px 0}
-.schedule-alert-rule,.schedule-alert-update{border:1px solid #dbe3ee;border-radius:12px;padding:14px;background:#fff}
+.schedule-alert-rule,.schedule-alert-update{border:1px solid #dbe3ee;border-radius:12px;padding:14px;background:var(--card)}
 .schedule-alert-rule,.schedule-alert-update-head,.schedule-alert-update-footer{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}
 .schedule-alert-rule>div:first-child{min-width:0;flex:1;overflow-wrap:anywhere}
-.schedule-alert-rule small,.schedule-alert-email small,.schedule-alert-check small{display:block;color:#667085;margin-top:4px}
+.schedule-alert-rule small,.schedule-alert-email small,.schedule-alert-check small{display:block;color:var(--c-667085);margin-top:4px}
 .schedule-alert-buttons{display:flex;gap:8px;flex-wrap:wrap}
 .schedule-alert-editor{margin:14px 0;padding:14px;background:#f4f7fa;border-radius:12px}
 .schedule-alert-editor input:not([type=checkbox]){width:100%}
@@ -3332,9 +3388,9 @@ button.teams-file-row:hover{border-color:#bdccdd}
 .schedule-alert-history{margin-top:16px}.schedule-alert-history summary{cursor:pointer;font-weight:800}
 .schedule-alert-email{padding:12px 0;border-bottom:1px solid #e5e7eb;overflow-wrap:anywhere}
 .schedule-alert-update{display:grid;gap:8px;overflow-wrap:anywhere}.schedule-alert-update.unread{border-left:4px solid #245b90}
-.schedule-alert-kind{font-size:12px;padding:4px 8px;border-radius:20px;background:#eaf2fb;color:#174f86}
+.schedule-alert-kind{font-size:12px;padding:4px 8px;border-radius:20px;background:#eaf2fb;color:var(--c-174f86)}
 .schedule-alert-kind.canceled{background:#fef3f2;color:#b42318}.schedule-alert-kind.rescheduled{background:#fff6dd;color:#7a4c00}
-.schedule-alert-update-footer small{color:#667085}.portal-topbar-actions{flex-wrap:wrap}
+.schedule-alert-update-footer small{color:var(--c-667085)}.portal-topbar-actions{flex-wrap:wrap}
 @media(max-width:640px){.portal-topbar{flex-wrap:wrap}.portal-topbar-actions{gap:6px}.schedule-alert-editor{padding:10px}.schedule-alert-rule{align-items:flex-start}}
 
 .punchout-company-field{
@@ -3352,7 +3408,7 @@ button.teams-file-row:hover{border-color:#bdccdd}
   flex-wrap:wrap;
   margin-bottom:9px;
 }
-.punchout-company-field-head strong{color:#173f6c}
+.punchout-company-field-head strong{color:var(--c-173f6c)}
 .punchout-company-choices{
   display:grid;
   grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
@@ -3366,7 +3422,7 @@ button.teams-file-row:hover{border-color:#bdccdd}
   padding:10px 11px;
   border:1px solid #d8e2ee;
   border-radius:12px;
-  background:#fff;
+  background:var(--card);
   cursor:pointer;
 }
 .punchout-company-option input{
@@ -3378,13 +3434,13 @@ button.teams-file-row:hover{border-color:#bdccdd}
 .punchout-company-option span{min-width:0}
 .punchout-company-option strong{
   display:block;
-  color:#344054;
+  color:var(--c-344054);
   font-size:13px;
 }
 .punchout-company-option small{
   display:block;
   margin-top:2px;
-  color:#667085;
+  color:var(--c-667085);
   font-size:11px;
 }
 .punchout-company-option:has(input:checked){
@@ -3411,7 +3467,7 @@ button.teams-file-row:hover{border-color:#bdccdd}
 .punchout-company-badge.unassigned{
   background:#f2f4f7;
   border-color:#e4e7ec;
-  color:#667085;
+  color:var(--c-667085);
 }
 .portal-punchout-summary{
   display:flex;
@@ -3439,13 +3495,13 @@ button.teams-file-row:hover{border-color:#bdccdd}
 .portal-punchout-subdivision-title{
   font-size:18px;
   font-weight:900;
-  color:var(--navy);
+  color:var(--ink);
   margin-top:4px;
 }
 .portal-punchout-lot{
   border:1px solid #dbe3ee;
   border-radius:16px;
-  background:#fff;
+  background:var(--card);
   overflow:hidden;
   box-shadow:0 7px 22px rgba(24,50,82,.045);
 }
@@ -3458,8 +3514,8 @@ button.teams-file-row:hover{border-color:#bdccdd}
   background:#f8fbff;
   border-bottom:1px solid #e6edf5;
 }
-.portal-punchout-lot-name{font-weight:900;color:#173f6c;font-size:16px}
-.portal-punchout-lot-address{font-size:12px;color:#667085;margin-top:3px}
+.portal-punchout-lot-name{font-weight:900;color:var(--c-173f6c);font-size:16px}
+.portal-punchout-lot-address{font-size:12px;color:var(--c-667085);margin-top:3px}
 .portal-punchout-items{display:grid;gap:0}
 .portal-punchout-item{
   padding:14px;
@@ -3475,13 +3531,13 @@ button.teams-file-row:hover{border-color:#bdccdd}
 }
 .portal-punchout-description{
   font-weight:800;
-  color:#26384f;
+  color:var(--c-26384f);
   line-height:1.45;
   white-space:pre-wrap;
 }
 .portal-punchout-meta{
   margin-top:6px;
-  color:#667085;
+  color:var(--c-667085);
   font-size:12px;
 }
 .portal-punchout-gallery{
@@ -3514,7 +3570,7 @@ button.teams-file-row:hover{border-color:#bdccdd}
 .portal-topbar-actions button[aria-pressed="true"]{
   background:#eaf2fb;
   border-color:#c7d7ea;
-  color:#173f6c;
+  color:var(--c-173f6c);
 }
 @media(max-width:640px){
   .punchout-company-choices{grid-template-columns:1fr}
@@ -3546,7 +3602,7 @@ button.teams-file-row:hover{border-color:#bdccdd}
   display:inline-flex;
   align-items:center;
   border:1px solid #cfdbe8;
-  background:#fff;
+  background:var(--card);
   color:#214f7a;
   border-radius:999px;
   padding:5px 8px;
@@ -3561,17 +3617,17 @@ button.teams-file-row:hover{border-color:#bdccdd}
   gap:12px;
   border:1px solid #e1e7ef;
   border-radius:14px;
-  background:#fff;
+  background:var(--card);
   padding:12px 13px;
 }
 .schedule-email-template-row-main{min-width:0;flex:1}
 .schedule-email-template-row-title{
   font-weight:850;
-  color:#173f6c;
+  color:var(--c-173f6c);
 }
 .schedule-email-template-row-meta{
   font-size:12px;
-  color:#667085;
+  color:var(--c-667085);
   margin-top:3px;
 }
 .schedule-email-template-status{
@@ -3584,7 +3640,7 @@ button.teams-file-row:hover{border-color:#bdccdd}
   margin-top:7px;
   border:1px solid #d0d5dd;
   background:#f2f4f7;
-  color:#475467;
+  color:var(--c-475467);
 }
 .schedule-email-template-status.custom{
   background:#edf9f2;
@@ -3601,19 +3657,19 @@ button.teams-file-row:hover{border-color:#bdccdd}
 .schedule-email-template-preview{
   border:1px solid #dbe3ee;
   border-radius:14px;
-  background:#fff;
+  background:var(--card);
   padding:13px;
   margin-top:12px;
 }
 .schedule-email-template-preview-subject{
   font-weight:850;
-  color:#173f6c;
+  color:var(--c-173f6c);
   margin-bottom:9px;
   overflow-wrap:anywhere;
 }
 .schedule-email-template-preview-body{
   white-space:pre-wrap;
-  color:#344054;
+  color:var(--c-344054);
   line-height:1.5;
   font-size:13px;
 }
@@ -3658,10 +3714,10 @@ button.teams-file-row:hover{border-color:#bdccdd}
   margin:0;
   border:1px solid #e1e7ef;
   border-radius:12px;
-  background:#fff;
+  background:var(--card);
   font-size:13px;
   font-weight:750;
-  color:#344054;
+  color:var(--c-344054);
   cursor:pointer;
 }
 .portal-company-schedule-option input{
@@ -3673,7 +3729,7 @@ button.teams-file-row:hover{border-color:#bdccdd}
 .portal-company-schedule-option:has(input:checked){
   background:#eef7ff;
   border-color:#91b9df;
-  color:#173f6c;
+  color:var(--c-173f6c);
 }
 .portal-schedule-toolbar{
   display:flex;
@@ -3691,19 +3747,19 @@ button.teams-file-row:hover{border-color:#bdccdd}
 .portal-schedule-view-toggle button[aria-pressed="true"]{
   background:#eaf2fb;
   border-color:#c7d7ea;
-  color:#173f6c;
+  color:var(--c-173f6c);
 }
 .portal-schedule-list{display:grid;gap:14px}
 .portal-schedule-date-group{display:grid;gap:8px}
 .portal-schedule-date-title{
   font-weight:900;
-  color:#173f6c;
+  color:var(--c-173f6c);
   font-size:15px;
 }
 .portal-schedule-card{
   border:1px solid #dbe3ee;
   border-radius:15px;
-  background:#fff;
+  background:var(--card);
   padding:13px 14px;
   box-shadow:0 7px 20px rgba(24,50,82,.045);
 }
@@ -3714,11 +3770,11 @@ button.teams-file-row:hover{border-color:#bdccdd}
   align-items:flex-start;
   flex-wrap:wrap;
 }
-.portal-schedule-work{font-weight:900;color:#26384f;font-size:16px}
+.portal-schedule-work{font-weight:900;color:var(--c-26384f);font-size:16px}
 .portal-schedule-lot{font-weight:800;margin-top:4px}
 .portal-schedule-address,.portal-schedule-subdivision{
   font-size:12px;
-  color:#667085;
+  color:var(--c-667085);
   margin-top:2px;
 }
 .portal-schedule-status{
@@ -3730,9 +3786,9 @@ button.teams-file-row:hover{border-color:#bdccdd}
   font-weight:850;
   border:1px solid #d0d5dd;
   background:#f2f4f7;
-  color:#475467;
+  color:var(--c-475467);
 }
-.portal-schedule-status.scheduled{background:#eaf2fb;border-color:#a9c9eb;color:#174f86}
+.portal-schedule-status.scheduled{background:#eaf2fb;border-color:#a9c9eb;color:var(--c-174f86)}
 .portal-schedule-status.in_progress{background:#fff7d6;border-color:#ead071;color:#765b00}
 .portal-schedule-status.delayed{background:#fdeceb;border-color:#efaaa4;color:#a1271d}
 .portal-schedule-status.complete{background:#edf9f2;border-color:#a9d9be;color:#1f704b}
@@ -3750,7 +3806,7 @@ button.teams-file-row:hover{border-color:#bdccdd}
 .portal-schedule-options ul{
   margin:8px 0 0;
   padding-left:20px;
-  color:#475467;
+  color:var(--c-475467);
   font-size:12px;
 }
 .portal-schedule-calendar-head{
@@ -3764,7 +3820,7 @@ button.teams-file-row:hover{border-color:#bdccdd}
   text-align:center;
   font-size:20px;
   font-weight:900;
-  color:#173f6c;
+  color:var(--c-173f6c);
 }
 .portal-schedule-weekdays,.portal-schedule-calendar{
   display:grid;
@@ -3774,21 +3830,21 @@ button.teams-file-row:hover{border-color:#bdccdd}
   text-align:center;
   font-size:11px;
   font-weight:850;
-  color:#667085;
+  color:var(--c-667085);
   padding:6px 2px;
 }
 .portal-schedule-calendar{
   border:1px solid #dbe3ee;
   border-radius:15px;
   overflow:hidden;
-  background:#fff;
+  background:var(--card);
 }
 .portal-schedule-day{
   min-height:106px;
   padding:6px;
   border-right:1px solid #e7edf4;
   border-bottom:1px solid #e7edf4;
-  background:#fff;
+  background:var(--card);
   overflow:hidden;
 }
 .portal-schedule-day:nth-child(7n){border-right:0}
@@ -3812,7 +3868,7 @@ button.teams-file-row:hover{border-color:#bdccdd}
   white-space:nowrap;
   text-overflow:ellipsis;
   background:#eaf2fb;
-  color:#174f86;
+  color:var(--c-174f86);
 }
 .portal-schedule-event.in_progress{background:#fff7d6;color:#765b00}
 .portal-schedule-event.delayed{background:#fdeceb;color:#a1271d}
@@ -3838,7 +3894,7 @@ button.teams-file-row:hover{border-color:#bdccdd}
 .portal-company-detail-tab{
   flex:0 0 auto;
   border:1px solid #d0d9e4;
-  background:#fff;
+  background:var(--card);
   color:#5b6678;
   border-radius:999px;
   padding:9px 13px;
@@ -3848,7 +3904,7 @@ button.teams-file-row:hover{border-color:#bdccdd}
 }
 .portal-company-detail-tab.active{
   background:#eaf2fb;
-  color:#173f6c;
+  color:var(--c-173f6c);
   border-color:#b8cee5;
 }
 .portal-user-swipe-wrap{
@@ -3873,7 +3929,7 @@ button.teams-file-row:hover{border-color:#bdccdd}
 .portal-user-swipe-content{
   position:relative;
   z-index:2;
-  background:#fff;
+  background:var(--card);
   transition:transform .18s ease;
   touch-action:pan-y;
   will-change:transform;
@@ -3901,12 +3957,12 @@ button.teams-file-row:hover{border-color:#bdccdd}
 .bb-calendar-event,.bb-calendar-event *, .bb-calendar-selected-item,.bb-calendar-selected-item *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;-webkit-tap-highlight-color:transparent}
 .bb-calendar-selected-item{cursor:context-menu;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .bb-calendar-selected-main{flex:1;min-width:0}
-.bb-calendar-item-more{flex:0 0 auto;min-width:42px;min-height:42px;border-radius:12px;font-size:22px;line-height:1;background:#edf4fc;color:#174f86;border:1px solid #d2e0ef}
+.bb-calendar-item-more{flex:0 0 auto;min-width:42px;min-height:42px;border-radius:12px;font-size:22px;line-height:1;background:#edf4fc;color:var(--c-174f86);border:1px solid #d2e0ef}
 .bb-calendar-event{cursor:context-menu;touch-action:pan-y}
-.bb-context-menu{position:fixed;z-index:99999;width:min(290px,calc(100vw - 24px));padding:7px;border-radius:16px;background:var(--card,#fff);background:#fff;color:#1b293b;box-shadow:0 15px 55px rgba(0,0,0,.25);border:1px solid #d6e0eb}
+.bb-context-menu{position:fixed;z-index:99999;width:min(290px,calc(100vw - 24px));padding:7px;border-radius:16px;background:var(--card,#fff);background:var(--card);color:var(--c-1b293b);box-shadow:0 15px 55px rgba(0,0,0,.25);border:1px solid #d6e0eb}
 .bb-context-menu[hidden]{display:none!important}
 .bb-context-heading{font-size:12px;font-weight:800;color:#5d7088;padding:9px 12px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bb-context-menu button{display:flex;align-items:center;width:100%;text-align:left;gap:10px;padding:12px;border:0;border-radius:10px;background:transparent;color:#1b293b;font-weight:650;font-size:15px;min-height:44px}
+.bb-context-menu button{display:flex;align-items:center;width:100%;text-align:left;gap:10px;padding:12px;border:0;border-radius:10px;background:transparent;color:var(--c-1b293b);font-weight:650;font-size:15px;min-height:44px}
 .bb-context-menu button:hover,.bb-context-menu button:focus-visible{background:#edf4fc;outline:none}
 .bb-context-menu button.danger{color:#a22b36}
 .bb-context-menu .bb-context-divider{height:1px;background:#e7edf4;margin:5px 8px}
@@ -3924,46 +3980,365 @@ button.teams-file-row:hover{border-color:#bdccdd}
 .trade-lot-preview{position:fixed;z-index:99999;inset:0;background:#f1f5fa;overflow:auto;padding:18px}.trade-lot-preview-inner{max-width:1140px;margin:auto}.trade-lot-preview-bar{position:sticky;top:0;z-index:5;background:#092644;color:#fff;padding:12px;border-radius:12px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}.trade-lot-preview-bar button{background:white;color:#123456}.trade-lot-preview .trade-lot-panel,.trade-lot-preview .trade-lot-meta>div,.trade-lot-preview .trade-lot-action{background:white}
 @media(max-width:600px){.trade-lot-hero{min-height:230px}.trade-lot-hero-copy h2{font-size:27px}.trade-lot-meta{grid-template-columns:repeat(2,minmax(0,1fr))}.trade-lot-actions{grid-template-columns:repeat(3,minmax(0,1fr))}.trade-lot-action{font-size:12px;padding:9px;min-height:60px}.trade-lot-panels{grid-template-columns:1fr}.trade-lot-preview{padding:9px}}
 .portal-schedule-notes{margin-top:9px;padding:10px;border-radius:9px;background:rgba(80,120,170,.08);font-size:13px}.schedule-media-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.schedule-media-link{display:inline-block;padding:7px 10px;border-radius:8px;border:1px solid #9aa8b8;text-decoration:none;font-size:12px}.schedule-media-editor{padding:10px;border:1px solid #b8c3d1;border-radius:10px}.portal-schedule-event{cursor:pointer}
-.outstanding-counts{margin-top:8px;font-size:12px;font-weight:800;color:#173f6c}
-.outstanding-badge{display:inline-flex;align-items:center;border-radius:999px;padding:3px 8px;font-size:11px;font-weight:800;background:#eaf2fb;color:#173f6c}
+.outstanding-counts{margin-top:8px;font-size:12px;font-weight:800;color:var(--c-173f6c)}
+.outstanding-badge{display:inline-flex;align-items:center;border-radius:999px;padding:3px 8px;font-size:11px;font-weight:800;background:#eaf2fb;color:var(--c-173f6c)}
 .outstanding-badge.done{background:#fff6e8;color:#9a6700}
 .outstanding-badge.verified{background:#e7f6ee;color:#067647}
 .outstanding-assignee{display:grid;gap:4px;margin-top:8px;font-size:13px}
 .outstanding-assignee select,.outstanding-assignee input{width:100%;max-width:280px}
 .push-setup{margin:12px;display:grid;gap:10px}
-.push-setup h3{margin:0;color:#173f6c}
-.push-setup .push-help{font-size:15px;line-height:1.45;color:#344054}
+.push-setup h3{margin:0;color:var(--c-173f6c)}
+.push-setup .push-help{font-size:15px;line-height:1.45;color:var(--c-344054)}
 .push-setup-actions{display:flex;gap:8px;flex-wrap:wrap}
 .push-setup-actions .primary,.push-setup-actions .secondary{min-height:44px;flex:1 1 180px;display:inline-flex;align-items:center;justify-content:center}
 .push-setup .primary{color:#fff;background:linear-gradient(180deg,#174f86,#0d3967)}
 .push-setup-steps{margin:0;padding-left:1.25em;color:#142033;font-size:15px;line-height:1.45}
 .push-setup-steps li{margin:6px 0}
 .my-outstanding-group{display:grid;gap:10px;margin-top:14px}
+.my-outstanding-subdivision{display:grid;gap:12px;margin-top:18px}
+.my-outstanding-subdivision>h3{margin:0;font-size:18px;color:var(--ink)}
+.my-outstanding-lot{display:grid;gap:8px}
+.my-outstanding-lot>h4{margin:4px 0 0;font-size:15px;color:var(--ink)}
 .my-outstanding-card{display:grid;gap:6px}
+.my-outstanding-card.awaiting-verify{border-color:#e0b400;background:#fff8e6;box-shadow:inset 4px 0 0 #d3aa27}
+.my-outstanding-flag{font-size:13px;font-weight:800;color:#8a5a00}
 .neighborhood-roles{display:grid;gap:10px}
-.neighborhood-role-card{border:1px solid var(--border);border-radius:16px;background:#fff;overflow:hidden}
-.neighborhood-role-card summary{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;padding:12px 14px;cursor:pointer;list-style:none;font-weight:850;color:#173f6c}
+.neighborhood-role-card{border:1px solid var(--border);border-radius:16px;background:var(--card);overflow:hidden}
+.neighborhood-role-card summary{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;padding:12px 14px;cursor:pointer;list-style:none;font-weight:850;color:var(--c-173f6c)}
 .neighborhood-role-card summary::-webkit-details-marker{display:none}
-.neighborhood-role-card summary::after{content:"▸";color:#667085;font-weight:700}
+.neighborhood-role-card summary::after{content:"▸";color:var(--c-667085);font-weight:700}
 .neighborhood-role-card[open] summary::after{content:"▾"}
 .neighborhood-role-summary{min-width:0;display:grid;gap:2px}
-.neighborhood-role-summary small{font-size:12px;font-weight:650;color:#667085}
+.neighborhood-role-summary small{font-size:12px;font-weight:650;color:var(--c-667085)}
 .neighborhood-role-body{display:grid;gap:16px;padding:0 14px 14px}
 .neighborhood-role-group{display:grid;gap:8px}
-.neighborhood-role-group h4{margin:0;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#667085}
+.neighborhood-role-group h4{margin:0;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--c-667085)}
 label.neighborhood-role-row{display:flex;align-items:center;gap:12px;min-height:44px;margin:0;padding:8px 10px;border:1px solid #e4e7ec;border-radius:12px;background:#f8fafc;font-weight:700}
 label.neighborhood-role-row input[type="checkbox"]{width:22px;height:22px;min-width:22px;flex:0 0 22px;margin:0;padding:0;border-radius:6px}
 .neighborhood-role-copy{min-width:0;display:grid;gap:1px}
-.neighborhood-role-name{font-size:15px;font-weight:800;color:#173f6c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.neighborhood-role-meta{font-size:12px;font-weight:650;color:#667085;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.neighborhood-role-name{font-size:15px;font-weight:800;color:var(--c-173f6c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.neighborhood-role-meta{font-size:12px;font-weight:650;color:var(--c-667085);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:720px){
   .admin-permission-head{display:none}
   .admin-permission-row{display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:12px}
   .admin-permission-sub{font-size:16px}
-  .admin-permission-toggle{display:flex;justify-content:flex-start;align-items:center;gap:10px;min-height:44px;margin:0;padding:0 12px;border:1px solid #e4e7ec;border-radius:12px;background:#fff}
-  .admin-permission-toggle::after{content:attr(data-perm-label);font-size:15px;font-weight:750;color:#344054}
+  .admin-permission-toggle{display:flex;justify-content:flex-start;align-items:center;gap:10px;min-height:44px;margin:0;padding:0 12px;border:1px solid #e4e7ec;border-radius:12px;background:var(--card)}
+  .admin-permission-toggle::after{content:attr(data-perm-label);font-size:15px;font-weight:750;color:var(--c-344054)}
   .admin-permission-toggle input{width:22px;height:22px;margin:0;padding:0;flex:0 0 22px}
 }
+
+/* BowenBuilder 6.5 themes. Classic matches the original colors. Vendor portal,
+   crew, and guest pages reset these tokens so they stay Classic. */
+html[data-theme="light"]{
+  --bg:#ffffff;
+  --card:#ffffff;
+  --text:#14181f;
+  --ink:#0b2f57;
+  --muted:#5c6b7c;
+  --border:#e3e7ee;
+  --blue-soft:#f3f6f9;
+  --shadow:0 8px 22px rgba(16,24,40,.045);
+  --topbar-bg:#ffffff;
+  --topbar-fg:#0b2f57;
+  --topbar-btn-bg:#f3f5f8;
+  --topbar-btn-border:#e1e6ee;
+  --tabbar-bg:#ffffff;
+  --input-bg:#ffffff;
+  --input-border:#dfe3ea;
+  --surface-2:#f6f8fb;
+  --footer:#667588;
+}
+html[data-theme="light"] .topbar{
+  box-shadow:none;
+  border-bottom:1px solid var(--border);
+}
+html[data-theme="light"] .login{
+  background:
+    radial-gradient(circle at 82% 0%, rgba(47,111,188,.16), transparent 34%),
+    linear-gradient(180deg,#f7f9fc 0%, #ffffff 62%);
+}
+html[data-theme="light"] .login:before{border-color:rgba(11,47,87,.08)}
+html[data-theme="light"] .login-card{
+  border-color:#e3e7ee;
+  box-shadow:0 18px 50px rgba(16,35,60,.08);
+}
+html[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0e141c;
+  --card:#182230;
+  --text:#e7eef6;
+  --ink:#e8f1fb;
+  --muted:#b7c3d2;
+  --border:#314256;
+  --blue:#8eb4dc;
+  --blue-soft:#24384e;
+  --success:#3dbe7a;
+  --danger:#ff9b92;
+  --shadow:0 12px 34px rgba(0,0,0,.38);
+  --topbar-bg:linear-gradient(135deg,#0a1624,#14324e);
+  --topbar-fg:#f5f8fb;
+  --topbar-btn-bg:rgba(255,255,255,.08);
+  --topbar-btn-border:rgba(255,255,255,.18);
+  --tabbar-bg:rgba(14,20,28,.96);
+  --input-bg:#101820;
+  --input-border:#3a4e64;
+  --surface-2:#121b26;
+  --footer:#aeb9c6;
+  --c-667085:#b7c3d2;
+  --c-173f6c:#d7e7f8;
+  --c-174f86:#d7e7f8;
+  --c-344054:#e7eef6;
+  --c-244f7e:#d7e7f8;
+  --c-475467:#c5d0dc;
+  --c-10233c:#e7eef6;
+  --c-334155:#e7eef6;
+  --c-59667b:#c9d4e2;
+  --c-415069:#d5deea;
+  --c-728097:#c5d2e2;
+  --c-23334b:#e7eef6;
+  --c-1b293b:#e7eef6;
+  --c-10243e:#e7eef6;
+  --c-26384f:#e7eef6;
+  --c-173b63:#e7eef6;
+  --c-5f6f82:#b7c3d2;
+  --c-475569:#b7c3d2;
+  --c-8a96a8:#aeb9c6;
+  --c-64748b:#b7c3d2;
+}
+html[data-theme="dark"] .login{
+  background:linear-gradient(160deg,#070d14 0%, #121c28 55%, #1a3048 100%);
+}
+html[data-theme="dark"] .login-card{border-color:#314256;box-shadow:0 24px 70px rgba(0,0,0,.45)}
+html[data-theme="dark"] .app .pill,
+html[data-theme="dark"] .app .outstanding-badge,
+html[data-theme="dark"] .app .document-resource,
+html[data-theme="dark"] .app .schedule-alert-kind,
+html[data-theme="dark"] .app .admin-badge,
+html[data-theme="dark"] .app .bb-calendar-item-more,
+html[data-theme="dark"] .app .admin-activity-avatar,
+html[data-theme="dark"] .app .power-company-icon,
+html[data-theme="dark"] dialog .power-company-icon{
+  background:#1d3348;
+  color:#d7e7f8;
+}
+html[data-theme="dark"] .app .outstanding-badge.done{background:#3d3118;color:#ffe1a8}
+html[data-theme="dark"] .app .outstanding-badge.verified{background:#143226;color:#b7f0d0}
+html[data-theme="dark"] .app .my-outstanding-card.awaiting-verify{background:#3d3416;border-color:#e0bf4a;color:var(--text)}
+html[data-theme="dark"] .app .my-outstanding-flag{color:#ffe1a8}
+html[data-theme="dark"] .app .notice{
+  background:#123226;
+  color:#b7f0d0;
+  border-color:#1f5a40;
+}
+html[data-theme="dark"] .app .schedule-status-pill.scheduled,
+html[data-theme="dark"] .app #scheduleStatus.status-scheduled{
+  background:#1d3348;color:#d7e7f8;border-color:#314256;
+}
+html[data-theme="dark"] .app .schedule-status-pill.in_progress,
+html[data-theme="dark"] .app #scheduleStatus.status-progress,
+html[data-theme="dark"] .app .checklist-status-select.status-in_progress{
+  background:#3d3416;color:#ffe7a8;border-color:#8a6d1d;
+}
+html[data-theme="dark"] .app .schedule-status-pill.delayed,
+html[data-theme="dark"] .app #scheduleStatus.status-delayed{
+  background:#402428;color:#ffd0d0;border-color:#a85a54;
+}
+html[data-theme="dark"] .app .bb-calendar-day{background:var(--card);color:var(--text)}
+html[data-theme="dark"] .app .bb-calendar-day.other-month{background:#101820;color:#8fa0b3}
+html[data-theme="dark"] .app .bb-calendar-day.day-delayed{background:#402428;color:#ffd4d4;box-shadow:inset 0 0 0 2px #e07a7a}
+html[data-theme="dark"] .app .bb-calendar-day.day-in_progress{background:#3d3416;color:#ffe8ad;box-shadow:inset 0 0 0 2px #e0bf4a}
+html[data-theme="dark"] .app .bb-calendar-day.day-scheduled{background:#1a314c;color:#d7e8ff;box-shadow:inset 0 0 0 2px #6aa2d8}
+html[data-theme="dark"] .app .bb-calendar-day.day-complete{background:#163528;color:#c8f6dc;box-shadow:inset 0 0 0 2px #6fbf8a}
+html[data-theme="dark"] .app .bb-calendar-day.today .bb-calendar-number{background:#8fb4d8;color:#0e141c}
+html[data-theme="dark"] .app .bb-calendar-day.selected{background:#1c334c;outline-color:#8fb4d8}
+html[data-theme="dark"] .app .bb-calendar-event.scheduled{background:#1d3f63;color:#d7e7f8}
+html[data-theme="dark"] .app .bb-calendar-event.in_progress{background:#4a3d12;color:#ffe7a8}
+html[data-theme="dark"] .app .bb-calendar-event.delayed{background:#5a2424;color:#ffd0d0}
+html[data-theme="dark"] .app .bb-calendar-event.complete{background:#1c4a30;color:#c9f5dc}
+html[data-theme="dark"] .app .checklist-row.checklist-status-in_progress{background:#3d3416}
+html[data-theme="dark"] .app .checklist-row.checklist-status-needs_attention{background:#3d2224}
+html[data-theme="dark"] .app .checklist-row.checklist-status-complete{background:#143226}
+html[data-theme="dark"] .app label.neighborhood-role-row,
+html[data-theme="dark"] .app .admin-subdivision-check,
+html[data-theme="dark"] .app .ai-file,
+html[data-theme="dark"] .app .ai-detected,
+html[data-theme="dark"] .app .lot-options-editor,
+html[data-theme="dark"] .app .add-card{
+  background:var(--surface-2);
+  color:var(--text);
+  border-color:var(--border);
+}
+html[data-theme="dark"] .app .sub-card:after{background:linear-gradient(145deg,#24384e,#1a2838)}
+html[data-theme="dark"] .app .admin-inner-tab.active{
+  background:var(--blue-soft);
+  color:var(--ink);
+  border-color:#3d5670;
+}
+html[data-theme="dark"] .xbtn,
+html[data-theme="dark"] dialog .xbtn{background:#243448;color:var(--text)}
+html[data-theme="dark"] .bb-update-icon{background:var(--blue-soft);color:var(--ink)}
+html[data-theme="dark"] .bb-update-version{background:var(--surface-2);color:var(--muted)}
+html[data-theme="dark"] .bb-update-card h2,
+html[data-theme="dark"] dialog .dialog-head h2{color:var(--ink)}
+html[data-theme="dark"] .bb-update-card p{color:var(--muted)}
+html[data-theme="dark"] .bb-context-menu button.danger,
+html[data-theme="dark"] dialog button.danger.secondary{color:#ffb4ae}
+html[data-theme="dark"] .app .primary,
+html[data-theme="dark"] dialog .primary,
+html[data-theme="dark"] .app .lot-tab.active,
+html[data-theme="dark"] .app .subdivision-inner-tab.active,
+html[data-theme="dark"] .app button.danger,
+html[data-theme="dark"] dialog button.danger,
+html[data-theme="dark"] .topbar,
+html[data-theme="dark"] .topbar h1,
+html[data-theme="dark"] .topbar small,
+html[data-theme="dark"] .top-actions button{color:var(--topbar-fg)}
+html[data-theme="dark"] .app .lot-tab.active,
+html[data-theme="dark"] .app .subdivision-inner-tab.active,
+html[data-theme="dark"] .app .primary,
+html[data-theme="dark"] dialog .primary{color:#fff}
+html[data-theme="dark"] .theme-choice.active{
+  border-color:#8fb4d8;
+  box-shadow:inset 0 0 0 2px #8fb4d8;
+}
+#portalAppView,
+#portalAuthView,
+#crewPublicView,
+#guestFilesView{
+  color-scheme:light;
+  --navy:#0b2f57;
+  --navy-2:#123e6d;
+  --blue:#2f6fbc;
+  --blue-soft:#eaf2fb;
+  --bg:#f4f7fb;
+  --card:#ffffff;
+  --text:#142033;
+  --ink:#0b2f57;
+  --muted:#6b778c;
+  --border:#dfe7f0;
+  --success:#2d8a5b;
+  --danger:#b42318;
+  --shadow:0 12px 34px rgba(24,50,82,.08);
+  --topbar-bg:linear-gradient(135deg,#0a2a4e,#123f70);
+  --topbar-fg:#fff;
+  --topbar-btn-bg:rgba(255,255,255,.1);
+  --topbar-btn-border:rgba(255,255,255,.22);
+  --tabbar-bg:rgba(255,255,255,.97);
+  --input-bg:#fff;
+  --input-border:#d7e0eb;
+  --surface-2:#f7f9fc;
+  --footer:#8a96a8;
+  --c-667085:#667085;
+  --c-173f6c:#173f6c;
+  --c-174f86:#174f86;
+  --c-344054:#344054;
+  --c-244f7e:#244f7e;
+  --c-475467:#475467;
+  --c-10233c:#10233c;
+  --c-334155:#334155;
+  --c-59667b:#59667b;
+  --c-415069:#415069;
+  --c-728097:#728097;
+  --c-23334b:#23334b;
+  --c-1b293b:#1b293b;
+  --c-10243e:#10243e;
+  --c-26384f:#26384f;
+  --c-173b63:#173b63;
+  --c-5f6f82:#5f6f82;
+  --c-475569:#475569;
+  --c-8a96a8:#8a96a8;
+  --c-64748b:#64748b;
+  color:#142033;
+  background:#f4f7fb;
+}
+.settings-stack{display:grid;gap:14px}
+.settings-card{display:grid;gap:12px}
+.settings-card h3{margin:0;font-size:18px;color:var(--ink)}
+.settings-card p{margin:0}
+.settings-toggle{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  min-height:52px;
+  margin:0;
+  padding:12px 14px;
+  border:1px solid var(--border);
+  border-radius:14px;
+  background:var(--surface-2);
+  color:var(--text);
+}
+.settings-toggle span{display:grid;gap:3px;min-width:0}
+.settings-toggle strong{font-size:15px;color:var(--ink)}
+.settings-toggle small{font-size:13px;font-weight:650;color:var(--muted);line-height:1.35}
+.settings-toggle input{
+  appearance:none;
+  -webkit-appearance:none;
+  width:52px;
+  height:32px;
+  min-height:32px;
+  flex:0 0 52px;
+  margin:0;
+  padding:0;
+  border:0;
+  border-radius:999px;
+  background:#c5ced8;
+  position:relative;
+  cursor:pointer;
+}
+.settings-toggle input::after{
+  content:"";
+  position:absolute;
+  top:3px;
+  left:3px;
+  width:26px;
+  height:26px;
+  border-radius:50%;
+  background:#fff;
+  box-shadow:0 1px 3px rgba(0,0,0,.25);
+  transition:transform .15s ease;
+}
+.settings-toggle input:checked{background:#174f86}
+.settings-toggle input:checked::after{transform:translateX(20px)}
+.settings-toggle input:focus,
+.settings-toggle input:focus-visible{
+  outline:none;
+  box-shadow:0 0 0 4px rgba(47,111,188,.28);
+}
+html[data-theme="dark"] .settings-toggle input{background:#3a4d63}
+html[data-theme="dark"] .settings-toggle input:checked{background:#2f6fbc}
+.theme-picker{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.theme-choice{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:8px;
+  min-height:72px;
+  padding:12px;
+  border-radius:14px;
+  border:1px solid var(--border);
+  background:var(--card);
+  color:var(--text);
+  font-weight:800;
+  text-align:left;
+}
+.theme-choice.active{
+  border-color:#174f86;
+  box-shadow:inset 0 0 0 2px #174f86;
+  background:var(--blue-soft);
+  color:var(--ink);
+}
+.theme-swatch{display:block;width:100%;height:28px;border-radius:8px;border:1px solid var(--border)}
+.theme-swatch-classic{background:linear-gradient(135deg,#0a2a4e 50%,#f4f7fb 50%)}
+.theme-swatch-dark{background:linear-gradient(135deg,#0a1624 50%,#182230 50%)}
+.theme-swatch-light{background:linear-gradient(135deg,#ffffff 50%,#f6f8fb 50%)}
+.theme-swatch-system{background:linear-gradient(90deg,#0e141c 50%,#ffffff 50%)}
+.bb-build-version{text-align:center;color:var(--footer);font-size:10px;padding:10px 8px 18px}
+@media(max-width:700px){
+  .theme-picker{grid-template-columns:1fr 1fr}
+  .settings-toggle{align-items:center}
+}
+
 </style>
 </head>
 <body>
@@ -4107,6 +4482,7 @@ label.neighborhood-role-row input[type="checkbox"]{width:22px;height:22px;min-wi
     <button class="tab active" data-view="subdivisions" type="button">Subdivisions</button>
     <button class="tab" data-view="schedule" type="button">Schedule</button>
     <button id="myItemsTab" class="tab hidden" data-view="myitems" type="button">My Items</button>
+    <button id="settingsTab" class="tab" data-view="settings" type="button">Settings</button>
     <button id="adminTab" class="tab hidden" data-view="admin" type="button">Admin</button>
   </nav>
   <main>
@@ -4360,12 +4736,39 @@ label.neighborhood-role-row input[type="checkbox"]{width:22px;height:22px;min-wi
       <div class="toolbar">
         <div>
           <strong>My Outstanding Items</strong>
-          <div class="muted">Open items routed to you, and items waiting on you to verify.</div>
+          <div class="muted">Open outstanding items in subdivisions where you are the superintendent, items routed to you as Punchout, and items waiting on you to verify.</div>
         </div>
         <button id="myOutstandingRefresh" class="secondary" type="button">↻ Refresh</button>
       </div>
       <div id="myOutstandingSummary" class="subdivision-punchout-summary"></div>
       <div id="myOutstandingList"></div>
+    </section>
+
+    <section id="settingsView" class="hidden">
+      <div class="settings-stack">
+        <div class="card settings-card">
+          <h3>Notifications</h3>
+          <p class="muted">Jobsite notifications for this device. Turn them on to hear when an outstanding item is assigned to you, when one is ready for you to verify, and for the weekday 9 AM summary.</p>
+          <label class="settings-toggle">
+            <span>
+              <strong>This device</strong>
+              <small id="settingsPushStatus">Off for this device.</small>
+            </span>
+            <input id="settingsPushToggle" type="checkbox" role="switch" aria-label="Jobsite notifications on this device">
+          </label>
+          <ol id="settingsPushSteps" class="push-setup-steps hidden"></ol>
+        </div>
+        <div class="card settings-card">
+          <h3>Appearance</h3>
+          <p class="muted">Classic is the original BowenBuilder look. System follows this device’s light or dark setting. The choice is saved on this device.</p>
+          <div class="theme-picker" role="radiogroup" aria-label="Appearance">
+            <button type="button" class="theme-choice active" data-theme-choice="classic" aria-pressed="true"><span class="theme-swatch theme-swatch-classic" aria-hidden="true"></span>Classic</button>
+            <button type="button" class="theme-choice" data-theme-choice="dark" aria-pressed="false"><span class="theme-swatch theme-swatch-dark" aria-hidden="true"></span>Dark</button>
+            <button type="button" class="theme-choice" data-theme-choice="light" aria-pressed="false"><span class="theme-swatch theme-swatch-light" aria-hidden="true"></span>Light</button>
+            <button type="button" class="theme-choice" data-theme-choice="system" aria-pressed="false"><span class="theme-swatch theme-swatch-system" aria-hidden="true"></span>System</button>
+          </div>
+        </div>
+      </div>
     </section>
 
     <section id="adminView" class="hidden">
@@ -4442,7 +4845,7 @@ label.neighborhood-role-row input[type="checkbox"]{width:22px;height:22px;min-wi
         </div>
         <div class="card" style="margin-top:12px">
           <div class="muted" style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em">B&amp;B Tax ID#</div>
-          <div style="font-size:24px;font-weight:900;color:var(--navy);margin-top:4px">4842</div>
+          <div style="font-size:24px;font-weight:900;color:var(--ink);margin-top:4px">4842</div>
         </div>
         <div id="adminPowerNotice" class="notice hidden" style="margin:12px 0"></div>
         <div id="adminPowerList" class="admin-power-list"></div>
@@ -4791,7 +5194,7 @@ label.neighborhood-role-row input[type="checkbox"]{width:22px;height:22px;min-wi
 
     <div id="guestAccessEditNotice" class="notice hidden" style="margin-top:12px"></div>
 
-    <div class="actions" style="position:sticky;bottom:0;background:#fff;padding-top:12px">
+    <div class="actions" style="position:sticky;bottom:0;background:var(--card);padding-top:12px">
       <button id="guestAccessEditCancel" class="secondary" type="button">Cancel</button>
       <button id="guestAccessEditSave" class="primary" type="button">Save Access</button>
     </div>
@@ -5347,7 +5750,7 @@ label.neighborhood-role-row input[type="checkbox"]{width:22px;height:22px;min-wi
       <h2>Delete Lot?</h2>
       <button id="deleteLotX" class="xbtn" type="button">×</button>
     </div>
-    <p id="deleteLotMessage" style="margin:0 0 16px;line-height:1.5;color:#475569"></p>
+    <p id="deleteLotMessage" style="margin:0 0 16px;line-height:1.5;color:var(--c-475569)"></p>
     <div class="actions">
       <button id="deleteLotCancel" class="secondary" type="button">Cancel</button>
       <button id="deleteLotConfirm" class="primary" type="button" style="background:#b42318">Confirm Delete</button>
@@ -5373,7 +5776,8 @@ const $=id=>document.getElementById(id);
 // labels identical: this constant, the bowenbuilder-version meta tag, and
 // the bbBuildVersion footer. Open tabs compare this constant with the
 // deployed meta tag.
-const BOWENBUILDER_VERSION='6.4';
+const BOWENBUILDER_VERSION='6.5';
+installBowenThemeControls();
 
 function outstandingItemStatus(item){
   const explicit=String(item?.status||'').toLowerCase();
@@ -9860,18 +10264,97 @@ function openOutstandingDeepLink(){
  history.replaceState(null,'',location.pathname+(next?'?'+next:'')+location.hash);
  return true;
 }
-function outstandingMineOpen(item){
- if(outstandingItemStatus(item)!=='open') return false;
- const subdivisionId=subdivisionForLot(item.lot_id);
- if(!isSubdivisionPunchout(subdivisionId) && !isBowenBuilderAdmin()) return false;
- if(String(item.assigned_to||'')===String(currentAuthUserId)) return true;
- if(item.assigned_to) return false;
- return isSubdivisionPunchout(subdivisionId);
+function myOutstandingQueue(items, {userId='', admin=false, roles=[], subdivisionForLotId=()=>null}={}){
+ const same=(subdivisionId, role)=>(roles||[]).some(row=>
+   row.role===role &&
+   String(row.subdivision_id)===String(subdivisionId) &&
+   String(row.user_id)===String(userId)
+ );
+ const seen=new Set();
+ const queue=[];
+ const add=(item, mode)=>{
+   const id=String(item?.id??'');
+   if(!id || seen.has(id)) return;
+   seen.add(id);
+   queue.push({item, mode});
+ };
+ (items||[]).forEach(item=>{
+   if(outstandingItemStatus(item)!=='done') return;
+   const subdivisionId=subdivisionForLotId(item.lot_id);
+   if(admin || same(subdivisionId, 'superintendent')) add(item, 'verify');
+ });
+ (items||[]).forEach(item=>{
+   if(outstandingItemStatus(item)!=='open') return;
+   const subdivisionId=subdivisionForLotId(item.lot_id);
+   if(same(subdivisionId, 'superintendent')){
+     add(item, 'open');
+     return;
+   }
+   if(!same(subdivisionId, 'punchout') && !admin) return;
+   if(String(item.assigned_to||'')===String(userId)){
+     add(item, 'open');
+     return;
+   }
+   if(item.assigned_to) return;
+   if(same(subdivisionId, 'punchout')) add(item, 'open');
+ });
+ return queue;
 }
-function outstandingMineVerify(item){
- if(outstandingItemStatus(item)!=='done') return false;
- const subdivisionId=subdivisionForLot(item.lot_id);
- return isBowenBuilderAdmin() || isSubdivisionRole(subdivisionId,'superintendent');
+function myOutstandingGroups(queue, {lotById=()=>null, subdivisionById=()=>null}={}){
+ const groups=new Map();
+ (queue||[]).forEach(({item, mode})=>{
+   const lot=lotById(item.lot_id)||{};
+   const subdivisionId=String(lot.subdivision_id||'');
+   const sub=subdivisionById(subdivisionId)||{};
+   if(!groups.has(subdivisionId)){
+     groups.set(subdivisionId, {id:subdivisionId, name:sub.name||'Subdivision', lots:new Map()});
+   }
+   const lotId=String(item.lot_id||'');
+   const group=groups.get(subdivisionId);
+   if(!group.lots.has(lotId)) group.lots.set(lotId, {id:lotId, name:lot.lot_name||'Lot', items:[]});
+   group.lots.get(lotId).items.push({item, mode});
+ });
+ return [...groups.values()]
+   .sort((a,b)=>a.name.localeCompare(b.name))
+   .map(group=>({
+     id:group.id,
+     name:group.name,
+     lots:[...group.lots.values()]
+       .sort((a,b)=>a.name.localeCompare(b.name))
+       .map(lot=>({
+         id:lot.id,
+         name:lot.name,
+         items:lot.items.slice().sort((a,b)=>{
+           if(a.mode!==b.mode) return a.mode==='verify'?-1:1;
+           return String(a.item.description||'').localeCompare(String(b.item.description||''));
+         })
+       }))
+   }));
+}
+function myOutstandingMarkup(groups){
+ const escHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ if(!groups?.length) return '<div class="card muted">No outstanding items need you right now.</div>';
+ return groups.map(group=>`<section class="my-outstanding-subdivision"><h3>${escHtml(group.name)}</h3>${group.lots.map(lot=>`<div class="my-outstanding-lot"><h4>${escHtml(lot.name)}</h4>${lot.items.map(({item, mode})=>{
+   const status=outstandingItemStatus(item);
+   const waiting=mode==='verify';
+   const due=item.due_on?`Due ${new Date(item.due_on+'T12:00:00').toLocaleDateString()}`:'';
+   const routed=item.assigned_to?`Routed to ${item.assigneeName||'a Punchout person'}`:'Routed to all Punchout people';
+   return `<article class="card my-outstanding-card${waiting?' awaiting-verify':''}">
+     <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
+       <div>
+         ${waiting?'<div class="my-outstanding-flag">Waiting on superintendent verification</div>':''}
+         ${item.trade_category?`<div class="punchout-trade-badge">${escHtml(item.trade_category)}</div>`:''}
+         <div class="punchout-text">${escHtml(item.description||'Outstanding item')}</div>
+         <div class="muted">${escHtml(routed)}${due?` · ${escHtml(due)}`:''}</div>
+       </div>
+       <span class="outstanding-badge ${escHtml(status)}">${waiting?'Awaiting verify':'Open'}</span>
+     </div>
+     <div class="punchout-actions">
+       <button class="secondary" type="button" data-my-open-lot="${escHtml(item.lot_id)}">Open Lot</button>
+       ${waiting?`<button class="primary" type="button" data-my-verify="${escHtml(item.id)}">Verify</button><button class="secondary" type="button" data-my-return="${escHtml(item.id)}">Return</button>`:''}
+     </div>
+   </article>`;
+ }).join('')}</div>`).join('')}</section>`).join('');
 }
 function renderMyOutstanding(){
  const root=$('myOutstandingList');
@@ -9883,35 +10366,23 @@ function renderMyOutstanding(){
    root.innerHTML='<div class="card muted">Outstanding routing turns on after the BowenBuilder 6.4 database update. Punchout on each lot still works the way it does today.</div>';
    return;
  }
- const openItems=outstandingItems.filter(outstandingMineOpen).sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
- const verifyItems=outstandingItems.filter(outstandingMineVerify).sort((a,b)=>new Date(b.completed_at||b.created_at||0)-new Date(a.completed_at||a.created_at||0));
- if(summary){
-   summary.textContent=`${openItems.length} open for you · ${verifyItems.length} awaiting your verification`;
- }
- const card=(item,mode)=>{
-   const lot=lots.find(row=>String(row.id)===String(item.lot_id));
-   const sub=subdivisions.find(row=>String(row.id)===String(lot?.subdivision_id));
-   const status=outstandingItemStatus(item);
-   return `<article class="card my-outstanding-card">
-     <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
-       <div>
-         <div class="muted">${esc(sub?.name||'Subdivision')} · ${esc(lot?.lot_name||'Lot')}</div>
-         ${item.trade_category?`<div class="punchout-trade-badge">${esc(item.trade_category)}</div>`:''}
-         <div class="punchout-text">${esc(item.description||'Outstanding item')}</div>
-         <div class="muted">${item.due_on?`Due ${esc(new Date(item.due_on+'T12:00:00').toLocaleDateString())}`:''}${item.assigned_to?'':mode==='open'?' · All Punchout people':''}</div>
-       </div>
-       <span class="outstanding-badge ${esc(status)}">${status==='done'?'Awaiting verify':'Open'}</span>
-     </div>
-     <div class="punchout-actions">
-       <button class="secondary" type="button" data-my-open-lot="${esc(item.lot_id)}">Open Lot</button>
-       ${mode==='verify'?`<button class="primary" type="button" data-my-verify="${esc(item.id)}">Verify</button><button class="secondary" type="button" data-my-return="${esc(item.id)}">Send Back</button>`:''}
-     </div>
-   </article>`;
- };
- const openHtml=openItems.length?openItems.map(item=>card(item,'open')).join(''):'<div class="card muted">No open outstanding items are routed to you.</div>';
- const verifyHtml=verifyItems.length?verifyItems.map(item=>card(item,'verify')).join(''):'';
- root.innerHTML=`<section class="my-outstanding-group"><h3>To do</h3>${openHtml}</section>`
-   +(verifyItems.length?`<section class="my-outstanding-group"><h3>Awaiting your verification</h3>${verifyHtml}</section>`:'');
+ const queue=myOutstandingQueue(outstandingItems,{
+   userId:currentAuthUserId,
+   admin:isBowenBuilderAdmin(),
+   roles:subdivisionRoleAssignments,
+   subdivisionForLotId:subdivisionForLot
+ }).map(({item, mode})=>({
+   mode,
+   item:{...item, assigneeName:item.assigned_to?profileName(item.assigned_to):''}
+ }));
+ const groups=myOutstandingGroups(queue,{
+   lotById:id=>lots.find(row=>String(row.id)===String(id)),
+   subdivisionById:id=>subdivisions.find(row=>String(row.id)===String(id))
+ });
+ const openCount=queue.filter(entry=>entry.mode==='open').length;
+ const verifyCount=queue.filter(entry=>entry.mode==='verify').length;
+ if(summary) summary.textContent=`${openCount} open · ${verifyCount} awaiting verification`;
+ root.innerHTML=myOutstandingMarkup(groups);
  root.querySelectorAll('[data-my-open-lot]').forEach(btn=>{
    btn.onclick=()=>{
      const lot=lots.find(row=>String(row.id)===String(btn.dataset.myOpenLot));
@@ -9927,10 +10398,10 @@ function renderMyOutstanding(){
 }
 function showMyOutstanding(){
  document.querySelectorAll('.tab').forEach(tab=>tab.classList.toggle('active',tab.dataset.view==='myitems'));
- ['subdivisionsView','lotsView','lotView','scheduleView','adminView'].forEach(id=>$(id)&&$(id).classList.add('hidden'));
+ ['subdivisionsView','lotsView','lotView','scheduleView','adminView','settingsView'].forEach(id=>$(id)&&$(id).classList.add('hidden'));
  $('myOutstandingView').classList.remove('hidden');
  $('heroTitle').textContent='My Outstanding Items';
- $('heroSub').textContent='Items routed to you, and items waiting for verification.';
+ $('heroSub').textContent='Open items in your subdivisions, and items waiting for verification.';
  updateHeroSiteMap(null);
  renderMyOutstanding();
 }
@@ -10221,6 +10692,7 @@ function currentScreen(){
   if(!$('scheduleView').classList.contains('hidden')) return 'schedule';
   if(!$('adminView').classList.contains('hidden')) return 'admin';
   if($('myOutstandingView') && !$('myOutstandingView').classList.contains('hidden')) return 'myitems';
+  if($('settingsView') && !$('settingsView').classList.contains('hidden')) return 'settings';
   return 'subdivisions';
 }
 
@@ -10230,6 +10702,7 @@ function rerenderCurrentScreen(){
   else if(screen==='lots' && currentSubdivision) showLots();
   else if(screen==='schedule' && currentLot && lots.some(l=>l.id===currentLot)) showScheduleView(scheduleViewMode,true);
   else if(screen==='admin' && isBowenBuilderAdmin()) showAdminView();
+  else if(screen==='settings') showSettings();
   else showSubs();
 }
 
@@ -10969,7 +11442,7 @@ function showSubs(){
  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.view==='subdivisions'));
  leaveLotPresence();
  currentSubdivision=null;currentLot=null;
- ['lotsView','lotView','scheduleView','adminView','myOutstandingView'].forEach(x=>$(x)&&$(x).classList.add('hidden'));
+ ['lotsView','lotView','scheduleView','adminView','myOutstandingView','settingsView'].forEach(x=>$(x)&&$(x).classList.add('hidden'));
  $('subdivisionsView').classList.remove('hidden');$('heroTitle').textContent='Subdivisions';$('heroSub').textContent='Choose a subdivision to view its lots.';updateHeroSiteMap(null);
  $('subdivisionGrid').innerHTML=subdivisions.map(s=>{
    const lotIds=lots.filter(l=>l.subdivision_id===s.id).map(l=>l.id);
@@ -12504,7 +12977,7 @@ function showLots(){
  setTimeout(()=>updateAppPresenceLocation(),0);
  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.view==='subdivisions'));
  leaveLotPresence();
- $('subdivisionsView').classList.add('hidden');$('lotView').classList.add('hidden');$('scheduleView').classList.add('hidden');$('adminView').classList.add('hidden');$('myOutstandingView').classList.add('hidden');$('lotsView').classList.remove('hidden');
+ $('subdivisionsView').classList.add('hidden');$('lotView').classList.add('hidden');$('scheduleView').classList.add('hidden');$('adminView').classList.add('hidden');$('myOutstandingView').classList.add('hidden');$('settingsView').classList.add('hidden');$('lotsView').classList.remove('hidden');
  const s=subdivisions.find(x=>x.id===currentSubdivision);
  logBowenActivity('view_subdivision',{label:`Viewed ${s?.name||'subdivision'}`,entityType:'subdivision',entityId:currentSubdivision||'',subdivisionId:currentSubdivision||null});
  $('heroTitle').textContent=s?.name||'Lots';
@@ -13958,7 +14431,7 @@ function showLot(preserveScroll=false){
  ensureLotCalendarVisible();
  setTimeout(ensureLotCalendarVisible,0);
   // Always isolate the lot detail screen from previous navigation views.
-  ['subdivisionsView','subdivisionView','lotsView','scheduleView','adminView','myOutstandingView'].forEach(id=>{
+  ['subdivisionsView','subdivisionView','lotsView','scheduleView','adminView','myOutstandingView','settingsView'].forEach(id=>{
     const el=$(id);
     if(el) el.classList.add('hidden');
   });
@@ -15468,6 +15941,17 @@ async function saveAdminPowerCompany(subdivisionId,clear=false){
  }
 }
 
+function showSettings(){
+  leaveLotPresence();
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.view==='settings'));
+  ['subdivisionsView','lotsView','lotView','scheduleView','adminView','myOutstandingView'].forEach(id=>$(id)&&$(id).classList.add('hidden'));
+  $('settingsView')?.classList.remove('hidden');
+  $('heroTitle').textContent='Settings';
+  $('heroSub').textContent='Notifications and appearance for this device.';
+  updateHeroSiteMap(null);
+  refreshPushPrompt();
+}
+
 async function showAdminView(){
   if(!isBowenBuilderAdmin()){
     alert('Administrator access is limited to nick@bowenhomes.com.');
@@ -15475,7 +15959,7 @@ async function showAdminView(){
     return;
   }
   leaveLotPresence();
-  ['subdivisionsView','lotsView','lotView','scheduleView','myOutstandingView'].forEach(id=>$(id)&&$(id).classList.add('hidden'));
+  ['subdivisionsView','lotsView','lotView','scheduleView','myOutstandingView','settingsView'].forEach(id=>$(id)&&$(id).classList.add('hidden'));
   $('adminView').classList.remove('hidden');
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.view==='admin'));
   logBowenActivity('view_admin',{label:'Opened Admin',screen:'Admin'});
@@ -18124,6 +18608,7 @@ async function showScheduleView(mode=scheduleViewMode,preserveScroll=false){
  $('lotView').classList.add('hidden');
  $('adminView').classList.add('hidden');
  if($('myOutstandingView')) $('myOutstandingView').classList.add('hidden');
+ if($('settingsView')) $('settingsView').classList.add('hidden');
  $('scheduleView').classList.remove('hidden');
  const sub=subdivisions.find(s=>s.id===currentSubdivision);
  $('heroTitle').textContent=`${activeLot?.lot_name||'Lot'} Schedule`;
@@ -18938,6 +19423,8 @@ document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
    showMyOutstanding();
  }else if(b.dataset.view==='admin'){
    showAdminView();
+ }else if(b.dataset.view==='settings'){
+   showSettings();
  }
 });
 $('adminContactsTab').onclick=()=>showAdminPanel('contacts');
@@ -19667,6 +20154,85 @@ try{
    .subscribe();
 }catch(e){}
 
+function resolvedBowenTheme(choice, prefersDark){
+  const safe=['classic','dark','light','system'].includes(choice)?choice:'classic';
+  if(safe==='system') return prefersDark?'dark':'light';
+  return safe;
+}
+function bowenThemeColor(resolved){
+  if(resolved==='light') return '#ffffff';
+  if(resolved==='dark') return '#0a1624';
+  return '#0b2f57';
+}
+function currentBowenThemeChoice(){
+  try{
+    const stored=localStorage.getItem('bowenbuilder-theme');
+    if(stored) return stored;
+  }catch(e){}
+  return document.documentElement.getAttribute('data-theme-choice')||'classic';
+}
+function applyBowenTheme(choice, persist){
+  const safe=['classic','dark','light','system'].includes(choice)?choice:'classic';
+  const locked=document.documentElement.getAttribute('data-theme-locked')==='1';
+  const resolved=locked?'classic':resolvedBowenTheme(safe, window.matchMedia('(prefers-color-scheme: dark)').matches);
+  const root=document.documentElement;
+  root.setAttribute('data-theme', resolved);
+  root.setAttribute('data-theme-choice', locked?'classic':safe);
+  const meta=document.querySelector('meta[name="theme-color"]');
+  if(meta) meta.setAttribute('content', bowenThemeColor(resolved));
+  if(persist!==false && !locked){
+    try{localStorage.setItem('bowenbuilder-theme', safe);}catch(e){}
+  }
+  document.querySelectorAll('.theme-choice').forEach(button=>{
+    const on=button.dataset.themeChoice===(locked?'classic':safe);
+    button.classList.toggle('active', on);
+    button.setAttribute('aria-pressed', on?'true':'false');
+  });
+}
+function chooseBowenTheme(choice){
+  if(document.documentElement.getAttribute('data-theme-locked')==='1') return;
+  applyBowenTheme(choice, true);
+}
+function applyStoredBowenTheme(){
+  if(document.documentElement.getAttribute('data-theme-locked')==='1'){
+    applyBowenTheme('classic', false);
+    return;
+  }
+  let choice='classic';
+  try{choice=localStorage.getItem('bowenbuilder-theme')||'classic';}catch(e){}
+  applyBowenTheme(choice, false);
+}
+function installBowenThemeControls(){
+  applyStoredBowenTheme();
+  document.querySelectorAll('.theme-choice').forEach(button=>{
+    button.onclick=()=>chooseBowenTheme(button.dataset.themeChoice);
+  });
+  const media=window.matchMedia('(prefers-color-scheme: dark)');
+  const onChange=()=>{
+    if(document.documentElement.getAttribute('data-theme-locked')==='1') return;
+    if(currentBowenThemeChoice()==='system') applyBowenTheme('system', false);
+  };
+  if(media.addEventListener) media.addEventListener('change', onChange);
+  else if(media.addListener) media.addListener(onChange);
+}
+function shouldShowPushBanner({signedIn=false, permission='default', dismissed=false}={}){
+  if(!signedIn) return false;
+  if(permission==='granted') return false;
+  if(dismissed) return false;
+  return true;
+}
+function shouldQuietResubscribe({permission='default', hasSubscription=false, userDisabled=false, supported=false}={}){
+  return !!supported && permission==='granted' && !hasSubscription && !userDisabled;
+}
+function notificationPermission(){
+  return (typeof Notification!=='undefined')?Notification.permission:'default';
+}
+function pushDismissed(){
+  try{return localStorage.getItem('bowenbuilder-push-dismissed')==='1'}catch(e){return false}
+}
+function pushUserDisabled(){
+  try{return localStorage.getItem('bowenbuilder-push-off')==='1'}catch(e){return false}
+}
 function pushSupported(){
   return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 }
@@ -19709,27 +20275,50 @@ async function bowenBuilderVapidPublicKey(){
   if(!body?.publicKey) throw new Error('Notifications turn on after the 6.4 push service is deployed.');
   return body.publicKey;
 }
-function showPushSteps(items){
-  const steps=$('pushSetupSteps');
-  if(!steps) return;
+function fillPushSteps(list, items){
+  if(!list) return;
   if(!items?.length){
-    steps.classList.add('hidden');
-    steps.innerHTML='';
+    list.classList.add('hidden');
+    list.innerHTML='';
     return;
   }
-  steps.classList.remove('hidden');
-  steps.innerHTML=items.map(item=>`<li>${esc(item)}</li>`).join('');
+  list.classList.remove('hidden');
+  list.innerHTML=items.map(item=>`<li>${esc(item)}</li>`).join('');
 }
-function refreshPushPrompt(){
-  const card=$('pushSetup');
-  if(!card) return;
-  if(!currentAuthUserId){
-    card.classList.add('hidden');
-    return;
+function showPushSteps(items){
+  fillPushSteps($('pushSetupSteps'), items);
+}
+function pushGuidanceCopy(mode){
+  if(mode==='on') return {text:'On for this device.', steps:[]};
+  if(mode==='denied'){
+    return {
+      text:isIosDevice()?'Notifications are blocked for BowenBuilder.':'Notifications are blocked in this browser.',
+      steps:isIosDevice()
+        ? ['Open the Settings app.','Tap Notifications, then BowenBuilder.','Turn Allow Notifications on.','Open BowenBuilder from the Home Screen icon.']
+        : ['Click the lock icon in the address bar.','Set Notifications to Allow.','Reload BowenBuilder, then tap Turn on notifications.']
+    };
   }
-  let pushDismissed=false;
-  try{pushDismissed=localStorage.getItem('bowenbuilder-push-dismissed')==='1'}catch(e){}
-  const permission=(typeof Notification!=='undefined')?Notification.permission:'default';
+  if(mode==='open-safari'){
+    return {
+      text:'On iPhone, notifications only work in Safari.',
+      steps:['Open this page in Safari, not Chrome or an in-app browser.','Tap Share, then Add to Home Screen. iOS 16.4 or newer is required.','Open BowenBuilder from that icon and tap Turn on notifications.']
+    };
+  }
+  if(mode==='add-home'){
+    return {
+      text:'iPhone notifications need the Home Screen app. iOS 16.4 or newer is required.',
+      steps:['Tap the Share button in Safari.','Tap Add to Home Screen, then Add.','Open BowenBuilder from that icon, not this Safari tab.','Tap Turn on notifications and allow them.']
+    };
+  }
+  if(mode==='unsupported'){
+    return {
+      text:'This browser cannot show BowenBuilder notifications.',
+      steps:['On iPhone, open this page in Safari.','On Android, open it in Chrome.','Then tap Turn on notifications.']
+    };
+  }
+  return {text:'Off for this device.', steps:[]};
+}
+function renderPushBanner(permission){
   const mode=pushPromptState({
     ios:isIosDevice(),
     safari:isIosSafari(),
@@ -19737,101 +20326,162 @@ function refreshPushPrompt(){
     supported:pushSupported(),
     permission
   });
-  if(pushDismissed && mode!=='on'){
-    card.classList.add('hidden');
+  const card=$('pushSetup');
+  if(mode==='on'){
+    card?.classList.add('hidden');
     return;
   }
-  card.classList.remove('hidden');
+  const copy=pushGuidanceCopy(mode);
   const text=$('pushSetupText');
   const enable=$('pushSetupEnable');
   const disable=$('pushSetupDisable');
   const dismiss=$('pushSetupDismiss');
+  if(disable) disable.classList.add('hidden');
+  if(dismiss) dismiss.classList.remove('hidden');
   if(enable){
     enable.classList.remove('hidden');
     enable.disabled=false;
     enable.textContent='Turn on notifications';
   }
-  if(disable) disable.classList.add('hidden');
-  if(dismiss) dismiss.classList.remove('hidden');
-  if(mode==='on'){
-    if(text) text.textContent='Notifications are on for this device.';
+  if(mode==='enable'){
+    if(text) text.textContent='Get a notification when an outstanding item is assigned to you, when one is ready for you to verify, and a weekday 9 AM summary of what is still open.';
     showPushSteps([]);
-    if(enable) enable.classList.add('hidden');
-    if(disable) disable.classList.remove('hidden');
-    if(dismiss) dismiss.classList.add('hidden');
     return;
   }
-  if(mode==='denied'){
-    if(text) text.textContent=isIosDevice()
-      ? 'Notifications are blocked for BowenBuilder.'
-      : 'Notifications are blocked in this browser.';
-    showPushSteps(isIosDevice()
-      ? ['Open the Settings app.','Tap Notifications, then BowenBuilder.','Turn Allow Notifications on.','Open BowenBuilder from the Home Screen icon.']
-      : ['Click the lock icon in the address bar.','Set Notifications to Allow.','Reload BowenBuilder, then tap Turn on notifications.']);
-    if(enable) enable.classList.add('hidden');
-    return;
-  }
-  if(mode==='open-safari'){
-    if(text) text.textContent='On iPhone, notifications only work in Safari.';
-    showPushSteps(['Open this page in Safari, not Chrome or an in-app browser.','Tap Share, then Add to Home Screen. iOS 16.4 or newer is required.','Open BowenBuilder from that icon and tap Turn on notifications.']);
-    if(enable) enable.classList.add('hidden');
-    return;
-  }
-  if(mode==='add-home'){
-    if(text) text.textContent='iPhone notifications need the Home Screen app. iOS 16.4 or newer is required.';
-    showPushSteps(['Tap the Share button in Safari.','Tap Add to Home Screen, then Add.','Open BowenBuilder from that icon, not this Safari tab.','Tap Turn on notifications and allow them.']);
-    if(enable) enable.classList.add('hidden');
-    return;
-  }
-  if(mode==='unsupported'){
-    if(text) text.textContent='This browser cannot show BowenBuilder notifications.';
-    showPushSteps(['On iPhone, open this page in Safari.','On Android, open it in Chrome.','Then tap Turn on notifications.']);
-    if(enable) enable.classList.add('hidden');
-    return;
-  }
-  if(text) text.textContent='Get a notification when an outstanding item is assigned to you, when one is ready for you to verify, and a weekday 9 AM summary of what is still open.';
-  showPushSteps([]);
-  if(enable) enable.classList.remove('hidden');
+  if(text) text.textContent=copy.text;
+  showPushSteps(copy.steps);
+  if(enable && mode!=='enable') enable.classList.add('hidden');
 }
-async function enableBowenBuilderPush(){
-  const button=$('pushSetupEnable');
-  if(button){button.disabled=true;button.textContent='Turning on...';}
+async function currentPushSubscription(){
+  if(!pushSupported()) return null;
   try{
-    if(isIosDevice() && !isStandaloneDisplay()){
-      throw new Error('On iPhone, add BowenBuilder to the Home Screen with Safari, then open it from the icon.');
-    }
-    const permission=await Notification.requestPermission();
-    if(permission!=='granted') throw new Error('Notifications were not allowed on this device.');
-    const registration=await navigator.serviceWorker.ready;
+    const registration=await navigator.serviceWorker.getRegistration('/');
+    if(!registration) return null;
+    return await registration.pushManager.getSubscription();
+  }catch(e){
+    return null;
+  }
+}
+async function refreshSettingsNotifications({on=false, permission='default'}={}){
+  const toggle=$('settingsPushToggle');
+  const status=$('settingsPushStatus');
+  const steps=$('settingsPushSteps');
+  const mode=on?'on':pushPromptState({
+    ios:isIosDevice(),
+    safari:isIosSafari(),
+    standalone:isStandaloneDisplay(),
+    supported:pushSupported(),
+    permission
+  });
+  const copy=pushGuidanceCopy(mode);
+  if(status) status.textContent=copy.text;
+  fillPushSteps(steps, copy.steps);
+  if(toggle) toggle.checked=!!on;
+}
+async function refreshPushPrompt(){
+  const card=$('pushSetup');
+  if(!card) return;
+  const permission=notificationPermission();
+  if(!currentAuthUserId){
+    card.classList.add('hidden');
+    await refreshSettingsNotifications({on:false, permission});
+    return;
+  }
+  let subscription=null;
+  try{subscription=await currentPushSubscription();}catch(e){subscription=null;}
+  if(shouldQuietResubscribe({
+    permission,
+    hasSubscription:!!subscription,
+    userDisabled:pushUserDisabled(),
+    supported:pushSupported()
+  })){
+    subscription=await subscribeBowenBuilderPush({quiet:true, requestPermission:false});
+  }
+  const on=permission==='granted' && !!subscription;
+  if(!shouldShowPushBanner({signedIn:true, permission, dismissed:pushDismissed()})){
+    card.classList.add('hidden');
+  }else{
+    card.classList.remove('hidden');
+    renderPushBanner(permission);
+  }
+  await refreshSettingsNotifications({on, permission});
+}
+async function subscribeBowenBuilderPush({quiet=false, requestPermission=true}={}){
+  if(isIosDevice() && !isStandaloneDisplay()){
+    const err=new Error('On iPhone, add BowenBuilder to the Home Screen with Safari, then open it from the icon.');
+    if(quiet) return null;
+    throw err;
+  }
+  if(!pushSupported()){
+    const err=new Error('This browser cannot show BowenBuilder notifications.');
+    if(quiet) return null;
+    throw err;
+  }
+  let permission=notificationPermission();
+  if(permission!=='granted' && requestPermission){
+    permission=await Notification.requestPermission();
+  }
+  if(permission!=='granted'){
+    const err=new Error('Notifications were not allowed on this device.');
+    if(quiet) return null;
+    throw err;
+  }
+  const registration=await navigator.serviceWorker.ready;
+  let subscription=await registration.pushManager.getSubscription();
+  if(!subscription){
     const publicKey=await bowenBuilderVapidPublicKey();
-    const subscription=await registration.pushManager.subscribe({
+    subscription=await registration.pushManager.subscribe({
       userVisibleOnly:true,
       applicationServerKey:urlBase64ToUint8Array(publicKey)
     });
-    const payload=subscription.toJSON();
-    const {error}=await db.from('push_subscriptions').upsert({
-      user_id:currentAuthUserId,
-      endpoint:payload.endpoint,
-      p256dh:payload.keys?.p256dh,
-      auth:payload.keys?.auth,
-      user_agent:String(navigator.userAgent||'').slice(0,300),
-      updated_at:new Date().toISOString()
-    },{onConflict:'user_id,endpoint'});
-    if(error){
-      const message=String(error.message||'');
-      if(/push_subscriptions|schema cache|relation/i.test(message)){
-        throw new Error('Notifications turn on after the BowenBuilder 6.4 database update.');
-      }
-      throw error;
+  }
+  const payload=subscription.toJSON();
+  const {error}=await db.from('push_subscriptions').upsert({
+    user_id:currentAuthUserId,
+    endpoint:payload.endpoint,
+    p256dh:payload.keys?.p256dh,
+    auth:payload.keys?.auth,
+    user_agent:String(navigator.userAgent||'').slice(0,300),
+    updated_at:new Date().toISOString()
+  },{onConflict:'user_id,endpoint'});
+  if(error){
+    const message=String(error.message||'');
+    if(/push_subscriptions|schema cache|relation/i.test(message)){
+      const err=new Error('Notifications turn on after the BowenBuilder 6.4 database update.');
+      if(quiet) return null;
+      throw err;
     }
-    localStorage.removeItem('bowenbuilder-push-dismissed');
-    refreshPushPrompt();
+    if(quiet) return null;
+    throw error;
+  }
+  try{localStorage.removeItem('bowenbuilder-push-off');}catch(e){}
+  return subscription;
+}
+async function enableBowenBuilderPush(){
+  const button=$('pushSetupEnable');
+  const toggle=$('settingsPushToggle');
+  if(button && !button.classList.contains('hidden')){
+    button.disabled=true;
+    button.textContent='Turning on...';
+  }
+  if(toggle) toggle.disabled=true;
+  try{
+    const subscription=await subscribeBowenBuilderPush({quiet:false, requestPermission:true});
+    if(!subscription) throw new Error('Notifications could not be turned on.');
+    try{localStorage.removeItem('bowenbuilder-push-dismissed');}catch(e){}
+    $('pushSetup')?.classList.add('hidden');
+    await refreshSettingsNotifications({on:true, permission:'granted'});
   }catch(error){
     alert(error?.message||'Notifications could not be turned on.');
     if(button){button.disabled=false;button.textContent='Turn on notifications';}
+    if(toggle) toggle.checked=false;
+    await refreshPushPrompt();
+  }finally{
+    if(toggle) toggle.disabled=false;
   }
 }
 async function disableBowenBuilderPush(){
+  try{localStorage.setItem('bowenbuilder-push-off','1');}catch(e){}
   try{
     const registration=await navigator.serviceWorker.ready;
     const subscription=await registration.pushManager.getSubscription();
@@ -19842,13 +20492,25 @@ async function disableBowenBuilderPush(){
   }catch(error){
     console.warn('Could not turn notifications off',error);
   }
-  refreshPushPrompt();
+  $('pushSetup')?.classList.add('hidden');
+  await refreshSettingsNotifications({on:false, permission:notificationPermission()});
 }
 if($('pushSetupEnable')) $('pushSetupEnable').onclick=()=>enableBowenBuilderPush();
 if($('pushSetupDisable')) $('pushSetupDisable').onclick=()=>disableBowenBuilderPush();
 if($('pushSetupDismiss')) $('pushSetupDismiss').onclick=()=>{
   try{localStorage.setItem('bowenbuilder-push-dismissed','1')}catch(e){}
   $('pushSetup')?.classList.add('hidden');
+};
+if($('settingsPushToggle')) $('settingsPushToggle').onchange=async()=>{
+  const toggle=$('settingsPushToggle');
+  const want=toggle.checked;
+  toggle.disabled=true;
+  try{
+    if(want) await enableBowenBuilderPush();
+    else await disableBowenBuilderPush();
+  }finally{
+    toggle.disabled=false;
+  }
 };
 if($('myOutstandingRefresh')) $('myOutstandingRefresh').onclick=async()=>{
   await refreshSubdivisionRoles();
@@ -19876,8 +20538,8 @@ if($('myOutstandingRefresh')) $('myOutstandingRefresh').onclick=async()=>{
 
 </script>
 
-<div id="bbBuildVersion" style="text-align:center;color:#8a96a8;font-size:10px;padding:10px 8px 18px">
-  BowenBuilder 6.4</div>
+<div id="bbBuildVersion" class="bb-build-version">
+  BowenBuilder 6.5</div>
 
 
 

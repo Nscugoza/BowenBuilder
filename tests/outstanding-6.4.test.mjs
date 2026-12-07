@@ -26,11 +26,11 @@ function outstandingHelpers() {
   return new Function(`${html.slice(start, textEnd)}\nreturn {outstandingItemStatus, outstandingCounts, outstandingCountText};`)();
 }
 
-test('version labels and the service worker agree on 6.4', () => {
-  assert.match(html, /<meta name="bowenbuilder-version" content="6\.4">/);
-  assert.match(html, /const BOWENBUILDER_VERSION='6\.4'/);
-  assert.match(html, /id="bbBuildVersion"[^>]*>\s*BowenBuilder 6\.4\s*</);
-  assert.match(worker, /const VERSION = '6\.4'/);
+test('version labels and the service worker agree on 6.5', () => {
+  assert.match(html, /<meta name="bowenbuilder-version" content="6\.5">/);
+  assert.match(html, /const BOWENBUILDER_VERSION='6\.5'/);
+  assert.match(html, /id="bbBuildVersion"[^>]*>\s*BowenBuilder 6\.5\s*</);
+  assert.match(worker, /const VERSION = '6\.5'/);
   assert.match(worker, /bowenbuilder-\$\{VERSION\}/);
 });
 
