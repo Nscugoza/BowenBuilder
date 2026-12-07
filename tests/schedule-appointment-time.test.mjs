@@ -110,7 +110,8 @@ test('moving a day keeps the Eastern time and the noon-UTC date span', () => {
   assert.equal(api.dateInputValue(stored.starts_at), '2026-03-08');
   assert.equal(api.scheduleAppointmentTimeLabel(stored.appointment_time), '10:00 AM ET');
 
-  const moveSource = extractFunction(html, 'moveScheduleItemToDate');
+  const moveSource = extractFunction(html, 'persistScheduleMove');
+  assert.match(extractFunction(html, 'moveScheduleItemToDate'), /persistScheduleMove\(item,newStartKey\)/);
   assert.match(moveSource, /p_start:moved\.p_start/);
   assert.match(moveSource, /p_end:moved\.p_end/);
   assert.doesNotMatch(moveSource, /appointment_time:moved\.appointment_time/);

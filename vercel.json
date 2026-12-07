@@ -1,4 +1,9 @@
 {
+  "functions": {
+    "api/assistant.js": {
+      "maxDuration": 60
+    }
+  },
   "cleanUrls": true,
   "trailingSlash": false,
   "headers": [
