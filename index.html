@@ -1371,7 +1371,7 @@ button.danger:hover{filter:brightness(.96)}
 .admin-permission-row{border:1px solid #e4e7ec;border-radius:11px;padding:9px 8px;background:#f9fafb;margin-top:7px}
 .admin-permission-sub{font-size:13px;font-weight:700;color:#344054}
 .admin-permission-toggle{display:flex;justify-content:center;align-items:center;margin:0}
-.admin-permission-toggle input{width:20px;height:20px;margin:0}
+.admin-permission-toggle input{width:22px;height:22px;margin:0;padding:0;flex:0 0 22px}
 @media(max-width:620px){
  .admin-permission-head,.admin-permission-row{grid-template-columns:minmax(112px,1fr) repeat(6,54px);gap:4px}
  .admin-permission-head{font-size:9px}
@@ -3935,10 +3935,30 @@ button.teams-file-row:hover{border-color:#bdccdd}
 .push-setup .push-help{font-size:13px;color:#667085}
 .my-outstanding-group{display:grid;gap:10px;margin-top:14px}
 .my-outstanding-card{display:grid;gap:6px}
-.subdivision-role-card{display:grid;gap:10px;margin:0 0 14px;padding:14px;border:1px solid var(--border);border-radius:16px;background:#fff}
-.subdivision-role-grid{display:grid;gap:8px}
-.subdivision-role-person{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
-.subdivision-role-person label{display:flex;gap:6px;align-items:center;font-size:13px}
+.neighborhood-roles{display:grid;gap:10px}
+.neighborhood-role-card{border:1px solid var(--border);border-radius:16px;background:#fff;overflow:hidden}
+.neighborhood-role-card summary{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;padding:12px 14px;cursor:pointer;list-style:none;font-weight:850;color:#173f6c}
+.neighborhood-role-card summary::-webkit-details-marker{display:none}
+.neighborhood-role-card summary::after{content:"▸";color:#667085;font-weight:700}
+.neighborhood-role-card[open] summary::after{content:"▾"}
+.neighborhood-role-summary{min-width:0;display:grid;gap:2px}
+.neighborhood-role-summary small{font-size:12px;font-weight:650;color:#667085}
+.neighborhood-role-body{display:grid;gap:16px;padding:0 14px 14px}
+.neighborhood-role-group{display:grid;gap:8px}
+.neighborhood-role-group h4{margin:0;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#667085}
+label.neighborhood-role-row{display:flex;align-items:center;gap:12px;min-height:44px;margin:0;padding:8px 10px;border:1px solid #e4e7ec;border-radius:12px;background:#f8fafc;font-weight:700}
+label.neighborhood-role-row input[type="checkbox"]{width:22px;height:22px;min-width:22px;flex:0 0 22px;margin:0;padding:0;border-radius:6px}
+.neighborhood-role-copy{min-width:0;display:grid;gap:1px}
+.neighborhood-role-name{font-size:15px;font-weight:800;color:#173f6c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.neighborhood-role-meta{font-size:12px;font-weight:650;color:#667085;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:720px){
+  .admin-permission-head{display:none}
+  .admin-permission-row{display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:12px}
+  .admin-permission-sub{font-size:16px}
+  .admin-permission-toggle{display:flex;justify-content:flex-start;align-items:center;gap:10px;min-height:44px;margin:0;padding:0 12px;border:1px solid #e4e7ec;border-radius:12px;background:#fff}
+  .admin-permission-toggle::after{content:attr(data-perm-label);font-size:15px;font-weight:750;color:#344054}
+  .admin-permission-toggle input{width:22px;height:22px;margin:0;padding:0;flex:0 0 22px}
+}
 </style>
 </head>
 <body>
@@ -4428,11 +4448,11 @@ button.teams-file-row:hover{border-color:#bdccdd}
           <strong>User Permissions</strong>
           <div class="muted" style="margin-top:5px">Set subdivision access plus edit and delete permissions for each user.</div>
         </div>
+        <div id="adminUserNotice" class="notice hidden" style="margin:12px 0"></div>
+        <div id="adminSubdivisionRoles"></div>
         <label class="admin-search">Find User
           <input id="adminUserSearch" type="search" placeholder="Search by name or email...">
         </label>
-        <div id="adminUserNotice" class="notice hidden" style="margin:12px 0"></div>
-        <div id="adminSubdivisionRoles"></div>
         <div id="adminUserPermissionsList" class="admin-user-list"></div>
       </div>
 
@@ -15170,12 +15190,12 @@ async function renderAdminUserPermissions(){
      const punchDelete=isAdmin||!!m?.can_punchout_delete;
      return `<div class="admin-permission-row">
        <div class="admin-permission-sub">${esc(s.name||'Subdivision')}</div>
-       <label class="admin-permission-toggle"><input type="checkbox" data-perm-kind="access" data-perm-user="${esc(u.id)}" data-perm-sub="${esc(s.id)}" ${access?'checked':''} ${isAdmin?'disabled':''}></label>
-       <label class="admin-permission-toggle"><input type="checkbox" data-perm-kind="edit" data-perm-user="${esc(u.id)}" data-perm-sub="${esc(s.id)}" ${edit?'checked':''} ${(!access||isAdmin)?'disabled':''}></label>
-       <label class="admin-permission-toggle"><input type="checkbox" data-perm-kind="delete" data-perm-user="${esc(u.id)}" data-perm-sub="${esc(s.id)}" ${del?'checked':''} ${(!access||isAdmin)?'disabled':''}></label>
-       <label class="admin-permission-toggle"><input type="checkbox" data-perm-kind="punchout_add" data-perm-user="${esc(u.id)}" data-perm-sub="${esc(s.id)}" ${punchAdd?'checked':''} ${(!access||isAdmin)?'disabled':''}></label>
-       <label class="admin-permission-toggle"><input type="checkbox" data-perm-kind="punchout_edit" data-perm-user="${esc(u.id)}" data-perm-sub="${esc(s.id)}" ${punchEdit?'checked':''} ${(!access||isAdmin)?'disabled':''}></label>
-       <label class="admin-permission-toggle"><input type="checkbox" data-perm-kind="punchout_delete" data-perm-user="${esc(u.id)}" data-perm-sub="${esc(s.id)}" ${punchDelete?'checked':''} ${(!access||isAdmin)?'disabled':''}></label>
+       <label class="admin-permission-toggle" data-perm-label="Access"><input type="checkbox" data-perm-kind="access" data-perm-user="${esc(u.id)}" data-perm-sub="${esc(s.id)}" ${access?'checked':''} ${isAdmin?'disabled':''}></label>
+       <label class="admin-permission-toggle" data-perm-label="Edit"><input type="checkbox" data-perm-kind="edit" data-perm-user="${esc(u.id)}" data-perm-sub="${esc(s.id)}" ${edit?'checked':''} ${(!access||isAdmin)?'disabled':''}></label>
+       <label class="admin-permission-toggle" data-perm-label="Delete"><input type="checkbox" data-perm-kind="delete" data-perm-user="${esc(u.id)}" data-perm-sub="${esc(s.id)}" ${del?'checked':''} ${(!access||isAdmin)?'disabled':''}></label>
+       <label class="admin-permission-toggle" data-perm-label="Punch Add"><input type="checkbox" data-perm-kind="punchout_add" data-perm-user="${esc(u.id)}" data-perm-sub="${esc(s.id)}" ${punchAdd?'checked':''} ${(!access||isAdmin)?'disabled':''}></label>
+       <label class="admin-permission-toggle" data-perm-label="Punch Edit"><input type="checkbox" data-perm-kind="punchout_edit" data-perm-user="${esc(u.id)}" data-perm-sub="${esc(s.id)}" ${punchEdit?'checked':''} ${(!access||isAdmin)?'disabled':''}></label>
+       <label class="admin-permission-toggle" data-perm-label="Punch Delete"><input type="checkbox" data-perm-kind="punchout_delete" data-perm-user="${esc(u.id)}" data-perm-sub="${esc(s.id)}" ${punchDelete?'checked':''} ${(!access||isAdmin)?'disabled':''}></label>
      </div>`;
    }).join('');
 
@@ -15195,34 +15215,70 @@ async function renderAdminUserPermissions(){
  });
  renderAdminSubdivisionRoles();
 }
+function neighborhoodRolePeople(){
+ const staffIds=new Set((profiles||[]).map(person=>String(person.id)));
+ return adminUsers.filter(user=>{
+   const id=String(user.id||'');
+   if(!staffIds.has(id)) return false;
+   const email=String(user.email||'').toLowerCase();
+   if(email===ADMIN_EMAIL || id===ADMIN_USER_ID) return false;
+   const name=String(user.full_name||'').trim();
+   const looksLikeTest=/^(test|testing)$/i.test(name) || /(^|[.+_-])test(ing)?@/i.test(email);
+   if(!looksLikeTest) return true;
+   return adminMemberships.some(row=>String(row.user_id)===id);
+ }).sort((a,b)=>String(a.full_name||a.email||'').localeCompare(String(b.full_name||b.email||'')));
+}
+function neighborhoodRoleMeta(user){
+ const role=({admin:'Administrator',manager:'Manager',superintendent:'Superintendent',crew:'Crew'})[String(user.role||'').toLowerCase()]||'';
+ return [user.email,role].filter(Boolean).join(' · ');
+}
 function renderAdminSubdivisionRoles(){
  const root=$('adminSubdivisionRoles');
  if(!root) return;
  if(!subdivisionRolesReady){
-   root.innerHTML='<div class="card admin-note"><strong>Subdivision roles</strong><div class="muted" style="margin-top:5px">Superintendent and Punchout assignments turn on after the BowenBuilder 6.4 database update. The permission checkboxes below still work.</div></div>';
+   root.innerHTML='<div class="card admin-note"><strong>Neighborhood Roles</strong><div class="muted" style="margin-top:5px">Superintendent and Punchout assignments turn on after the BowenBuilder 6.4 database update. The permission checkboxes below still work.</div></div>';
    return;
  }
- const people=adminUsers.filter(user=>{
-   const email=String(user.email||'').toLowerCase();
-   return email!==ADMIN_EMAIL && user.id!==ADMIN_USER_ID;
- });
- root.innerHTML=`<div class="card admin-note" style="margin-bottom:12px"><strong>Superintendent and Punchout</strong><div class="muted" style="margin-top:5px">Assign who covers each subdivision. A subdivision can have more than one Punchout person, and one person can cover several subdivisions. These two roles are the only staff who can see Outstanding Items. Vendors still see Punchout, not Outstanding Items. Assigning Punchout also turns on Punch Add and Punch Edit so that person can add items and mark them done. You can still change those checkboxes afterward.</div></div>`
-   +subdivisions.slice().sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''))).map(sub=>{
-     const personRow=(user,role)=>{
-       const checked=subdivisionRoleAssignments.some(row=>row.role===role && String(row.subdivision_id)===String(sub.id) && String(row.user_id)===String(user.id));
-       return `<label><input type="checkbox" data-role-kind="${role}" data-role-user="${esc(user.id)}" data-role-sub="${esc(sub.id)}" ${checked?'checked':''}>${esc(user.full_name||user.email||'User')}</label>`;
-     };
-     return `<section class="subdivision-role-card">
-       <strong>${esc(sub.name||'Subdivision')}</strong>
-       <div class="subdivision-role-grid">
-         <div><div class="muted">Superintendents</div><div class="subdivision-role-person">${people.map(user=>personRow(user,'superintendent')).join('')||'<span class="muted">No staff users yet.</span>'}</div></div>
-         <div><div class="muted">Punchout</div><div class="subdivision-role-person">${people.map(user=>personRow(user,'punchout')).join('')||'<span class="muted">No staff users yet.</span>'}</div></div>
-       </div>
+ const people=neighborhoodRolePeople();
+ const personRow=(user,role,subdivisionId)=>{
+   const checked=subdivisionRoleAssignments.some(row=>row.role===role && String(row.subdivision_id)===String(subdivisionId) && String(row.user_id)===String(user.id));
+   return `<label class="neighborhood-role-row">
+     <input type="checkbox" data-role-kind="${role}" data-role-user="${esc(user.id)}" data-role-sub="${esc(subdivisionId)}" ${checked?'checked':''}>
+     <span class="neighborhood-role-copy"><span class="neighborhood-role-name">${esc(user.full_name||user.email||'Staff')}</span><span class="neighborhood-role-meta">${esc(neighborhoodRoleMeta(user))}</span></span>
+   </label>`;
+ };
+ const cards=subdivisions.slice().sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''))).map((sub,index)=>{
+   const assigned=subdivisionRoleAssignments.filter(row=>String(row.subdivision_id)===String(sub.id)).length;
+   const rowsFor=role=>people.map(user=>personRow(user,role,sub.id)).join('')||'<div class="muted">No other staff profiles yet.</div>';
+   return `<details class="neighborhood-role-card" ${index===0?'open':''}>
+     <summary><span class="neighborhood-role-summary"><span>${esc(sub.name||'Subdivision')}</span><small>${assigned} assigned</small></span></summary>
+     <div class="neighborhood-role-body">
+       <div class="neighborhood-role-group"><h4>Superintendents</h4>${rowsFor('superintendent')}</div>
+       <div class="neighborhood-role-group"><h4>Punchout</h4>${rowsFor('punchout')}</div>
        <div class="muted" data-role-status="${esc(sub.id)}"></div>
-     </section>`;
-   }).join('');
+     </div>
+   </details>`;
+ }).join('');
+ root.innerHTML=`<div class="card admin-note"><strong>Neighborhood Roles</strong><div class="muted" style="margin-top:5px">Choose the superintendent and Punchout people for each subdivision. Only BowenBuilder staff are listed. Vendor portal accounts are not. Assigning Punchout also turns on Punch Add and Punch Edit.</div></div>
+   <label class="admin-search">Find a person<input id="neighborhoodRoleSearch" type="search" placeholder="Name or email"></label>
+   <div class="neighborhood-roles">${cards||'<div class="muted">No subdivisions found.</div>'}</div>`;
+ const search=$('neighborhoodRoleSearch');
+ if(search) search.oninput=filterNeighborhoodRoles;
  root.querySelectorAll('[data-role-kind]').forEach(box=>{
    box.onchange=()=>setAdminSubdivisionRole(box.dataset.roleSub,box.dataset.roleKind,box.dataset.roleUser,box.checked,box);
+ });
+}
+function filterNeighborhoodRoles(){
+ const q=String($('neighborhoodRoleSearch')?.value||'').trim().toLowerCase();
+ document.querySelectorAll('.neighborhood-role-card').forEach(card=>{
+   let visible=0;
+   card.querySelectorAll('.neighborhood-role-row').forEach(row=>{
+     const show=!q || row.textContent.toLowerCase().includes(q);
+     row.hidden=!show;
+     if(show) visible+=1;
+   });
+   card.hidden=!!q && visible===0;
+   if(q && visible) card.open=true;
  });
 }
 async function setAdminSubdivisionRole(subdivisionId,role,userId,assigned,checkbox){

@@ -107,6 +107,14 @@ test('outstanding items are a separate staff list and punchout is restored', () 
   assert.match(edge, /from\('outstanding_items'\)/);
 });
 
+test('neighborhood role rows are staff-only and one checkbox wide', () => {
+  assert.match(html, /function neighborhoodRolePeople\(\)/);
+  assert.match(html, /staffIds=new Set\(\(profiles\|\|\[\]\)/);
+  assert.match(html, /class="neighborhood-role-row"/);
+  assert.match(html, /label\.neighborhood-role-row input\[type="checkbox"\]\{width:22px/);
+  assert.match(html, /Neighborhood Roles/);
+});
+
 test('the edge function reads VAPID secrets and does not embed a private key', () => {
   assert.match(edge, /Deno\.env\.get\('VAPID_PRIVATE_KEY'\)/);
   assert.match(edge, /Deno\.env\.get\('VAPID_PUBLIC_KEY'\)/);
