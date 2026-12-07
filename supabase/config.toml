@@ -1,0 +1,9 @@
+# BowenBuilder. This file only records the Edge Function auth setting.
+# The outstanding-notify function is called by Postgres with a shared secret,
+# so the platform must not require a user JWT.
+# Deploy command: supabase functions deploy outstanding-notify --no-verify-jwt
+
+project_id = "oztefiymckpyxiewgxtc"
+
+[functions.outstanding-notify]
+verify_jwt = false
