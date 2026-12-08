@@ -73,9 +73,11 @@ test('search matches a lot, its address, or the whole subdivision', () => {
 
   const markup = outstandingAddLotPickerMarkup(groups, { selectedId: 'a2', query: '' });
   assert.match(markup, /role="group" aria-label="Alpha Ridge"/);
-  assert.match(markup, /class="my-outstanding-lot-group-label">Alpha Ridge</);
-  assert.match(markup, /data-add-lot="a2" aria-selected="true"/);
-  assert.match(markup, /data-add-lot="a10" aria-selected="false"/);
+  assert.match(markup, /class="my-outstanding-lot-group-label"/);
+  assert.match(markup, /Select all in Alpha Ridge/);
+  assert.match(markup, />Alpha Ridge</);
+  assert.match(markup, /data-add-lot="a2" value="a2" checked/);
+  assert.match(markup, /data-add-lot="a10" value="a10">/);
   assert.match(markup, /2 Oak/);
   assert.doesNotMatch(markup, /Gamma Creek/);
   assert.doesNotMatch(markup, /Lot 9/);
@@ -210,7 +212,8 @@ test('My Items adds through the lot-page save path and stays off the vendor port
   assert.match(save, /p_lot_id:lotId/);
   assert.match(save, /async function saveOutstanding/);
   assert.match(save, /async function saveMyOutstanding/);
-  assert.match(save, /lotId:currentLot/);
-  assert.match(save, /lotId:myOutstandingAddLotId/);
+  assert.match(save, /lotIds:myOutstandingAddLotIds/);
+  assert.match(save, /outstandingDialogLotIds/);
+  assert.match(save, /outstandingAddProgressText/);
   assert.doesNotMatch(html, /create table public\.outstanding_items/);
 });

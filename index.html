@@ -5,7 +5,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="bowenbuilder-version" content="6.6">
+<meta name="bowenbuilder-version" content="6.7">
 <meta name="theme-color" content="#0b2f57">
 <script>
 (function(){
@@ -4013,13 +4013,36 @@ button.teams-file-row:hover{border-color:#bdccdd}
 .my-outstanding-add-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
 .my-outstanding-add-head strong{font-size:16px;color:var(--ink)}
 .my-outstanding-lot-chosen{font-weight:750;margin:2px 0 8px;color:var(--ink)}
-.my-outstanding-lot-picker{max-height:240px;overflow:auto;border:1px solid var(--input-border);border-radius:14px;background:var(--input-bg)}
-.my-outstanding-lot-group-label{position:sticky;top:0;z-index:1;padding:8px 12px;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);background:var(--surface-2);border-bottom:1px solid var(--border)}
+.my-outstanding-lot-picker{max-height:min(280px,42vh);overflow:auto;border:1px solid var(--input-border);border-radius:14px;background:var(--input-bg)}
+.my-outstanding-lot-group-label{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:1;min-height:44px;padding:8px 12px;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);background:var(--surface-2);border-bottom:1px solid var(--border)}
+.my-outstanding-lot-group-label input,.my-outstanding-lot-check input{width:22px;height:22px;min-width:22px;margin:0;accent-color:var(--blue)}
+.my-outstanding-lot-check{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;margin:0;padding:8px 12px;border-bottom:1px solid var(--border);background:transparent;color:var(--text);font-weight:750;font-size:16px;letter-spacing:normal;text-transform:none}
+.my-outstanding-lot-check span{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+.my-outstanding-lot-check small{font-size:12px;font-weight:650;color:var(--muted)}
+.my-outstanding-lot-check:has(input:checked){background:var(--blue-soft);box-shadow:inset 4px 0 0 var(--blue)}
+.my-outstanding-lot-check:focus-within{outline:2px solid var(--blue);outline-offset:-2px}
 .my-outstanding-lot-option{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;width:100%;min-height:44px;padding:8px 12px;border:0;border-bottom:1px solid var(--border);background:transparent;color:var(--text);font-weight:750;font-size:16px;text-align:left}
 .my-outstanding-lot-option small{font-size:12px;font-weight:650;color:var(--muted)}
 .my-outstanding-lot-option[aria-selected="true"]{background:var(--blue-soft);color:var(--ink);box-shadow:inset 4px 0 0 var(--blue)}
 .my-outstanding-lot-option:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
 .my-outstanding-lot-empty{padding:12px;color:var(--muted);font-size:14px}
+.my-outstanding-add-progress{margin:0 0 8px;font-weight:800;color:var(--ink)}
+.my-outstanding-add-result{display:grid;gap:6px;margin:0 0 10px;padding:11px 13px;border-radius:12px;background:var(--blue-soft);color:var(--ink);border:1px solid var(--border);font-weight:700}
+.my-outstanding-add-result.ok{background:#edf9f2;color:#18794e;border-color:#cfead9}
+.my-outstanding-add-result.partial{background:#fff6e8;color:#9a6700;border-color:#f0d7a2}
+.my-outstanding-add-result.error{background:#fff0ee;color:var(--danger);border-color:#f0c7c3}
+.my-outstanding-add-result ul{margin:0;padding-left:1.15em}
+.my-outstanding-assignee-note{display:block;margin-top:4px}
+.my-outstanding-card .punchout-actions{margin-top:4px}
+.my-outstanding-card .punchout-actions .primary,.my-outstanding-card .punchout-actions .secondary,.my-outstanding-card .punchout-actions .my-outstanding-delete{min-height:44px}
+.my-outstanding-delete{background:transparent;color:var(--danger);border:1px solid var(--danger);border-radius:13px;padding:11px 14px;font-weight:800}
+#myOutstandingEditDialog,#myOutstandingDeleteDialog{max-height:calc(100dvh - 24px);overflow:auto}
+#myOutstandingDeleteConfirm{background:#9f1d14;color:#fff;border:0;border-radius:13px;padding:12px 16px;font-weight:800;min-height:44px}
+#myOutstandingEditError{margin:0 0 8px;font-weight:750;color:var(--danger)}
+.my-outstanding-done-status{flex:1 1 100%;font-size:13px;font-weight:750;color:var(--ink)}
+.my-outstanding-done-status.error{color:var(--danger)}
+.my-outstanding-highlight{outline:3px solid var(--blue);outline-offset:2px}
+#outstandingDialog{max-height:calc(100dvh - 24px);overflow:auto}
 .my-outstanding-lot-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .my-outstanding-lot-head>h4{margin:0}
 .my-outstanding-lot-add{min-height:44px;padding:8px 12px;white-space:nowrap}
@@ -4029,7 +4052,14 @@ button.teams-file-row:hover{border-color:#bdccdd}
   .my-outstanding-toolbar-actions .primary,.my-outstanding-toolbar-actions .secondary{flex:1 1 140px}
   .my-outstanding-add .actions{flex-direction:column}
   .my-outstanding-add .actions button{width:100%}
+  .my-outstanding-card .punchout-actions{width:100%}
+  .my-outstanding-card .punchout-actions .primary,.my-outstanding-card .punchout-actions .secondary,.my-outstanding-card .punchout-actions .my-outstanding-delete{flex:1 1 140px}
+  #myOutstandingEditDialog .actions,#myOutstandingDeleteDialog .actions{flex-direction:column}
+  #myOutstandingEditDialog .actions button,#myOutstandingDeleteDialog .actions button{width:100%}
 }
+html[data-theme="dark"] .my-outstanding-add-result.ok{background:#143226;color:#b7f0d0;border-color:#1f5a40}
+html[data-theme="dark"] .my-outstanding-add-result.partial{background:#3d3118;color:#ffe1a8;border-color:#6a5420}
+html[data-theme="dark"] .my-outstanding-add-result.error{background:#3a1c1c;color:var(--danger);border-color:#6a3030}
 .neighborhood-roles{display:grid;gap:10px}
 .neighborhood-role-card{border:1px solid var(--border);border-radius:16px;background:var(--card);overflow:hidden}
 .neighborhood-role-card summary{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;padding:12px 14px;cursor:pointer;list-style:none;font-weight:850;color:var(--c-173f6c)}
@@ -4779,12 +4809,12 @@ html[data-theme="dark"] .settings-toggle input:checked{background:#2f6fbc}
           <strong>Add outstanding item</strong>
           <button id="myOutstandingAddClose" class="xbtn" type="button" aria-label="Close add form">×</button>
         </div>
-        <p class="muted">Pick a lot, then enter the same details as Add Outstanding Item on the lot. Routing it to Punchout notifies them. Routing it to yourself does not. Vendors do not see it.</p>
+        <p class="muted">Pick one or more lots, then enter the same details as Add Outstanding Item on the lot. The same item is added to each lot. Routing it to Punchout notifies them. Routing it to yourself does not. Vendors do not see it.</p>
         <div class="my-outstanding-lot-field">
-          <label for="myOutstandingLotSearch">Lot</label>
+          <label for="myOutstandingLotSearch">Lots</label>
           <input id="myOutstandingLotSearch" type="search" placeholder="Search lots" autocomplete="off" enterkeyhint="search" aria-controls="myOutstandingLotPicker" aria-label="Search lots">
-          <div id="myOutstandingLotChosen" class="my-outstanding-lot-chosen">Select a lot.</div>
-          <div id="myOutstandingLotPicker" class="my-outstanding-lot-picker" role="listbox" aria-label="Lots by subdivision"></div>
+          <div id="myOutstandingLotChosen" class="my-outstanding-lot-chosen">Select lots.</div>
+          <div id="myOutstandingLotPicker" class="my-outstanding-lot-picker" role="group" aria-label="Lots by subdivision"></div>
         </div>
         <div class="two">
           <label>Trade
@@ -4799,12 +4829,15 @@ html[data-theme="dark"] .settings-toggle input:checked{background:#2f6fbc}
           <select id="myOutstandingAssignee">
             <option value="">All Punchout people for this subdivision</option>
           </select>
-          <span class="muted">One Punchout person is selected automatically. Leave this on everyone when several people cover the subdivision.</span>
+          <span class="muted">One Punchout person is selected automatically when every lot is in one subdivision. Leave this on everyone when several people cover it.</span>
           <span class="muted hidden" data-outstanding-self-help>Choose Me (Superintendent) to keep this on your list. Punchout is not notified. You mark it done with a photo, and it does not wait for a second verification.</span>
+          <span id="myOutstandingAssigneeNote" class="muted my-outstanding-assignee-note hidden"></span>
         </label>
         <label>Item
           <textarea id="myOutstandingText" rows="4" required placeholder="Describe what still needs attention..."></textarea>
         </label>
+        <p id="myOutstandingAddProgress" class="my-outstanding-add-progress" role="status"></p>
+        <div id="myOutstandingAddResult" class="my-outstanding-add-result hidden" role="status"></div>
         <div class="actions">
           <button id="myOutstandingAddCancel" class="secondary" type="button">Cancel</button>
           <button id="myOutstandingSave" class="primary" type="submit">Save Outstanding Item</button>
@@ -5559,7 +5592,13 @@ html[data-theme="dark"] .settings-toggle input:checked{background:#2f6fbc}
       <h2>Add Outstanding Item</h2>
       <button id="outstandingX" class="xbtn" type="button">×</button>
     </div>
-    <p class="muted">This stays inside BowenBuilder. The vendor portal does not show it. Punchout marks it done with a photo, then the superintendent verifies it.</p>
+    <p class="muted">This stays inside BowenBuilder. The vendor portal does not show it. Punchout marks it done with a photo, then the superintendent verifies it. The same item can be added to more than one lot.</p>
+    <div class="my-outstanding-lot-field">
+      <label for="outstandingLotSearch">Lots</label>
+      <input id="outstandingLotSearch" type="search" placeholder="Search lots" autocomplete="off" enterkeyhint="search" aria-controls="outstandingLotPicker" aria-label="Search lots">
+      <div id="outstandingLotChosen" class="my-outstanding-lot-chosen">Select lots.</div>
+      <div id="outstandingLotPicker" class="my-outstanding-lot-picker" role="group" aria-label="Lots by subdivision"></div>
+    </div>
     <label>Trade
       <input id="outstandingTrade" type="text" maxlength="80" placeholder="Optional">
     </label>
@@ -5567,8 +5606,9 @@ html[data-theme="dark"] .settings-toggle input:checked{background:#2f6fbc}
       <select id="outstandingAssignee">
         <option value="">All Punchout people for this subdivision</option>
       </select>
-      <span class="muted">One Punchout person is selected automatically. Leave this on everyone when several people cover the subdivision.</span>
+      <span class="muted">One Punchout person is selected automatically when every lot is in one subdivision. Leave this on everyone when several people cover it.</span>
       <span class="muted hidden" data-outstanding-self-help>Choose Me (Superintendent) to keep this on your list. Punchout is not notified. You mark it done with a photo, and it does not wait for a second verification.</span>
+      <span id="outstandingAssigneeNote" class="muted my-outstanding-assignee-note hidden"></span>
     </label>
     <label>Due Date
       <input id="outstandingDue" type="date">
@@ -5577,9 +5617,62 @@ html[data-theme="dark"] .settings-toggle input:checked{background:#2f6fbc}
     <label>Item
       <textarea id="outstandingText" rows="5" required placeholder="Describe what still needs attention..."></textarea>
     </label>
+    <p id="outstandingAddProgress" class="my-outstanding-add-progress" role="status"></p>
+    <div id="outstandingAddResult" class="my-outstanding-add-result hidden" role="status"></div>
     <div class="actions">
       <button id="outstandingCancel" class="secondary" type="button">Cancel</button>
       <button id="outstandingSave" class="primary" type="submit">Save Outstanding Item</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="myOutstandingEditDialog">
+  <form id="myOutstandingEditForm" class="sheet">
+    <div class="dialog-head">
+      <h2>Edit outstanding item</h2>
+      <button id="myOutstandingEditX" class="xbtn" type="button" aria-label="Close">×</button>
+    </div>
+    <p id="myOutstandingEditLot" class="muted">Lot</p>
+    <p class="muted">Description, trade, due date, and routing can change. Status stays with Mark Done, Verify, and Return.</p>
+    <div class="two">
+      <label>Trade
+        <input id="myOutstandingEditTrade" type="text" maxlength="80" placeholder="Optional">
+      </label>
+      <label>Due Date
+        <input id="myOutstandingEditDue" type="date">
+        <span class="muted">Optional.</span>
+      </label>
+    </div>
+    <label>Route To
+      <select id="myOutstandingEditAssignee">
+        <option value="">All Punchout people for this subdivision</option>
+      </select>
+      <span class="muted">The person has to be Punchout or the superintendent for this lot's subdivision.</span>
+      <span id="myOutstandingEditAssigneeNote" class="muted my-outstanding-assignee-note hidden"></span>
+    </label>
+    <label>Item
+      <textarea id="myOutstandingEditText" rows="5" required placeholder="Describe what still needs attention..."></textarea>
+    </label>
+    <p id="myOutstandingEditError" class="hidden" role="alert"></p>
+    <div class="actions">
+      <button id="myOutstandingEditCancel" class="secondary" type="button">Cancel</button>
+      <button id="myOutstandingEditSave" class="primary" type="submit">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="myOutstandingDeleteDialog">
+  <form id="myOutstandingDeleteForm" class="sheet">
+    <div class="dialog-head">
+      <h2>Delete outstanding item</h2>
+      <button id="myOutstandingDeleteX" class="xbtn" type="button" aria-label="Close">×</button>
+    </div>
+    <p>This removes the item and its photos. This cannot be undone.</p>
+    <p id="myOutstandingDeleteText" class="punchout-text"></p>
+    <p id="myOutstandingDeleteMeta" class="muted"></p>
+    <div class="actions">
+      <button id="myOutstandingDeleteCancel" class="secondary" type="button">Cancel</button>
+      <button id="myOutstandingDeleteConfirm" type="button">Delete</button>
     </div>
   </form>
 </dialog>
@@ -5847,7 +5940,9 @@ const $=id=>document.getElementById(id);
 // labels identical: this constant, the bowenbuilder-version meta tag, and
 // the bbBuildVersion footer. Open tabs compare this constant with the
 // deployed meta tag.
-const BOWENBUILDER_VERSION='6.6';
+// 6.7. Another open change also uses 6.7. Whichever merges second rebumps
+// this constant, the meta tag, the footer, and sw.js VERSION to 6.8.
+const BOWENBUILDER_VERSION='6.7';
 installBowenThemeControls();
 
 function outstandingItemStatus(item){
@@ -9750,9 +9845,16 @@ let subdivisionRoleAssignments=[];
 let outstandingItems=[];
 let outstandingPhotos=[];
 let outstandingSchemaReady=false;
-let myOutstandingAddLotId='';
+let myOutstandingAddLotIds=[];
 let myOutstandingAddGroups=[];
 let myOutstandingAddForMe=false;
+let outstandingDialogLotIds=[];
+let outstandingDialogGroups=[];
+let outstandingAddBusy=false;
+let pendingMyItemsOpen=false;
+let pendingMyItemsFocus='';
+let myOutstandingEditId='';
+let myOutstandingDeleteId='';
 let subdivisionRolesReady=false;
 const punchoutVendorOptionsCache=new Map();
 let punchoutVendorEditItemId=null;
@@ -10313,13 +10415,28 @@ function updateMyItemsTab(){
    || subdivisionRoleAssignments.some(row=>String(row.user_id)===String(currentAuthUserId) && (row.role==='punchout' || row.role==='superintendent'));
  tab.classList.toggle('hidden',!show);
 }
+function myItemsDeepLink(search, hash){
+ const rawSearch=String(search||'');
+ const params=new URLSearchParams(rawSearch.startsWith('?')?rawSearch.slice(1):rawSearch);
+ const rawHash=String(hash||'').replace(/^#/,'').split('&')[0].toLowerCase();
+ const tab=String(params.get('tab')||'').toLowerCase();
+ const wants=params.get('my_items')==='1' || tab==='my-items' || tab==='myitems' || rawHash==='my-items' || rawHash==='myitems';
+ if(!wants) return null;
+ return {itemId:String(params.get('item')||params.get('open_item')||'')};
+}
 function openOutstandingDeepLink(){
+ const link=myItemsDeepLink(location.search, location.hash);
  const params=new URLSearchParams(location.search);
- if(params.get('my_items')==='1'){
+ if(link){
    showMyOutstanding();
-   params.delete('my_items');
+   ['my_items','tab','item','open_item','open_lot'].forEach(key=>params.delete(key));
    const next=params.toString();
-   history.replaceState(null,'',location.pathname+(next?'?'+next:'')+location.hash);
+   const hash=(location.hash==='#my-items'||location.hash==='#myitems')?'':location.hash;
+   history.replaceState(null,'',location.pathname+(next?'?'+next:'')+hash);
+   const itemId=link.itemId||pendingMyItemsFocus;
+   pendingMyItemsOpen=false;
+   pendingMyItemsFocus='';
+   requestAnimationFrame(()=>focusMyOutstandingItem(itemId));
    return true;
  }
  const lotId=params.get('open_lot');
@@ -10406,7 +10523,27 @@ function myOutstandingGroups(queue, {lotById=()=>null, subdivisionById=()=>null}
        }))
    }));
 }
-function myOutstandingMarkup(groups, {canAddLot, canAddForMe}={}){
+function canMarkOutstandingDone(item, {userId='', admin=false, roles=[], subdivisionForLotId=()=>null}={}){
+ if(outstandingItemStatus(item)!=='open') return false;
+ const subdivisionId=subdivisionForLotId(item?.lot_id);
+ const same=role=>(roles||[]).some(row=>
+   row.role===role &&
+   String(row.subdivision_id)===String(subdivisionId) &&
+   String(row.user_id)===String(userId)
+ );
+ const selfAssigned=same('superintendent') && String(item?.assigned_to||'')===String(userId);
+ return !!admin || same('punchout') || selfAssigned;
+}
+function canEditOutstanding(item, {userId='', admin=false, roles=[], subdivisionForLotId=()=>null}={}){
+ const subdivisionId=subdivisionForLotId(item?.lot_id);
+ const superintendent=(roles||[]).some(row=>
+   row.role==='superintendent' &&
+   String(row.subdivision_id)===String(subdivisionId) &&
+   String(row.user_id)===String(userId)
+ );
+ return !!admin || superintendent;
+}
+function myOutstandingMarkup(groups, {canAddLot, canAddForMe, canComplete, canEdit}={}){
  const escHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  if(!groups?.length) return '<div class="card muted">No outstanding items need you right now.</div>';
  return groups.map(group=>`<section class="my-outstanding-subdivision"><h3>${escHtml(group.name)}</h3>${group.lots.map(lot=>{
@@ -10423,7 +10560,9 @@ function myOutstandingMarkup(groups, {canAddLot, canAddForMe}={}){
    const mine=mode==='mine';
    const due=item.due_on?`Due ${new Date(item.due_on+'T12:00:00').toLocaleDateString()}`:'';
    const routed=mine?'Assigned to you (Superintendent)':item.assigned_to?`Routed to ${item.assigneeName||'a Punchout person'}`:'Routed to all Punchout people';
-   return `<article class="card my-outstanding-card${waiting?' awaiting-verify':''}${mine?' mine':''}">
+   const allowComplete=typeof canComplete==='function'?!!canComplete(item):mine;
+   const allowEdit=typeof canEdit==='function'?!!canEdit(item):false;
+   return `<article class="card my-outstanding-card${waiting?' awaiting-verify':''}${mine?' mine':''}" data-my-item="${escHtml(item.id)}">
      <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
        <div>
          ${waiting?'<div class="my-outstanding-flag">Waiting on superintendent verification</div>':''}
@@ -10437,7 +10576,8 @@ function myOutstandingMarkup(groups, {canAddLot, canAddForMe}={}){
      <div class="punchout-actions">
        <button class="secondary" type="button" data-my-open-lot="${escHtml(item.lot_id)}">Open Lot</button>
        ${waiting?`<button class="primary" type="button" data-my-verify="${escHtml(item.id)}">Verify</button><button class="secondary" type="button" data-my-return="${escHtml(item.id)}">Return</button>`:''}
-       ${mine?`<button class="primary" type="button" data-my-done="${escHtml(item.id)}">Mark Done + Photo</button>`:''}
+       ${allowComplete?`<button class="primary" type="button" data-my-done="${escHtml(item.id)}">Mark Done + Photo</button>`:''}
+       ${allowEdit?`<button class="secondary" type="button" data-my-edit="${escHtml(item.id)}">Edit</button><button class="my-outstanding-delete" type="button" data-my-delete="${escHtml(item.id)}">Delete</button>`:''}
      </div>
    </article>`;
  }).join('')}</div>`;
@@ -10488,17 +10628,25 @@ function outstandingAddAssigneeSubdivision(groups, selectedLotId){
  if((groups||[]).length===1) return groups[0].id;
  return null;
 }
-function outstandingAddLotPickerMarkup(groups, {selectedId='', query=''}={}){
+function outstandingAddLotPickerMarkup(groups, {selectedId='', selectedIds=null, query=''}={}){
  const escHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const chosen=new Set((selectedIds||[]).map(id=>String(id)));
+ if(selectedId) chosen.add(String(selectedId));
  const visible=filterOutstandingAddLotGroups(groups, query);
  if(!visible.length) return '<div class="my-outstanding-lot-empty">No matching lots.</div>';
- return visible.map(group=>`<div class="my-outstanding-lot-group" role="group" aria-label="${escHtml(group.name)}"><div class="my-outstanding-lot-group-label">${escHtml(group.name)}</div>${group.lots.map(lot=>{
-   const selected=String(lot.id)===String(selectedId);
-   const address=lot.address?`<small>${escHtml(lot.address)}</small>`:'';
-   return `<button type="button" class="my-outstanding-lot-option" role="option" data-add-lot="${escHtml(lot.id)}" aria-selected="${selected?'true':'false'}">${escHtml(lot.name)}${address}</button>`;
- }).join('')}</div>`).join('');
+ return visible.map(group=>{
+   const ids=(group.lots||[]).map(lot=>String(lot.id));
+   const selectedCount=ids.filter(id=>chosen.has(id)).length;
+   const all=ids.length>0 && selectedCount===ids.length;
+   const some=selectedCount>0 && !all;
+   return `<div class="my-outstanding-lot-group" role="group" aria-label="${escHtml(group.name)}"><label class="my-outstanding-lot-group-label"><input type="checkbox" data-add-subdivision="${escHtml(group.id)}" aria-label="Select all in ${escHtml(group.name)}"${all?' checked':''}${some?' data-indeterminate="true"':''}><span>${escHtml(group.name)}</span></label>${(group.lots||[]).map(lot=>{
+     const on=chosen.has(String(lot.id));
+     const address=lot.address?`<small>${escHtml(lot.address)}</small>`:'';
+     return `<label class="my-outstanding-lot-check"><input type="checkbox" data-add-lot="${escHtml(lot.id)}" value="${escHtml(lot.id)}"${on?' checked':''}><span>${escHtml(lot.name)}${address}</span></label>`;
+   }).join('')}</div>`;
+ }).join('');
 }
-function outstandingAssigneeOptions(people, {selfUserId='', selfLabel='Me (Superintendent)', preferSelf=false}={}){
+function outstandingAssigneeOptions(people, {selfUserId='', selfLabel='Me (Superintendent)', preferSelf=false, selectSingle=true}={}){
  const selfId=String(selfUserId||'');
  const others=(people||[]).filter(person=>String(person.user_id||'') && String(person.user_id)!==selfId);
  const options=[{value:'',label:'All Punchout people for this subdivision'}];
@@ -10506,8 +10654,126 @@ function outstandingAssigneeOptions(people, {selfUserId='', selfLabel='Me (Super
  others.forEach(person=>options.push({value:String(person.user_id),label:person.name||'Punchout'}));
  let value='';
  if(preferSelf && selfId) value=selfId;
- else if(others.length===1) value=String(others[0].user_id);
+ else if(selectSingle && others.length===1) value=String(others[0].user_id);
  return {options, value};
+}
+function normalizeOutstandingLotIds(groups, lotIds){
+ const allowed=new Set((groups||[]).flatMap(group=>(group.lots||[]).map(lot=>String(lot.id))));
+ return [...new Set((lotIds||[]).map(id=>String(id)))].filter(id=>allowed.has(id));
+}
+function subdivisionsForSelectedLots(groups, lotIds){
+ const wanted=new Set((lotIds||[]).map(id=>String(id)));
+ return (groups||[]).filter(group=>(group.lots||[]).some(lot=>wanted.has(String(lot.id)))).map(group=>String(group.id));
+}
+function outstandingLotLabel(groups, lotId){
+ for(const group of groups||[]){
+   const lot=(group.lots||[]).find(entry=>String(entry.id)===String(lotId));
+   if(lot) return group.name?`${lot.name} (${group.name})`:String(lot.name||'Lot');
+ }
+ return 'Lot';
+}
+function outstandingAddChosenText(groups, lotIds){
+ const wanted=new Set((lotIds||[]).map(id=>String(id)));
+ const picked=[];
+ (groups||[]).forEach(group=>{
+   (group.lots||[]).forEach(lot=>{
+     if(wanted.has(String(lot.id))) picked.push({name:lot.name||'Lot', subdivision:group.name||'Subdivision'});
+   });
+ });
+ if(!picked.length) return 'Select lots.';
+ if(picked.length===1) return `${picked[0].name} · ${picked[0].subdivision}`;
+ const names=picked.slice(0,3).map(lot=>lot.name).join(', ');
+ const extra=picked.length>3?` +${picked.length-3}`:'';
+ return `${picked.length} lots selected: ${names}${extra}`;
+}
+function outstandingSharedAssignees(subdivisionIds, peopleBySubdivision, {selfUserId='', superintendentIds=[]}={}){
+ const ids=[...new Set((subdivisionIds||[]).map(id=>String(id||'')).filter(Boolean))];
+ const supers=new Set((superintendentIds||[]).map(id=>String(id)));
+ const selfId=String(selfUserId||'');
+ const selfOk=!!selfId && ids.length>0 && ids.every(id=>supers.has(id));
+ let shared=null;
+ ids.forEach(id=>{
+   const list=(peopleBySubdivision&&peopleBySubdivision[id])||[];
+   const people=list.filter(person=>String(person.user_id||'') && String(person.user_id)!==selfId);
+   if(shared===null) shared=people.map(person=>({user_id:String(person.user_id), name:person.name||'Punchout'}));
+   else{
+     const allowed=new Set(people.map(person=>String(person.user_id)));
+     shared=shared.filter(person=>allowed.has(person.user_id));
+   }
+ });
+ return {selfOk, people:shared||[]};
+}
+function outstandingAssigneeCovers(assignedTo, subdivisionIds, options){
+ const shared=outstandingSharedAssignees(subdivisionIds, options?.peopleBySubdivision, options||{});
+ const assignee=String(assignedTo||'');
+ const selfId=String(options?.selfUserId||'');
+ if(!assignee) return {ok:true, shared};
+ if(selfId && assignee===selfId){
+   return shared.selfOk
+     ? {ok:true, shared}
+     : {ok:false, shared, message:'Me (Superintendent) only works when you are the superintendent for every selected subdivision. Leave routing on each subdivision\'s Punchout people, or select lots you superintend.'};
+ }
+ if((shared.people||[]).some(person=>String(person.user_id)===assignee)) return {ok:true, shared};
+ return {ok:false, shared, message:'That person is not Punchout for every selected subdivision. Choose them only when they cover each lot, or leave routing on each subdivision\'s Punchout people.'};
+}
+function outstandingAssigneeKeep(currentValue, built){
+ const value=String(currentValue??'');
+ const options=built?.options||[];
+ if(options.some(option=>String(option.value)===value)) return {value, reset:false};
+ const next=String(built?.value??'');
+ return {value:next, reset:value!=='' && value!==next};
+}
+function outstandingAssigneeNote({subdivisionCount=0, reset=false, personName=''}={}){
+ if(reset){
+   const who=personName && personName!=='All Punchout people for this subdivision'
+     ? `${personName} does not cover every selected subdivision.`
+     : 'That assignee does not cover every selected subdivision.';
+   return `${who} Routing is set to each subdivision's Punchout people. Pick one person only when they cover every selected lot.`;
+ }
+ if(Number(subdivisionCount)>1){
+   return 'These lots are in more than one subdivision. A person is listed only when they cover every selected lot. Otherwise each subdivision\'s Punchout people get the item.';
+ }
+ return '';
+}
+function outstandingAddProgressText(index, total){
+ const n=Number(index)||0;
+ const t=Number(total)||0;
+ if(t<=1) return 'Saving...';
+ return `Adding ${n} of ${t}`;
+}
+function outstandingAddResultText(rows){
+ const list=rows||[];
+ const ok=list.filter(row=>row.ok);
+ const bad=list.filter(row=>!row.ok);
+ if(!list.length) return {status:'empty', summary:'', failures:[]};
+ if(!bad.length){
+   const noun=ok.length===1?'item':'items';
+   return {status:'ok', summary:`Added ${ok.length} outstanding ${noun}.`, failures:[]};
+ }
+ const summary=ok.length
+   ? `Added ${ok.length} of ${list.length}. ${bad.length} could not be added. The saved lots stay on the list.`
+   : `Could not add ${bad.length===1?'that lot':'any of the lots'}.`;
+ return {
+   status:ok.length?'partial':'error',
+   summary,
+   failures:bad.map(row=>({lotName:row.lotName||'Lot', message:row.message||'Could not add this lot.'}))
+ };
+}
+function outstandingLotSelection(selectedIds, change){
+ const selected=new Set((selectedIds||[]).map(id=>String(id)));
+ if(change?.subdivisionLotIds){
+   (change.subdivisionLotIds||[]).forEach(id=>{
+     const key=String(id||'');
+     if(!key) return;
+     if(change.subdivisionChecked) selected.add(key);
+     else selected.delete(key);
+   });
+ }else if(change?.lotId){
+   const key=String(change.lotId);
+   if(change.checked) selected.add(key);
+   else selected.delete(key);
+ }
+ return [...selected];
 }
 function renderMyOutstanding(){
  const root=$('myOutstandingList');
@@ -10544,7 +10810,19 @@ function renderMyOutstanding(){
  if(!offerAdd) closeMyOutstandingAddForm();
  root.innerHTML=myOutstandingMarkup(groups,{
    canAddLot:id=>canAddOutstanding(subdivisionForLot(id)),
-   canAddForMe:id=>canAddOutstanding(subdivisionForLot(id)) && isSubdivisionRole(subdivisionForLot(id),'superintendent')
+   canAddForMe:id=>canAddOutstanding(subdivisionForLot(id)) && isSubdivisionRole(subdivisionForLot(id),'superintendent'),
+   canComplete:item=>canMarkOutstandingDone(item,{
+     userId:currentAuthUserId,
+     admin:isBowenBuilderAdmin(),
+     roles:subdivisionRoleAssignments,
+     subdivisionForLotId:subdivisionForLot
+   }),
+   canEdit:item=>canEditOutstanding(item,{
+     userId:currentAuthUserId,
+     admin:isBowenBuilderAdmin(),
+     roles:subdivisionRoleAssignments,
+     subdivisionForLotId:subdivisionForLot
+   })
  });
  root.querySelectorAll('[data-my-add-lot]').forEach(btn=>{
    btn.onclick=()=>openMyOutstandingAddForm(btn.dataset.myAddLot);
@@ -10565,6 +10843,8 @@ function renderMyOutstanding(){
  root.querySelectorAll('[data-my-verify]').forEach(btn=>btn.onclick=()=>verifyOutstandingItem(btn.dataset.myVerify));
  root.querySelectorAll('[data-my-return]').forEach(btn=>btn.onclick=()=>returnOutstandingItem(btn.dataset.myReturn));
  root.querySelectorAll('[data-my-done]').forEach(btn=>btn.onclick=()=>markOutstandingDone(btn.dataset.myDone,btn));
+ root.querySelectorAll('[data-my-edit]').forEach(btn=>btn.onclick=()=>openMyOutstandingEdit(btn.dataset.myEdit));
+ root.querySelectorAll('[data-my-delete]').forEach(btn=>btn.onclick=()=>openMyOutstandingDelete(btn.dataset.myDelete));
 }
 function showMyOutstanding(){
  document.querySelectorAll('.tab').forEach(tab=>tab.classList.toggle('active',tab.dataset.view==='myitems'));
@@ -10603,21 +10883,6 @@ async function returnOutstandingItem(id){
  const item=outstandingItems.find(entry=>String(entry.id)===String(id));
  logBowenActivity('outstanding_returned',{label:`Sent outstanding item back: ${item?.description||'item'}`,entityType:'outstanding_item',entityId:id,subdivisionId:subdivisionForLot(item?.lot_id),lotId:item?.lot_id||null,force:true});
 }
-function fillOutstandingAssigneeSelect(subdivisionId, select, {preferSelf=false}={}){
- const target=select||$('outstandingAssignee');
- if(!target) return;
- const people=subdivisionId?punchoutPeopleFor(subdivisionId).map(person=>({
-   user_id:person.user_id,
-   name:profileName(person.user_id)
- })):[];
- const selfId=subdivisionId && isSubdivisionRole(subdivisionId,'superintendent') ? currentAuthUserId : '';
- const built=outstandingAssigneeOptions(people,{selfUserId:selfId,preferSelf:preferSelf&&!!selfId});
- target.innerHTML=built.options.map(option=>`<option value="${esc(option.value)}">${esc(option.label)}</option>`).join('');
- target.value=built.value;
- target.form?.querySelectorAll('[data-outstanding-self-help]').forEach(help=>{
-   help.classList.toggle('hidden',!selfId);
- });
-}
 function userMayAddOutstandingForSelf(){
  if(!outstandingSchemaReady) return false;
  const ids=new Set();
@@ -10638,19 +10903,103 @@ function userMayAddOutstandingSomewhere(){
  ids.delete('');
  return [...ids].some(id=>canAddOutstanding(id));
 }
-function assigneeSubdivisionForOutstandingAdd(){
- return outstandingAddAssigneeSubdivision(myOutstandingAddGroups, myOutstandingAddLotId);
+function focusMyOutstandingItem(itemId){
+ const id=String(itemId||'');
+ if(!id) return;
+ const safe=window.CSS&&CSS.escape?CSS.escape(id):id.replace(/["\\]/g,'');
+ const card=document.querySelector(`[data-my-item="${safe}"]`);
+ if(!card) return;
+ document.querySelectorAll('.my-outstanding-highlight').forEach(el=>el.classList.remove('my-outstanding-highlight'));
+ card.classList.add('my-outstanding-highlight');
+ card.scrollIntoView({block:'center'});
+}
+function clearOutstandingAddFeedback(progress, result){
+ if(progress) progress.textContent='';
+ if(result){
+   result.className='my-outstanding-add-result hidden';
+   result.innerHTML='';
+ }
+}
+function showOutstandingAddResult(el, report){
+ if(!el){
+   if(report?.summary) alert([report.summary, ...(report.failures||[]).map(row=>`${row.lotName}: ${row.message}`)].join('\n'));
+   return;
+ }
+ if(!report?.summary){
+   el.className='my-outstanding-add-result hidden';
+   el.innerHTML='';
+   return;
+ }
+ const kind=report.status==='ok'?'ok':report.status==='partial'?'partial':'error';
+ el.className=`my-outstanding-add-result ${kind}`;
+ const failures=(report.failures||[]).map(row=>`<li><strong>${esc(row.lotName)}</strong>: ${esc(row.message)}</li>`).join('');
+ el.innerHTML=`<div>${esc(report.summary)}</div>${failures?`<ul>${failures}</ul>`:''}`;
+}
+function renderOutstandingLotPicker(root, chosenEl, groups, lotIds, query){
+ if(!root) return;
+ const scroll=root.scrollTop;
+ root.innerHTML=outstandingAddLotPickerMarkup(groups,{selectedIds:lotIds, query:query||''});
+ root.querySelectorAll('[data-indeterminate="true"]').forEach(box=>{box.indeterminate=true;});
+ root.scrollTop=scroll;
+ if(chosenEl) chosenEl.textContent=outstandingAddChosenText(groups, lotIds);
 }
 function renderMyOutstandingLotPicker(){
- const root=$('myOutstandingLotPicker');
- if(!root) return;
- const query=$('myOutstandingLotSearch')?.value||'';
- root.innerHTML=outstandingAddLotPickerMarkup(myOutstandingAddGroups,{selectedId:myOutstandingAddLotId,query});
- const chosen=$('myOutstandingLotChosen');
- if(!chosen) return;
- const group=myOutstandingAddGroups.find(entry=>entry.lots.some(lot=>String(lot.id)===String(myOutstandingAddLotId)));
- const lot=group?.lots.find(entry=>String(entry.id)===String(myOutstandingAddLotId));
- chosen.textContent=lot?`${lot.name} · ${group.name}`:'Select a lot.';
+ renderOutstandingLotPicker(
+   $('myOutstandingLotPicker'),
+   $('myOutstandingLotChosen'),
+   myOutstandingAddGroups,
+   myOutstandingAddLotIds,
+   $('myOutstandingLotSearch')?.value||''
+ );
+}
+function renderOutstandingDialogLotPicker(){
+ renderOutstandingLotPicker(
+   $('outstandingLotPicker'),
+   $('outstandingLotChosen'),
+   outstandingDialogGroups,
+   outstandingDialogLotIds,
+   $('outstandingLotSearch')?.value||''
+ );
+}
+function refreshOutstandingAssignee(select, groups, lotIds, {preferSelf=false, note=null}={}){
+ if(!select) return;
+ const subdivisionIds=subdivisionsForSelectedLots(groups, lotIds);
+ const peopleBy={};
+ subdivisionIds.forEach(id=>{
+   peopleBy[id]=punchoutPeopleFor(id).map(person=>({
+     user_id:person.user_id,
+     name:profileName(person.user_id)
+   }));
+ });
+ const superintendentIds=subdivisionRoleAssignments
+   .filter(row=>row.role==='superintendent' && String(row.user_id)===String(currentAuthUserId))
+   .map(row=>String(row.subdivision_id));
+ const previousLabel=select.value && select.selectedOptions?.[0] ? select.selectedOptions[0].textContent.trim() : '';
+ const previous=select.value||'';
+ const shared=outstandingSharedAssignees(subdivisionIds, peopleBy, {
+   selfUserId:currentAuthUserId,
+   superintendentIds
+ });
+ const built=outstandingAssigneeOptions(shared.people,{
+   selfUserId:shared.selfOk?currentAuthUserId:'',
+   preferSelf:!!preferSelf && shared.selfOk,
+   selectSingle:subdivisionIds.length<=1
+ });
+ select.innerHTML=built.options.map(option=>`<option value="${esc(option.value)}">${esc(option.label)}</option>`).join('');
+ const kept=outstandingAssigneeKeep(previous, built);
+ select.value=kept.value;
+ const noteText=outstandingAssigneeNote({
+   subdivisionCount:subdivisionIds.length,
+   reset:kept.reset,
+   personName:kept.reset?previousLabel:''
+ });
+ if(note){
+   note.textContent=noteText;
+   note.classList.toggle('hidden', !noteText);
+ }
+ select.form?.querySelectorAll('[data-outstanding-self-help]').forEach(help=>{
+   help.classList.toggle('hidden', !shared.selfOk);
+ });
 }
 function closeMyOutstandingAddForm(){
  const form=$('myOutstandingAddForm');
@@ -10659,15 +11008,21 @@ function closeMyOutstandingAddForm(){
    form.classList.add('hidden');
    form.querySelectorAll('[data-outstanding-self-help]').forEach(help=>help.classList.add('hidden'));
  }
- myOutstandingAddLotId='';
+ myOutstandingAddLotIds=[];
  myOutstandingAddGroups=[];
  myOutstandingAddForMe=false;
  const picker=$('myOutstandingLotPicker');
  if(picker) picker.innerHTML='';
  const chosen=$('myOutstandingLotChosen');
- if(chosen) chosen.textContent='Select a lot.';
+ if(chosen) chosen.textContent='Select lots.';
  const search=$('myOutstandingLotSearch');
- if(search) search.placeholder='Search lots';
+ if(search){
+   search.value='';
+   search.placeholder='Search lots';
+ }
+ clearOutstandingAddFeedback($('myOutstandingAddProgress'), $('myOutstandingAddResult'));
+ const note=$('myOutstandingAssigneeNote');
+ if(note){note.textContent='';note.classList.add('hidden');}
  $('myOutstandingAddToggle')?.setAttribute('aria-expanded','false');
 }
 function openMyOutstandingAddForm(prefillLotId, {forMe=false}={}){
@@ -10688,8 +11043,9 @@ function openMyOutstandingAddForm(prefillLotId, {forMe=false}={}){
  if(opening){
    form.reset();
    if(search) search.value='';
-   myOutstandingAddLotId='';
+   myOutstandingAddLotIds=[];
    myOutstandingAddForMe=false;
+   clearOutstandingAddFeedback($('myOutstandingAddProgress'), $('myOutstandingAddResult'));
  }
  if(forMe) myOutstandingAddForMe=true;
  myOutstandingAddGroups=outstandingAddLotGroups(lots,subdivisions,id=>canAddOutstanding(id));
@@ -10698,12 +11054,19 @@ function openMyOutstandingAddForm(prefillLotId, {forMe=false}={}){
      ? `Search lots in ${myOutstandingAddGroups[0].name}`
      : 'Search lots';
  }
- const requested=prefillLotId||(opening?'':myOutstandingAddLotId);
- const allowed=myOutstandingAddGroups.some(group=>group.lots.some(lot=>String(lot.id)===String(requested)));
- myOutstandingAddLotId=allowed?String(requested):defaultOutstandingAddLotId(myOutstandingAddGroups);
+ if(prefillLotId) myOutstandingAddLotIds=outstandingLotSelection(myOutstandingAddLotIds,{lotId:prefillLotId, checked:true});
+ else if(opening && !myOutstandingAddLotIds.length){
+   const only=defaultOutstandingAddLotId(myOutstandingAddGroups);
+   if(only) myOutstandingAddLotIds=[only];
+ }
+ myOutstandingAddLotIds=normalizeOutstandingLotIds(myOutstandingAddGroups, myOutstandingAddLotIds);
  renderMyOutstandingLotPicker();
- $('myOutstandingLotPicker')?.querySelector('[aria-selected="true"]')?.scrollIntoView({block:'nearest'});
- fillOutstandingAssigneeSelect(assigneeSubdivisionForOutstandingAdd(), $('myOutstandingAssignee'), {preferSelf:myOutstandingAddForMe});
+ refreshOutstandingAssignee($('myOutstandingAssignee'), myOutstandingAddGroups, myOutstandingAddLotIds, {
+   preferSelf:myOutstandingAddForMe,
+   note:$('myOutstandingAssigneeNote')
+ });
+ const firstChecked=$('myOutstandingLotPicker')?.querySelector('input[data-add-lot]:checked');
+ firstChecked?.closest('.my-outstanding-lot-check')?.scrollIntoView({block:'nearest'});
  if(prefillLotId) $('myOutstandingText')?.focus();
  else if(opening) search?.focus();
  form.scrollIntoView({block:'nearest'});
@@ -10759,7 +11122,7 @@ async function renderOutstanding(lotId){
      <div class="punchout-meta">
        <span class="muted">Added by <strong>${esc(profileName(item.created_by))}</strong><br>${esc(routed)}${due?`<br>${esc(due)}`:''}</span>
        <div class="punchout-actions">
-         ${status==='open' && (isBowenBuilderAdmin()||isSubdivisionPunchout(subdivisionId)||(isSubdivisionRole(subdivisionId,'superintendent')&&String(item.assigned_to||'')===String(currentAuthUserId)))?`<button class="complete-btn" type="button" data-outstanding-done="${item.id}">Mark Done + Photo</button>`:''}
+         ${canMarkOutstandingDone(item,{userId:currentAuthUserId,admin:isBowenBuilderAdmin(),roles:subdivisionRoleAssignments,subdivisionForLotId:()=>subdivisionId})?`<button class="complete-btn" type="button" data-outstanding-done="${item.id}">Mark Done + Photo</button>`:''}
          ${status==='done' && canVerifyOutstanding(subdivisionId)?`<button class="primary" type="button" data-verify-outstanding="${item.id}">Verify</button><button class="secondary" type="button" data-return-outstanding="${item.id}">Send Back</button>`:''}
          ${status==='verified' && canVerifyOutstanding(subdivisionId)?`<button class="secondary" type="button" data-return-outstanding="${item.id}">Send Back</button>`:''}
        </div>
@@ -10777,19 +11140,23 @@ function openOutstandingDialog(){
    return;
  }
  $('outstandingForm')?.reset();
- fillOutstandingAssigneeSelect(subdivisionForLot(currentLot));
+ const search=$('outstandingLotSearch');
+ if(search) search.value='';
+ clearOutstandingAddFeedback($('outstandingAddProgress'), $('outstandingAddResult'));
+ outstandingDialogGroups=outstandingAddLotGroups(lots,subdivisions,id=>canAddOutstanding(id));
+ outstandingDialogLotIds=normalizeOutstandingLotIds(outstandingDialogGroups,[currentLot]);
+ renderOutstandingDialogLotPicker();
+ refreshOutstandingAssignee($('outstandingAssignee'), outstandingDialogGroups, outstandingDialogLotIds, {
+   note:$('outstandingAssigneeNote')
+ });
  $('outstandingDialog')?.showModal();
 }
-async function submitOutstandingItem({lotId, description, trade, assignedTo, dueOn, saveButton}){
+async function submitOutstandingItem({lotId, description, trade, assignedTo, dueOn}){
  const subdivisionId=subdivisionForLot(lotId);
- if(!canAddOutstanding(subdivisionId)){
-   alert('You do not have permission to add outstanding items in this subdivision.');
-   return false;
- }
  const text=String(description||'').trim();
- if(!text){alert('Describe the outstanding item.');return false}
- const label=saveButton?.textContent||'Save Outstanding Item';
- if(saveButton){saveButton.disabled=true;saveButton.textContent='Saving...';}
+ if(!canAddOutstanding(subdivisionId)){
+   return {ok:false, message:'You do not have permission to add outstanding items in this subdivision.'};
+ }
  const {data,error}=await db.rpc('bowenbuilder_add_outstanding_item',{
    p_lot_id:lotId,
    p_description:text,
@@ -10797,62 +11164,315 @@ async function submitOutstandingItem({lotId, description, trade, assignedTo, due
    p_assigned_to:assignedTo||null,
    p_due_on:dueOn||null
  });
- if(saveButton){saveButton.disabled=false;saveButton.textContent=label;}
- if(error){alert(error.message);return false}
+ if(error) return {ok:false, message:error.message||'Could not add this lot.'};
  const row=Array.isArray(data)?data[0]:data;
  if(row && canViewOutstanding(subdivisionId)) await applyOutstandingRow(row);
- else alert('Saved. Punchout and the superintendent can see it. The vendor portal cannot.');
  logBowenActivity('outstanding_added',{label:`Added outstanding item: ${text}`,entityType:'outstanding_item',entityId:row?.id||null,subdivisionId,lotId,force:true});
- return true;
+ return {ok:true, row, hidden:!canViewOutstanding(subdivisionId)};
+}
+async function submitOutstandingItems({lotIds, groups, description, trade, assignedTo, dueOn, saveButton, progress, result}){
+ if(outstandingAddBusy) return {ok:false, stopped:true, results:[]};
+ const ids=normalizeOutstandingLotIds(groups, lotIds);
+ const text=String(description||'').trim();
+ if(!ids.length){
+   const report={status:'error', summary:'Select at least one lot.', failures:[]};
+   showOutstandingAddResult(result, report);
+   return {ok:false, stopped:true, results:[]};
+ }
+ if(!text){
+   const report={status:'error', summary:'Describe the outstanding item.', failures:[]};
+   showOutstandingAddResult(result, report);
+   return {ok:false, stopped:true, results:[]};
+ }
+ const peopleBy={};
+ const subdivisionIds=subdivisionsForSelectedLots(groups, ids);
+ subdivisionIds.forEach(id=>{
+   peopleBy[id]=punchoutPeopleFor(id).map(person=>({user_id:person.user_id, name:profileName(person.user_id)}));
+ });
+ const superintendentIds=subdivisionRoleAssignments
+   .filter(row=>row.role==='superintendent' && String(row.user_id)===String(currentAuthUserId))
+   .map(row=>String(row.subdivision_id));
+ const cover=outstandingAssigneeCovers(assignedTo||'', subdivisionIds, {
+   peopleBySubdivision:peopleBy,
+   selfUserId:currentAuthUserId,
+   superintendentIds
+ });
+ if(!cover.ok){
+   const report={status:'error', summary:cover.message, failures:[]};
+   showOutstandingAddResult(result, report);
+   if(progress) progress.textContent='';
+   return {ok:false, stopped:true, results:[]};
+ }
+ outstandingAddBusy=true;
+ const label=saveButton?.textContent||'Save Outstanding Item';
+ if(saveButton) saveButton.disabled=true;
+ clearOutstandingAddFeedback(progress, result);
+ const results=[];
+ try{
+   for(let i=0;i<ids.length;i++){
+     const lotId=ids[i];
+     const lotName=outstandingLotLabel(groups, lotId);
+     const progressText=outstandingAddProgressText(i+1, ids.length);
+     if(saveButton) saveButton.textContent=progressText;
+     if(progress) progress.textContent=progressText;
+     const outcome=await submitOutstandingItem({
+       lotId,
+       description:text,
+       trade,
+       assignedTo,
+       dueOn
+     });
+     results.push({lotId, lotName, ok:!!outcome.ok, message:outcome.message||'', hidden:!!outcome.hidden});
+   }
+ }finally{
+   outstandingAddBusy=false;
+   if(saveButton){saveButton.disabled=false;saveButton.textContent=label;}
+   if(progress) progress.textContent='';
+ }
+ const report=outstandingAddResultText(results);
+ if(results.some(row=>row.ok && row.hidden) && report.status==='ok'){
+   report.summary=`${report.summary} Punchout and the superintendent can see them. The vendor portal cannot.`;
+ }
+ showOutstandingAddResult(result, report);
+ return {ok:report.status==='ok', stopped:false, results, report};
 }
 async function saveOutstanding(event){
  event.preventDefault();
- const save=$('outstandingSave');
- const ok=await submitOutstandingItem({
-   lotId:currentLot,
+ const outcome=await submitOutstandingItems({
+   lotIds:$('outstandingLotPicker')?outstandingDialogLotIds:[currentLot],
+   groups:outstandingDialogGroups,
    description:$('outstandingText')?.value,
    trade:$('outstandingTrade')?.value,
    assignedTo:$('outstandingAssignee')?.value||null,
    dueOn:$('outstandingDue')?.value||null,
-   saveButton:save
+   saveButton:$('outstandingSave'),
+   progress:$('outstandingAddProgress'),
+   result:$('outstandingAddResult')
  });
- if(ok) $('outstandingDialog')?.close();
+ if(outcome.stopped) return;
+ if(outcome.ok){
+   $('outstandingDialog')?.close();
+   return;
+ }
+ outstandingDialogLotIds=(outcome.results||[]).filter(row=>!row.ok).map(row=>row.lotId);
+ renderOutstandingDialogLotPicker();
+ refreshOutstandingAssignee($('outstandingAssignee'), outstandingDialogGroups, outstandingDialogLotIds, {
+   note:$('outstandingAssigneeNote')
+ });
 }
 async function saveMyOutstanding(event){
  event.preventDefault();
- if(!myOutstandingAddLotId){alert('Select a lot.');return}
- const save=$('myOutstandingSave');
- const ok=await submitOutstandingItem({
-   lotId:myOutstandingAddLotId,
+ const outcome=await submitOutstandingItems({
+   lotIds:myOutstandingAddLotIds,
+   groups:myOutstandingAddGroups,
    description:$('myOutstandingText')?.value,
    trade:$('myOutstandingTrade')?.value,
    assignedTo:$('myOutstandingAssignee')?.value||null,
    dueOn:$('myOutstandingDue')?.value||null,
-   saveButton:save
+   saveButton:$('myOutstandingSave'),
+   progress:$('myOutstandingAddProgress'),
+   result:$('myOutstandingAddResult')
  });
- if(ok) closeMyOutstandingAddForm();
+ if(outcome.stopped) return;
+ if(outcome.ok){
+   closeMyOutstandingAddForm();
+   return;
+ }
+ myOutstandingAddLotIds=normalizeOutstandingLotIds(
+   myOutstandingAddGroups,
+   (outcome.results||[]).filter(row=>!row.ok).map(row=>row.lotId)
+ );
+ renderMyOutstandingLotPicker();
+ refreshOutstandingAssignee($('myOutstandingAssignee'), myOutstandingAddGroups, myOutstandingAddLotIds, {
+   preferSelf:myOutstandingAddForMe,
+   note:$('myOutstandingAssigneeNote')
+ });
+}
+function outstandingEditAllowed(item){
+ return canEditOutstanding(item,{
+   userId:currentAuthUserId,
+   admin:isBowenBuilderAdmin(),
+   roles:subdivisionRoleAssignments,
+   subdivisionForLotId:subdivisionForLot
+ });
+}
+function closeMyOutstandingEdit(){
+ myOutstandingEditId='';
+ $('myOutstandingEditDialog')?.close();
+}
+function openMyOutstandingEdit(id){
+ const item=outstandingItems.find(row=>String(row.id)===String(id));
+ if(!item) return;
+ if(!outstandingEditAllowed(item)){
+   alert('Only the subdivision superintendent can edit this item.');
+   return;
+ }
+ myOutstandingEditId=String(item.id);
+ const lot=lots.find(row=>String(row.id)===String(item.lot_id));
+ const sub=subdivisions.find(row=>String(row.id)===String(lot?.subdivision_id));
+ const lotLine=$('myOutstandingEditLot');
+ if(lotLine) lotLine.textContent=`${lot?.lot_name||'Lot'}${sub?.name?` · ${sub.name}`:''}`;
+ if($('myOutstandingEditTrade')) $('myOutstandingEditTrade').value=item.trade_category||'';
+ if($('myOutstandingEditDue')) $('myOutstandingEditDue').value=String(item.due_on||'').slice(0,10);
+ if($('myOutstandingEditText')) $('myOutstandingEditText').value=item.description||'';
+ const error=$('myOutstandingEditError');
+ if(error){error.textContent='';error.classList.add('hidden');}
+ const groups=lot?[{
+   id:String(lot.subdivision_id||''),
+   name:sub?.name||'Subdivision',
+   lots:[{id:String(lot.id), name:lot.lot_name||'Lot', address:lot.address||''}]
+ }]:[];
+ const select=$('myOutstandingEditAssignee');
+ refreshOutstandingAssignee(select, groups, lot?[lot.id]:[], {note:$('myOutstandingEditAssigneeNote')});
+ const current=String(item.assigned_to||'');
+ if(select && current && ![...select.options].some(option=>option.value===current)){
+   const option=document.createElement('option');
+   option.value=current;
+   option.textContent=profileName(current)||'Current assignee';
+   select.appendChild(option);
+ }
+ if(select) select.value=current;
+ $('myOutstandingEditDialog')?.showModal();
+ $('myOutstandingEditText')?.focus();
+}
+async function saveMyOutstandingEdit(event){
+ event.preventDefault();
+ const item=outstandingItems.find(row=>String(row.id)===String(myOutstandingEditId));
+ const error=$('myOutstandingEditError');
+ const showError=message=>{
+   if(error){error.textContent=message;error.classList.remove('hidden');}
+   else alert(message);
+ };
+ if(!item || !outstandingEditAllowed(item)){
+   showError('Only the subdivision superintendent can edit this item.');
+   return;
+ }
+ const text=String($('myOutstandingEditText')?.value||'').trim();
+ if(!text){showError('Describe the outstanding item.');return}
+ const save=$('myOutstandingEditSave');
+ const label=save?.textContent||'Save';
+ if(save){save.disabled=true;save.textContent='Saving...';}
+ if(error) error.classList.add('hidden');
+ const {data, updateError}=await db.from('outstanding_items').update({
+   description:text,
+   trade_category:String($('myOutstandingEditTrade')?.value||'').trim()||null,
+   assigned_to:$('myOutstandingEditAssignee')?.value||null,
+   due_on:$('myOutstandingEditDue')?.value||null
+ }).eq('id', item.id).select().single().then(result=>({data:result.data, updateError:result.error}));
+ if(save){save.disabled=false;save.textContent=label;}
+ if(updateError){showError(updateError.message||'The item was not saved.');return}
+ await applyOutstandingRow(data||{...item, description:text});
+ logBowenActivity('outstanding_edited',{label:`Edited outstanding item: ${text}`,entityType:'outstanding_item',entityId:item.id,subdivisionId:subdivisionForLot(item.lot_id),lotId:item.lot_id,force:true});
+ closeMyOutstandingEdit();
+}
+function closeMyOutstandingDelete(){
+ myOutstandingDeleteId='';
+ const confirmBtn=$('myOutstandingDeleteConfirm');
+ if(confirmBtn){confirmBtn.disabled=false;confirmBtn.textContent='Delete';}
+ $('myOutstandingDeleteDialog')?.close();
+}
+function openMyOutstandingDelete(id){
+ const item=outstandingItems.find(row=>String(row.id)===String(id));
+ if(!item) return;
+ if(!outstandingEditAllowed(item)){
+   alert('Only the subdivision superintendent can delete this item.');
+   return;
+ }
+ myOutstandingDeleteId=String(item.id);
+ const lot=lots.find(row=>String(row.id)===String(item.lot_id));
+ const sub=subdivisions.find(row=>String(row.id)===String(lot?.subdivision_id));
+ if($('myOutstandingDeleteText')) $('myOutstandingDeleteText').textContent=item.description||'Outstanding item';
+ if($('myOutstandingDeleteMeta')) $('myOutstandingDeleteMeta').textContent=`${lot?.lot_name||'Lot'}${sub?.name?` · ${sub.name}`:''}`;
+ const confirmBtn=$('myOutstandingDeleteConfirm');
+ if(confirmBtn){confirmBtn.disabled=false;confirmBtn.textContent='Delete';}
+ $('myOutstandingDeleteDialog')?.showModal();
+}
+async function confirmMyOutstandingDelete(){
+ const item=outstandingItems.find(row=>String(row.id)===String(myOutstandingDeleteId));
+ if(!item || !outstandingEditAllowed(item)){
+   alert('Only the subdivision superintendent can delete this item.');
+   return;
+ }
+ const confirmBtn=$('myOutstandingDeleteConfirm');
+ if(confirmBtn){confirmBtn.disabled=true;confirmBtn.textContent='Deleting...';}
+ const paths=outstandingPhotos
+   .filter(photo=>String(photo.outstanding_item_id)===String(item.id))
+   .map(photo=>photo.storage_path)
+   .filter(Boolean);
+ const {error}=await db.from('outstanding_items').delete().eq('id', item.id);
+ if(error){
+   if(confirmBtn){confirmBtn.disabled=false;confirmBtn.textContent='Delete';}
+   alert(error.message||'The item was not deleted.');
+   return;
+ }
+ let storageWarning='';
+ if(paths.length){
+   const removed=await db.storage.from('outstanding-photos').remove(paths);
+   if(removed?.error) storageWarning=removed.error.message||'A photo file could not be removed.';
+ }
+ outstandingItems=outstandingItems.filter(row=>String(row.id)!==String(item.id));
+ outstandingPhotos=outstandingPhotos.filter(photo=>String(photo.outstanding_item_id)!==String(item.id));
+ logBowenActivity('outstanding_deleted',{label:`Deleted outstanding item: ${item.description||'item'}`,entityType:'outstanding_item',entityId:item.id,subdivisionId:subdivisionForLot(item.lot_id),lotId:item.lot_id,force:true});
+ closeMyOutstandingDelete();
+ if(currentScreen()==='lot' && String(item.lot_id)===String(currentLot)) await renderOutstanding(currentLot);
+ if(currentScreen()==='myitems') renderMyOutstanding();
+ if(currentScreen()==='lots') showLots();
+ else if(currentScreen()==='subdivisions') showSubs();
+ if(storageWarning) alert(`The item was deleted, but a photo file is still stored. ${storageWarning}`);
+}
+function outstandingDonePhotoInput(){
+ const input=document.createElement('input');
+ input.type='file';
+ input.accept='image/*';
+ const ua=String(navigator.userAgent||'');
+ const narrow=!!(window.matchMedia && window.matchMedia('(max-width: 820px)').matches);
+ const coarse=!!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+ const phone=/iPhone|iPad|iPod|Android/i.test(ua) || (coarse && narrow);
+ if(phone) input.setAttribute('capture','environment');
+ input.style.position='fixed';
+ input.style.left='-9999px';
+ input.setAttribute('aria-hidden','true');
+ return input;
+}
+function setOutstandingDoneProgress(button, text, isError){
+ if(!button) return;
+ if(text && !isError) button.textContent=text;
+ let status=button.parentElement?.querySelector('[data-outstanding-done-status]');
+ if(!status){
+   status=document.createElement('div');
+   status.dataset.outstandingDoneStatus='1';
+   status.className='my-outstanding-done-status';
+   button.insertAdjacentElement('afterend', status);
+ }
+ status.textContent=text||'';
+ status.classList.toggle('error', !!isError);
 }
 async function markOutstandingDone(id,triggerButton){
  const item=outstandingItems.find(row=>String(row.id)===String(id));
  if(!item) return;
  const subdivisionId=subdivisionForLot(item.lot_id);
- const selfAssigned=isSubdivisionRole(subdivisionId,'superintendent') && String(item.assigned_to||'')===String(currentAuthUserId);
- if(!isBowenBuilderAdmin() && !isSubdivisionPunchout(subdivisionId) && !selfAssigned){
+ if(!canMarkOutstandingDone(item,{
+   userId:currentAuthUserId,
+   admin:isBowenBuilderAdmin(),
+   roles:subdivisionRoleAssignments,
+   subdivisionForLotId:subdivisionForLot
+ })){
    alert('Only Punchout or the assigned superintendent can mark this item done.');
    return;
  }
- const input=document.createElement('input');
- input.type='file';
- input.accept='image/*';
- input.style.position='fixed';
- input.style.left='-9999px';
+ const input=outstandingDonePhotoInput();
  document.body.appendChild(input);
  input.onchange=async()=>{
    const photo=input.files?.[0];
    input.remove();
    if(!photo) return;
-   if(photo.size>8*1024*1024){alert('Keep the photo under 8 MB.');return}
-   if(triggerButton){triggerButton.disabled=true;triggerButton.textContent='Uploading Photo...';}
+   if(photo.size>8*1024*1024){
+     setOutstandingDoneProgress(triggerButton,'Keep the photo under 8 MB.',true);
+     alert('Keep the photo under 8 MB.');
+     return;
+   }
+   if(triggerButton) triggerButton.disabled=true;
+   setOutstandingDoneProgress(triggerButton,'Uploading photo…',false);
    const ext=(photo.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
    const fileId=crypto.randomUUID?crypto.randomUUID():`${Date.now()}`;
    const photoPath=`${item.lot_id}/${item.id}/completion-${fileId}.${ext}`;
@@ -10871,6 +11491,7 @@ async function markOutstandingDone(id,triggerButton){
        await db.storage.from('outstanding-photos').remove([photoPath]);
        throw photoError;
      }
+     setOutstandingDoneProgress(triggerButton,'Marking done…',false);
      const {data:updated,error:updateError}=await db.from('outstanding_items').update({status:'done'}).eq('id',item.id).select().single();
      if(updateError){
        if(photoRow?.id) await db.from('outstanding_photos').delete().eq('id',photoRow.id);
@@ -10881,7 +11502,9 @@ async function markOutstandingDone(id,triggerButton){
      await applyOutstandingRow(updated||{...item,status:'done'});
      logBowenActivity('outstanding_done',{label:`Marked outstanding item done: ${item.description||'item'}`,entityType:'outstanding_item',entityId:item.id,subdivisionId,lotId:item.lot_id,force:true});
    }catch(err){
-     alert(err?.message||'The item was not marked done.');
+     const message=err?.message||'The item was not marked done.';
+     setOutstandingDoneProgress(triggerButton,message,true);
+     alert(message);
      if(triggerButton){triggerButton.disabled=false;triggerButton.textContent='Mark Done + Photo';}
    }
  };
@@ -11497,7 +12120,15 @@ async function load(){
    profiles=[...byId.values()];
  }
  updateMyItemsTab();
- if(!openOutstandingDeepLink()) showSubs();
+ if(!openOutstandingDeepLink()){
+   if(pendingMyItemsOpen){
+     showMyOutstanding();
+     const itemId=pendingMyItemsFocus;
+     pendingMyItemsOpen=false;
+     pendingMyItemsFocus='';
+     requestAnimationFrame(()=>focusMyOutstandingItem(itemId));
+   }else showSubs();
+ }
  refreshPushPrompt();
 }
 function appOn(){ $('login').classList.add('hidden');$('app').classList.remove('hidden');scheduleAlertsKick();}
@@ -20815,21 +21446,73 @@ if($('myOutstandingAddToggle')) $('myOutstandingAddToggle').onclick=()=>{
   if(form && !form.classList.contains('hidden')) closeMyOutstandingAddForm();
   else openMyOutstandingAddForm();
 };
-if($('myOutstandingAddForMe')) $('myOutstandingAddForMe').onclick=()=>openMyOutstandingAddForm(myOutstandingAddLotId||'',{forMe:true});
+if($('myOutstandingAddForMe')) $('myOutstandingAddForMe').onclick=()=>openMyOutstandingAddForm(myOutstandingAddLotIds[0]||'',{forMe:true});
 if($('myOutstandingAddForm')) $('myOutstandingAddForm').onsubmit=saveMyOutstanding;
+if($('myOutstandingEditForm')) $('myOutstandingEditForm').onsubmit=saveMyOutstandingEdit;
+if($('myOutstandingEditCancel')) $('myOutstandingEditCancel').onclick=()=>closeMyOutstandingEdit();
+if($('myOutstandingEditX')) $('myOutstandingEditX').onclick=()=>closeMyOutstandingEdit();
+if($('myOutstandingDeleteForm')) $('myOutstandingDeleteForm').onsubmit=event=>{event.preventDefault();confirmMyOutstandingDelete();};
+if($('myOutstandingDeleteCancel')) $('myOutstandingDeleteCancel').onclick=()=>closeMyOutstandingDelete();
+if($('myOutstandingDeleteX')) $('myOutstandingDeleteX').onclick=()=>closeMyOutstandingDelete();
+if($('myOutstandingDeleteConfirm')) $('myOutstandingDeleteConfirm').onclick=()=>confirmMyOutstandingDelete();
 if($('myOutstandingAddCancel')) $('myOutstandingAddCancel').onclick=()=>closeMyOutstandingAddForm();
 if($('myOutstandingAddClose')) $('myOutstandingAddClose').onclick=()=>closeMyOutstandingAddForm();
 if($('myOutstandingLotSearch')) $('myOutstandingLotSearch').addEventListener('keydown',event=>{
   if(event.key==='Enter') event.preventDefault();
 });
 if($('myOutstandingLotSearch')) $('myOutstandingLotSearch').oninput=()=>renderMyOutstandingLotPicker();
-if($('myOutstandingLotPicker')) $('myOutstandingLotPicker').onclick=event=>{
-  const button=event.target.closest('[data-add-lot]');
-  if(!button) return;
-  myOutstandingAddLotId=button.dataset.addLot||'';
-  renderMyOutstandingLotPicker();
-  fillOutstandingAssigneeSelect(assigneeSubdivisionForOutstandingAdd(), $('myOutstandingAssignee'), {preferSelf:myOutstandingAddForMe});
-};
+function onOutstandingLotPickerChange(event, ctx){
+  const box=event.target;
+  if(!box?.matches) return;
+  let next=ctx.ids();
+  if(box.matches('[data-add-subdivision]')){
+    const group=box.closest('.my-outstanding-lot-group');
+    const ids=group?[...group.querySelectorAll('[data-add-lot]')].map(el=>el.dataset.addLot):[];
+    next=outstandingLotSelection(next,{subdivisionLotIds:ids, subdivisionChecked:box.checked});
+  }else if(box.matches('[data-add-lot]')){
+    next=outstandingLotSelection(next,{lotId:box.dataset.addLot, checked:box.checked});
+  }else return;
+  ctx.setIds(normalizeOutstandingLotIds(ctx.groups(), next));
+  ctx.render();
+  ctx.refreshAssignee();
+}
+if($('myOutstandingLotPicker')) $('myOutstandingLotPicker').addEventListener('change',event=>onOutstandingLotPickerChange(event,{
+  ids:()=>myOutstandingAddLotIds,
+  setIds:ids=>{myOutstandingAddLotIds=ids;},
+  groups:()=>myOutstandingAddGroups,
+  render:renderMyOutstandingLotPicker,
+  refreshAssignee:()=>refreshOutstandingAssignee($('myOutstandingAssignee'), myOutstandingAddGroups, myOutstandingAddLotIds, {
+    preferSelf:myOutstandingAddForMe,
+    note:$('myOutstandingAssigneeNote')
+  })
+}));
+if($('outstandingLotSearch')) $('outstandingLotSearch').addEventListener('keydown',event=>{
+  if(event.key==='Enter') event.preventDefault();
+});
+if($('outstandingLotSearch')) $('outstandingLotSearch').oninput=()=>renderOutstandingDialogLotPicker();
+if($('outstandingLotPicker')) $('outstandingLotPicker').addEventListener('change',event=>onOutstandingLotPickerChange(event,{
+  ids:()=>outstandingDialogLotIds,
+  setIds:ids=>{outstandingDialogLotIds=ids;},
+  groups:()=>outstandingDialogGroups,
+  render:renderOutstandingDialogLotPicker,
+  refreshAssignee:()=>refreshOutstandingAssignee($('outstandingAssignee'), outstandingDialogGroups, outstandingDialogLotIds, {
+    note:$('outstandingAssigneeNote')
+  })
+}));
+if(navigator.serviceWorker){
+  navigator.serviceWorker.addEventListener('message', event=>{
+    const data=event?.data||{};
+    if(data.type!=='bowenbuilder-open-my-items') return;
+    pendingMyItemsOpen=true;
+    pendingMyItemsFocus=String(data.itemId||'');
+    if($('app')?.classList.contains('hidden')) return;
+    showMyOutstanding();
+    const itemId=pendingMyItemsFocus;
+    pendingMyItemsOpen=false;
+    pendingMyItemsFocus='';
+    requestAnimationFrame(()=>focusMyOutstandingItem(itemId));
+  });
+}
 
 })();
 
@@ -20853,7 +21536,7 @@ if($('myOutstandingLotPicker')) $('myOutstandingLotPicker').onclick=event=>{
 </script>
 
 <div id="bbBuildVersion" class="bb-build-version">
-  BowenBuilder 6.6</div>
+  BowenBuilder 6.7</div>
 
 
 

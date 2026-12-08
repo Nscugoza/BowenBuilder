@@ -1,6 +1,8 @@
 // BowenBuilder service worker. Keep VERSION identical to BOWENBUILDER_VERSION,
 // the bowenbuilder-version meta tag, and the bbBuildVersion footer.
-const VERSION = '6.6';
+// 6.7. Another open change also uses 6.7. Whichever merges second rebumps
+// this VERSION (and the three labels in index.html) to 6.8.
+const VERSION = '6.7';
 const CACHE = `bowenbuilder-${VERSION}`;
 
 self.addEventListener('install', (event) => {
@@ -61,20 +63,44 @@ self.addEventListener('push', (event) => {
   event.waitUntil(self.registration.showNotification(title, options));
 });
 
+// A tap always opens My Items. The push payload may still name a lot URL.
+// That URL is ignored here so the Edge Function does not have to change.
+function myItemsUrl(itemId) {
+  const url = new URL('/', self.location.origin);
+  url.searchParams.set('tab', 'my-items');
+  if (itemId) url.searchParams.set('item', itemId);
+  return url.href;
+}
+
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const target = new URL(event.notification.data?.url || '/', self.location.origin);
-  if (target.origin !== self.location.origin) return;
+  const itemId = String(event.notification?.data?.itemId || '');
+  const target = myItemsUrl(itemId);
   event.waitUntil((async () => {
     const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const client of windows) {
-      if (new URL(client.url).origin !== self.location.origin) continue;
-      if ('navigate' in client) {
-        await client.navigate(target.href);
+      let clientUrl;
+      try {
+        clientUrl = new URL(client.url);
+      } catch (error) {
+        continue;
       }
-      await client.focus();
+      if (clientUrl.origin !== self.location.origin) continue;
+      try {
+        client.postMessage({ type: 'bowenbuilder-open-my-items', itemId });
+      } catch (error) {
+        // An older page may still navigate from the deep link below.
+      }
+      if ('focus' in client) await client.focus();
+      if ('navigate' in client) {
+        try {
+          await client.navigate(target);
+        } catch (error) {
+          // The postMessage above still asks the open page to switch tabs.
+        }
+      }
       return;
     }
-    await self.clients.openWindow(target.href);
+    await self.clients.openWindow(target);
   })());
 });
