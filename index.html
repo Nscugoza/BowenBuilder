@@ -5,7 +5,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="bowenbuilder-version" content="6.7">
+<meta name="bowenbuilder-version" content="6.8">
 <meta name="theme-color" content="#0b2f57">
 <script>
 (function(){
@@ -4036,6 +4036,87 @@ button.teams-file-row:hover{border-color:#bdccdd}
 .my-outstanding-card .punchout-actions{margin-top:4px}
 .my-outstanding-card .punchout-actions .primary,.my-outstanding-card .punchout-actions .secondary,.my-outstanding-card .punchout-actions .my-outstanding-delete{min-height:44px}
 .my-outstanding-delete{background:transparent;color:var(--danger);border:1px solid var(--danger);border-radius:13px;padding:11px 14px;font-weight:800}
+.my-item-head{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.my-item-copy{min-width:0}
+.my-item-head-side{display:flex;align-items:flex-start;gap:2px;flex:0 0 auto}
+.my-item-more{
+  flex:0 0 auto;
+  width:44px;
+  height:44px;
+  margin:-8px -6px 0 0;
+  padding:0;
+  border:0;
+  border-radius:12px;
+  background:transparent;
+  color:var(--ink);
+  font-size:22px;
+  font-weight:800;
+  line-height:1;
+}
+.my-item-more:hover,.my-item-more[aria-expanded="true"]{background:var(--blue-soft)}
+.my-item-more:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.my-item-swipe{position:relative;overflow:hidden;border-radius:21px;box-shadow:var(--shadow)}
+.my-item-swipe-delete{
+  position:absolute;
+  top:0;
+  right:0;
+  bottom:0;
+  width:88px;
+  margin:0;
+  border:0;
+  border-radius:0 21px 21px 0;
+  background:#b42318;
+  color:#fff;
+  font-size:15px;
+  font-weight:800;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  z-index:1;
+}
+.my-item-swipe-card{
+  position:relative;
+  z-index:2;
+  margin:0;
+  box-shadow:none;
+  transition:transform .18s ease;
+  touch-action:pan-y;
+  will-change:transform;
+}
+.my-item-swipe.revealed .my-item-swipe-card{transform:translateX(-88px)}
+.my-item-swipe-card.my-outstanding-highlight{outline:none;box-shadow:inset 0 0 0 3px var(--blue)}
+.my-item-menu{
+  position:fixed;
+  z-index:10000;
+  min-width:180px;
+  padding:6px;
+  border-radius:14px;
+  background:var(--card);
+  color:var(--text);
+  border:1px solid var(--border);
+  box-shadow:0 16px 44px rgba(16,24,40,.2);
+}
+.my-item-menu[hidden]{display:none!important}
+.my-item-menu button{
+  display:flex;
+  align-items:center;
+  width:100%;
+  min-height:44px;
+  margin:0;
+  padding:10px 12px;
+  border:0;
+  border-radius:10px;
+  background:transparent;
+  color:var(--text);
+  font-weight:750;
+  font-size:15px;
+  text-align:left;
+}
+.my-item-menu button:hover,.my-item-menu button:focus-visible{background:var(--blue-soft);outline:none}
+.my-item-menu button.danger{color:var(--danger)}
+@media(prefers-reduced-motion:reduce){
+  .my-item-swipe-card{transition:none}
+}
 #myOutstandingEditDialog,#myOutstandingDeleteDialog{max-height:calc(100dvh - 24px);overflow:auto}
 #myOutstandingDeleteConfirm{background:#9f1d14;color:#fff;border:0;border-radius:13px;padding:12px 16px;font-weight:800;min-height:44px}
 #myOutstandingEditError{margin:0 0 8px;font-weight:750;color:var(--danger)}
@@ -5626,6 +5707,11 @@ html[data-theme="dark"] .settings-toggle input:checked{background:#2f6fbc}
   </form>
 </dialog>
 
+<div id="myItemActionMenu" class="my-item-menu" role="menu" hidden>
+  <button type="button" role="menuitem" data-my-menu-action="edit">Edit</button>
+  <button type="button" role="menuitem" class="danger" data-my-menu-action="delete">Delete</button>
+</div>
+
 <dialog id="myOutstandingEditDialog">
   <form id="myOutstandingEditForm" class="sheet">
     <div class="dialog-head">
@@ -5940,9 +6026,9 @@ const $=id=>document.getElementById(id);
 // labels identical: this constant, the bowenbuilder-version meta tag, and
 // the bbBuildVersion footer. Open tabs compare this constant with the
 // deployed meta tag.
-// 6.7. Another open change also uses 6.7. Whichever merges second rebumps
-// this constant, the meta tag, the footer, and sw.js VERSION to 6.8.
-const BOWENBUILDER_VERSION='6.7';
+// 6.8. The open AI assistant change is still labeled 6.7 and rebumps
+// this constant, the meta tag, the footer, and sw.js VERSION when it merges.
+const BOWENBUILDER_VERSION='6.8';
 installBowenThemeControls();
 
 function outstandingItemStatus(item){
@@ -9855,6 +9941,7 @@ let pendingMyItemsOpen=false;
 let pendingMyItemsFocus='';
 let myOutstandingEditId='';
 let myOutstandingDeleteId='';
+let myItemMenuItemId='';
 let subdivisionRolesReady=false;
 const punchoutVendorOptionsCache=new Map();
 let punchoutVendorEditItemId=null;
@@ -10534,7 +10621,7 @@ function canMarkOutstandingDone(item, {userId='', admin=false, roles=[], subdivi
  const selfAssigned=same('superintendent') && String(item?.assigned_to||'')===String(userId);
  return !!admin || same('punchout') || selfAssigned;
 }
-function canEditOutstanding(item, {userId='', admin=false, roles=[], subdivisionForLotId=()=>null}={}){
+function canDeleteOutstanding(item, {userId='', admin=false, roles=[], subdivisionForLotId=()=>null}={}){
  const subdivisionId=subdivisionForLotId(item?.lot_id);
  const superintendent=(roles||[]).some(row=>
    row.role==='superintendent' &&
@@ -10543,7 +10630,55 @@ function canEditOutstanding(item, {userId='', admin=false, roles=[], subdivision
  );
  return !!admin || superintendent;
 }
-function myOutstandingMarkup(groups, {canAddLot, canAddForMe, canComplete, canEdit}={}){
+function canEditOutstanding(item, {userId='', admin=false, roles=[], subdivisionForLotId=()=>null}={}){
+ if(canDeleteOutstanding(item, {userId, admin, roles, subdivisionForLotId})) return true;
+ const subdivisionId=subdivisionForLotId(item?.lot_id);
+ const punchout=(roles||[]).some(row=>
+   row.role==='punchout' &&
+   String(row.subdivision_id)===String(subdivisionId) &&
+   String(row.user_id)===String(userId)
+ );
+ const creator=String(item?.created_by||'');
+ return punchout && !!creator && creator===String(userId||'');
+}
+function outstandingEditAssigneeAllowed(nextAssignedTo, {subdivisionId='', previousAssignedTo=null, roles=[]}={}){
+ const next=nextAssignedTo==null||nextAssignedTo===''?null:String(nextAssignedTo);
+ const previous=previousAssignedTo==null||previousAssignedTo===''?null:String(previousAssignedTo);
+ if(next===previous) return true;
+ if(!next) return true;
+ return (roles||[]).some(row=>
+   String(row.subdivision_id)===String(subdivisionId) &&
+   String(row.user_id)===next &&
+   (row.role==='punchout' || row.role==='superintendent')
+ );
+}
+function myItemSwipeGesture(state, point){
+ const width=Number(state?.width)||88;
+ const dx=Number(point?.x||0)-Number(state?.startX||0);
+ const dy=Number(point?.y||0)-Number(state?.startY||0);
+ const ax=Math.abs(dx);
+ const ay=Math.abs(dy);
+ const base=state?.revealed?-width:0;
+ const clamp=value=>Math.max(-width, Math.min(0, value));
+ if(point?.phase==='move'){
+   if(state?.committed){
+     return {committed:true, tracking:true, offset:clamp(base+dx), reveal:!!state.revealed, suppressClick:false, scrolled:false};
+   }
+   if(ay>10 && ay>ax){
+     return {committed:false, tracking:false, offset:null, reveal:!!state.revealed, suppressClick:false, scrolled:true};
+   }
+   if(ax>18 && ax>ay){
+     return {committed:true, tracking:true, offset:clamp(base+dx), reveal:!!state.revealed, suppressClick:false, scrolled:false};
+   }
+   return {committed:false, tracking:true, offset:null, reveal:!!state.revealed, suppressClick:false, scrolled:false};
+ }
+ if(!state?.committed){
+   return {committed:false, tracking:false, offset:null, reveal:!!state.revealed, suppressClick:false, scrolled:false};
+ }
+ const offset=clamp(base+dx);
+ return {committed:false, tracking:false, offset:null, reveal:offset<-width/2, suppressClick:true, scrolled:false};
+}
+function myOutstandingMarkup(groups, {canAddLot, canAddForMe, canComplete, canEdit, canDelete}={}){
  const escHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  if(!groups?.length) return '<div class="card muted">No outstanding items need you right now.</div>';
  return groups.map(group=>`<section class="my-outstanding-subdivision"><h3>${escHtml(group.name)}</h3>${group.lots.map(lot=>{
@@ -10562,24 +10697,33 @@ function myOutstandingMarkup(groups, {canAddLot, canAddForMe, canComplete, canEd
    const routed=mine?'Assigned to you (Superintendent)':item.assigned_to?`Routed to ${item.assigneeName||'a Punchout person'}`:'Routed to all Punchout people';
    const allowComplete=typeof canComplete==='function'?!!canComplete(item):mine;
    const allowEdit=typeof canEdit==='function'?!!canEdit(item):false;
-   return `<article class="card my-outstanding-card${waiting?' awaiting-verify':''}${mine?' mine':''}" data-my-item="${escHtml(item.id)}">
-     <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
-       <div>
+   const allowDelete=typeof canDelete==='function'?!!canDelete(item):false;
+   const more=allowEdit?`<button class="my-item-more" type="button" data-my-menu="${escHtml(item.id)}" aria-haspopup="menu" aria-controls="myItemActionMenu" aria-expanded="false" aria-label="Item actions">⋮</button>`:'';
+   const card=`<article class="card my-outstanding-card${waiting?' awaiting-verify':''}${mine?' mine':''}${allowDelete?' my-item-swipe-card':''}" data-my-item="${escHtml(item.id)}">
+     <div class="my-item-head">
+       <div class="my-item-copy">
          ${waiting?'<div class="my-outstanding-flag">Waiting on superintendent verification</div>':''}
          ${mine?'<div class="my-outstanding-flag my-outstanding-mine">Your item</div>':''}
          ${item.trade_category?`<div class="punchout-trade-badge">${escHtml(item.trade_category)}</div>`:''}
          <div class="punchout-text">${escHtml(item.description||'Outstanding item')}</div>
          <div class="muted">${escHtml(routed)}${due?` · ${escHtml(due)}`:''}</div>
        </div>
-       <span class="outstanding-badge ${escHtml(mine?'mine':status)}">${waiting?'Awaiting verify':mine?'Yours':'Open'}</span>
+       <div class="my-item-head-side">
+         <span class="outstanding-badge ${escHtml(mine?'mine':status)}">${waiting?'Awaiting verify':mine?'Yours':'Open'}</span>
+         ${more}
+       </div>
      </div>
      <div class="punchout-actions">
        <button class="secondary" type="button" data-my-open-lot="${escHtml(item.lot_id)}">Open Lot</button>
        ${waiting?`<button class="primary" type="button" data-my-verify="${escHtml(item.id)}">Verify</button><button class="secondary" type="button" data-my-return="${escHtml(item.id)}">Return</button>`:''}
        ${allowComplete?`<button class="primary" type="button" data-my-done="${escHtml(item.id)}">Mark Done + Photo</button>`:''}
-       ${allowEdit?`<button class="secondary" type="button" data-my-edit="${escHtml(item.id)}">Edit</button><button class="my-outstanding-delete" type="button" data-my-delete="${escHtml(item.id)}">Delete</button>`:''}
      </div>
    </article>`;
+   if(!allowDelete) return card;
+   return `<div class="my-item-swipe" data-my-swipe="${escHtml(item.id)}">
+     <button class="my-item-swipe-delete" type="button" data-my-swipe-delete="${escHtml(item.id)}" tabindex="-1" aria-hidden="true">Delete</button>
+     ${card}
+   </div>`;
  }).join('')}</div>`;
  }).join('')}</section>`).join('');
 }
@@ -10775,6 +10919,171 @@ function outstandingLotSelection(selectedIds, change){
  }
  return [...selected];
 }
+function setMyItemSwipeRevealed(wrap, on){
+ if(!wrap) return;
+ wrap.classList.toggle('revealed', !!on);
+ const del=wrap.querySelector('.my-item-swipe-delete');
+ if(!del) return;
+ del.tabIndex=on?0:-1;
+ del.setAttribute('aria-hidden', on?'false':'true');
+}
+function closeMyItemSwipes(except){
+ document.querySelectorAll('.my-item-swipe.revealed').forEach(wrap=>{
+   if(wrap!==except) setMyItemSwipeRevealed(wrap, false);
+ });
+}
+function closeMyItemMenu(){
+ const menu=$('myItemActionMenu');
+ if(menu) menu.hidden=true;
+ myItemMenuItemId='';
+ document.querySelectorAll('.my-item-more[aria-expanded="true"]').forEach(btn=>{
+   btn.setAttribute('aria-expanded','false');
+ });
+}
+function openMyItemMenu(button){
+ const menu=$('myItemActionMenu');
+ if(!menu || !button) return;
+ const id=button.dataset.myMenu||'';
+ const item=outstandingItems.find(row=>String(row.id)===String(id));
+ if(!item || !outstandingEditAllowed(item)){
+   closeMyItemMenu();
+   return;
+ }
+ closeMyItemSwipes();
+ myItemMenuItemId=String(item.id);
+ const del=menu.querySelector('[data-my-menu-action="delete"]');
+ if(del) del.classList.toggle('hidden', !outstandingDeleteAllowed(item));
+ menu.hidden=false;
+ document.querySelectorAll('.my-item-more[aria-expanded="true"]').forEach(btn=>{
+   if(btn!==button) btn.setAttribute('aria-expanded','false');
+ });
+ button.setAttribute('aria-expanded','true');
+ menu.style.visibility='hidden';
+ menu.style.left='0px';
+ menu.style.top='0px';
+ const rect=button.getBoundingClientRect();
+ const width=menu.offsetWidth;
+ const height=menu.offsetHeight;
+ let left=Math.min(window.innerWidth-width-8, Math.max(8, rect.right-width));
+ let top=rect.bottom+6;
+ if(top+height>window.innerHeight-8) top=Math.max(8, rect.top-height-6);
+ menu.style.left=`${left}px`;
+ menu.style.top=`${top}px`;
+ menu.style.visibility='';
+ menu.querySelector('[data-my-menu-action="edit"]')?.focus();
+}
+function bindMyItemSwipes(root){
+ if(!root) return;
+ root.querySelectorAll('[data-my-swipe]').forEach(wrap=>{
+   const card=wrap.querySelector('.my-item-swipe-card');
+   const del=wrap.querySelector('.my-item-swipe-delete');
+   if(!card || card.dataset.swipeBound==='1') return;
+   card.dataset.swipeBound='1';
+   const width=88;
+   let startX=0, startY=0, pointerId=null, committed=false, tracking=false;
+   card.addEventListener('pointerdown', event=>{
+     if(event.pointerType==='mouse' && event.button!==0) return;
+     startX=event.clientX;
+     startY=event.clientY;
+     pointerId=event.pointerId;
+     committed=false;
+     tracking=true;
+   });
+   card.addEventListener('pointermove', event=>{
+     if(!tracking || event.pointerId!==pointerId) return;
+     const result=myItemSwipeGesture(
+       {startX, startY, committed, revealed:wrap.classList.contains('revealed'), width},
+       {x:event.clientX, y:event.clientY, phase:'move'}
+     );
+     if(result.committed && !committed){
+       try{card.setPointerCapture(event.pointerId);}catch(_err){}
+       closeMyItemSwipes(wrap);
+       closeMyItemMenu();
+     }
+     if(result.committed) event.preventDefault();
+     committed=!!result.committed;
+     tracking=!!result.tracking;
+     if(result.offset==null){
+       card.style.transition='';
+       card.style.transform='';
+     }else{
+       card.style.transition='none';
+       card.style.transform=`translateX(${result.offset}px)`;
+     }
+   }, {passive:false});
+   const finish=event=>{
+     if((!tracking && !committed) || (event && pointerId!=null && event.pointerId!==pointerId)) return;
+     const result=myItemSwipeGesture(
+       {startX, startY, committed, revealed:wrap.classList.contains('revealed'), width},
+       {x:event?.clientX??startX, y:event?.clientY??startY, phase:'end'}
+     );
+     card.style.transition='';
+     card.style.transform='';
+     setMyItemSwipeRevealed(wrap, result.reveal);
+     if(result.suppressClick){
+       card.dataset.suppressClick='1';
+       setTimeout(()=>{delete card.dataset.suppressClick;}, 450);
+     }
+     tracking=false;
+     committed=false;
+     pointerId=null;
+   };
+   card.addEventListener('pointerup', finish);
+   card.addEventListener('pointercancel', ()=>{
+     tracking=false;
+     committed=false;
+     pointerId=null;
+     card.style.transition='';
+     card.style.transform='';
+   });
+   card.addEventListener('click', event=>{
+     if(card.dataset.suppressClick==='1'){
+       event.preventDefault();
+       event.stopPropagation();
+       return;
+     }
+     if(wrap.classList.contains('revealed') && !event.target.closest('button,a,input,select,textarea,label')){
+       setMyItemSwipeRevealed(wrap, false);
+     }
+   }, true);
+   del?.addEventListener('click', event=>{
+     event.preventDefault();
+     event.stopPropagation();
+     openMyOutstandingDelete(del.dataset.mySwipeDelete);
+   });
+ });
+}
+function installMyItemActionListeners(){
+ if(installMyItemActionListeners.ready) return;
+ installMyItemActionListeners.ready=true;
+ document.querySelectorAll('#myItemActionMenu [data-my-menu-action]').forEach(btn=>{
+   btn.addEventListener('click', event=>{
+     event.preventDefault();
+     event.stopPropagation();
+     const action=btn.dataset.myMenuAction;
+     const id=myItemMenuItemId;
+     closeMyItemMenu();
+     if(action==='edit') openMyOutstandingEdit(id);
+     else if(action==='delete') openMyOutstandingDelete(id);
+   });
+ });
+ document.addEventListener('pointerdown', event=>{
+   const menu=$('myItemActionMenu');
+   if(menu && !menu.hidden && !menu.contains(event.target) && !event.target.closest('.my-item-more')) closeMyItemMenu();
+   if(!event.target.closest('.my-item-swipe, .my-item-menu')) closeMyItemSwipes();
+ }, true);
+ document.addEventListener('keydown', event=>{
+   if(event.key!=='Escape') return;
+   const menu=$('myItemActionMenu');
+   if(menu && !menu.hidden){
+     closeMyItemMenu();
+     return;
+   }
+   closeMyItemSwipes();
+ });
+ window.addEventListener('scroll', ()=>closeMyItemMenu(), true);
+ window.addEventListener('resize', ()=>closeMyItemMenu());
+}
 function renderMyOutstanding(){
  const root=$('myOutstandingList');
  const summary=$('myOutstandingSummary');
@@ -10822,6 +11131,12 @@ function renderMyOutstanding(){
      admin:isBowenBuilderAdmin(),
      roles:subdivisionRoleAssignments,
      subdivisionForLotId:subdivisionForLot
+   }),
+   canDelete:item=>canDeleteOutstanding(item,{
+     userId:currentAuthUserId,
+     admin:isBowenBuilderAdmin(),
+     roles:subdivisionRoleAssignments,
+     subdivisionForLotId:subdivisionForLot
    })
  });
  root.querySelectorAll('[data-my-add-lot]').forEach(btn=>{
@@ -10843,8 +11158,18 @@ function renderMyOutstanding(){
  root.querySelectorAll('[data-my-verify]').forEach(btn=>btn.onclick=()=>verifyOutstandingItem(btn.dataset.myVerify));
  root.querySelectorAll('[data-my-return]').forEach(btn=>btn.onclick=()=>returnOutstandingItem(btn.dataset.myReturn));
  root.querySelectorAll('[data-my-done]').forEach(btn=>btn.onclick=()=>markOutstandingDone(btn.dataset.myDone,btn));
- root.querySelectorAll('[data-my-edit]').forEach(btn=>btn.onclick=()=>openMyOutstandingEdit(btn.dataset.myEdit));
- root.querySelectorAll('[data-my-delete]').forEach(btn=>btn.onclick=()=>openMyOutstandingDelete(btn.dataset.myDelete));
+ root.querySelectorAll('[data-my-menu]').forEach(btn=>{
+   btn.onclick=event=>{
+     event.preventDefault();
+     event.stopPropagation();
+     const menu=$('myItemActionMenu');
+     const open=menu && !menu.hidden && myItemMenuItemId===String(btn.dataset.myMenu);
+     if(open) closeMyItemMenu();
+     else openMyItemMenu(btn);
+   };
+ });
+ bindMyItemSwipes(root);
+ installMyItemActionListeners();
 }
 function showMyOutstanding(){
  document.querySelectorAll('.tab').forEach(tab=>tab.classList.toggle('active',tab.dataset.view==='myitems'));
@@ -11296,6 +11621,14 @@ function outstandingEditAllowed(item){
    subdivisionForLotId:subdivisionForLot
  });
 }
+function outstandingDeleteAllowed(item){
+ return canDeleteOutstanding(item,{
+   userId:currentAuthUserId,
+   admin:isBowenBuilderAdmin(),
+   roles:subdivisionRoleAssignments,
+   subdivisionForLotId:subdivisionForLot
+ });
+}
 function closeMyOutstandingEdit(){
  myOutstandingEditId='';
  $('myOutstandingEditDialog')?.close();
@@ -11304,9 +11637,10 @@ function openMyOutstandingEdit(id){
  const item=outstandingItems.find(row=>String(row.id)===String(id));
  if(!item) return;
  if(!outstandingEditAllowed(item)){
-   alert('Only the subdivision superintendent can edit this item.');
+   alert('Only the subdivision superintendent, or the Punchout person who created this item, can edit it.');
    return;
  }
+ closeMyItemMenu();
  myOutstandingEditId=String(item.id);
  const lot=lots.find(row=>String(row.id)===String(item.lot_id));
  const sub=subdivisions.find(row=>String(row.id)===String(lot?.subdivision_id));
@@ -11344,7 +11678,16 @@ async function saveMyOutstandingEdit(event){
    else alert(message);
  };
  if(!item || !outstandingEditAllowed(item)){
-   showError('Only the subdivision superintendent can edit this item.');
+   showError('Only the subdivision superintendent, or the Punchout person who created this item, can edit it.');
+   return;
+ }
+ const nextAssignee=$('myOutstandingEditAssignee')?.value||null;
+ if(!outstandingEditAssigneeAllowed(nextAssignee,{
+   subdivisionId:subdivisionForLot(item.lot_id),
+   previousAssignedTo:item.assigned_to,
+   roles:subdivisionRoleAssignments
+ })){
+   showError('Assignee must be Punchout or the superintendent for this subdivision.');
    return;
  }
  const text=String($('myOutstandingEditText')?.value||'').trim();
@@ -11356,7 +11699,7 @@ async function saveMyOutstandingEdit(event){
  const {data, updateError}=await db.from('outstanding_items').update({
    description:text,
    trade_category:String($('myOutstandingEditTrade')?.value||'').trim()||null,
-   assigned_to:$('myOutstandingEditAssignee')?.value||null,
+   assigned_to:nextAssignee||null,
    due_on:$('myOutstandingEditDue')?.value||null
  }).eq('id', item.id).select().single().then(result=>({data:result.data, updateError:result.error}));
  if(save){save.disabled=false;save.textContent=label;}
@@ -11374,10 +11717,11 @@ function closeMyOutstandingDelete(){
 function openMyOutstandingDelete(id){
  const item=outstandingItems.find(row=>String(row.id)===String(id));
  if(!item) return;
- if(!outstandingEditAllowed(item)){
+ if(!outstandingDeleteAllowed(item)){
    alert('Only the subdivision superintendent can delete this item.');
    return;
  }
+ closeMyItemMenu();
  myOutstandingDeleteId=String(item.id);
  const lot=lots.find(row=>String(row.id)===String(item.lot_id));
  const sub=subdivisions.find(row=>String(row.id)===String(lot?.subdivision_id));
@@ -11389,7 +11733,7 @@ function openMyOutstandingDelete(id){
 }
 async function confirmMyOutstandingDelete(){
  const item=outstandingItems.find(row=>String(row.id)===String(myOutstandingDeleteId));
- if(!item || !outstandingEditAllowed(item)){
+ if(!item || !outstandingDeleteAllowed(item)){
    alert('Only the subdivision superintendent can delete this item.');
    return;
  }
@@ -21536,7 +21880,7 @@ if(navigator.serviceWorker){
 </script>
 
 <div id="bbBuildVersion" class="bb-build-version">
-  BowenBuilder 6.7</div>
+  BowenBuilder 6.8</div>
 
 
 
