@@ -1,8 +1,8 @@
 // BowenBuilder service worker. Keep VERSION identical to BOWENBUILDER_VERSION,
 // the bowenbuilder-version meta tag, and the bbBuildVersion footer.
-// 6.7. Another open change also uses 6.7. Whichever merges second rebumps
-// this VERSION (and the three labels in index.html) to 6.8.
-const VERSION = '6.7';
+// 6.8. The open AI assistant change is still labeled 6.7 and rebumps
+// this VERSION (and the three labels in index.html) when it merges.
+const VERSION = '6.8';
 const CACHE = `bowenbuilder-${VERSION}`;
 
 self.addEventListener('install', (event) => {

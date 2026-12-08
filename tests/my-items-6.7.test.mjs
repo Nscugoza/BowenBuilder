@@ -235,7 +235,7 @@ test('a notification tap opens My Items, including a deep link on load', () => {
 
 test('only a superintendent or an admin gets Edit and Delete on My Items', () => {
   const status = slice('function outstandingItemStatus(item){', 'function outstandingCounts(list){');
-  const source = slice('function canEditOutstanding(', 'function myOutstandingMarkup(');
+  const source = slice('function canDeleteOutstanding(', 'function myOutstandingMarkup(');
   const markupSource = slice('function myOutstandingGroups(', 'function outstandingAddLotGroups(');
   const { canEditOutstanding } = new Function(`${status}\n${source}\nreturn {canEditOutstanding};`)();
   const { myOutstandingMarkup } = new Function(`${status}\n${markupSource}\nreturn {myOutstandingMarkup};`)();
@@ -255,15 +255,20 @@ test('only a superintendent or an admin gets Edit and Delete on My Items', () =>
     name: 'Alpha Ridge',
     lots: [{ id: 'a2', name: 'Lot 2', items: [{ item, mode: 'open' }] }]
   }];
-  const hidden = myOutstandingMarkup(groups, { canEdit: () => false, canComplete: () => true });
+  const hidden = myOutstandingMarkup(groups, { canEdit: () => false, canDelete: () => false, canComplete: () => true });
+  assert.doesNotMatch(hidden, /data-my-menu/);
+  assert.doesNotMatch(hidden, /data-my-swipe/);
   assert.doesNotMatch(hidden, /data-my-edit/);
   assert.doesNotMatch(hidden, /data-my-delete/);
   assert.match(hidden, /data-my-done="item-1"/);
-  const shown = myOutstandingMarkup(groups, { canEdit: () => true });
-  assert.match(shown, /data-my-edit="item-1"/);
-  assert.match(shown, />Edit</);
-  assert.match(shown, /data-my-delete="item-1"/);
+  const shown = myOutstandingMarkup(groups, { canEdit: () => true, canDelete: () => true });
+  assert.match(shown, /data-my-menu="item-1"/);
+  assert.match(shown, /aria-label="Item actions"/);
+  assert.match(shown, /data-my-swipe="item-1"/);
+  assert.match(shown, /data-my-swipe-delete="item-1"/);
   assert.match(shown, />Delete</);
+  assert.doesNotMatch(shown, /data-my-edit=/);
+  assert.doesNotMatch(shown, /data-my-delete=/);
 
   const edit = slice('async function saveMyOutstandingEdit(', 'function closeMyOutstandingDelete(');
   assert.match(edit, /description:text/);
