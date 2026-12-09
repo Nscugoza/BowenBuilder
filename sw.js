@@ -2,7 +2,7 @@
 // the bowenbuilder-version meta tag, and the bbBuildVersion footer.
 // 6.8. The open AI assistant change is still labeled 6.7 and rebumps
 // this VERSION (and the three labels in index.html) when it merges.
-const VERSION = '6.9';
+const VERSION = '6.9.2';
 const CACHE = `bowenbuilder-${VERSION}`;
 
 self.addEventListener('install', (event) => {
