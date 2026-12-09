@@ -5,7 +5,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="bowenbuilder-version" content="6.8">
+<meta name="bowenbuilder-version" content="6.9">
 <meta name="theme-color" content="#0b2f57">
 <script>
 (function(){
@@ -6028,7 +6028,7 @@ const $=id=>document.getElementById(id);
 // deployed meta tag.
 // 6.8. The open AI assistant change is still labeled 6.7 and rebumps
 // this constant, the meta tag, the footer, and sw.js VERSION when it merges.
-const BOWENBUILDER_VERSION='6.8';
+const BOWENBUILDER_VERSION='6.9';
 installBowenThemeControls();
 
 function outstandingItemStatus(item){
@@ -21880,7 +21880,7 @@ if(navigator.serviceWorker){
 </script>
 
 <div id="bbBuildVersion" class="bb-build-version">
-  BowenBuilder 6.8</div>
+  BowenBuilder 6.9</div>
 
 
 
@@ -21930,5 +21930,37 @@ if(navigator.serviceWorker){
   </div>
 </div>
 
+<script>
+/* BowenBuilder 6.9 RightChoice preview module. Load after existing app script. */
+(()=>{
+'use strict';
+const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n};
+const button=(text,fn)=>{const b=el('button',text,'secondary');b.type='button';b.onclick=fn;return b};
+const allowed=sid=>isBowenBuilderAdmin()&&subdivisions.some(s=>String(s.id)===String(sid)&&String(s.name).trim().toLowerCase()==='goldfinch farms');
+const date=r=>{const m=String(r.parsed?.report_date||'').match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);return m?Date.UTC(+m[3]+(m[3].length===2?2000:0),+m[1]-1,+m[2]):0};
+const result=r=>r.parsed?.result==='passed'?'GO':r.parsed?.result==='failed'?'NO GO':'Unknown';
+async function syncSchedule(r,reports){
+ if(!/pre[ -]*insulation/i.test(r.parsed?.inspection_type||'')||!date(r))return 'Schedule not linked: unsupported inspection or date.';
+ const newer=reports.some(x=>x.email_id!==r.email_id&&x.review_status==='approved'&&/pre[ -]*insulation/i.test(x.parsed?.inspection_type||'')&&date(x)>=date(r));
+ if(newer)return 'Schedule unchanged: newer or same-day approved report exists.';
+ const key=new Date(date(r)).toISOString().slice(0,10);
+ const {data:rows,error}=await db.from('schedule_items').select('*').eq('lot_id',r.lot_id).eq('name','RightChoice Pre-Insulation Inspection');
+ if(error)throw error;
+ const matches=rows.filter(x=>itemStartKey(x)===key);
+ if(matches.length!==1)return 'Schedule unchanged: no unique inspection scheduled on '+key+'.';
+ const item=matches[0];const status=r.parsed.result==='passed'?'complete':'delayed';
+ const {data:updated,error:err}=await db.from('schedule_items').update({inspection_status:r.parsed.result,status}).eq('id',item.id).eq('status',item.status).select().single();
+ if(err)throw err;const pos=items.findIndex(x=>x.id===item.id);if(pos>=0)items[pos]=updated;return 'Schedule updated.';
+}
+
+let generation=0;
+const dialog=el('dialog');dialog.style.cssText='width:min(720px,94vw);max-height:85vh;overflow:auto;padding:16px';document.body.append(dialog);
+async function open(sid,lotId){if(!allowed(sid))return;const token=++generation;dialog.replaceChildren(el('h2','RightChoice Inspections'),button('Close',()=>{generation++;dialog.close();dialog.replaceChildren()}),el('p','Loading…'));if(!dialog.open)dialog.showModal();
+const ids=lots.filter(l=>String(l.subdivision_id)===String(sid)&&(!lotId||String(l.id)===String(lotId)));try{const {data,error}=await db.from('rightchoice_imports').select('*').in('lot_id',ids.map(l=>l.id));if(error)throw error;if(token!==generation||!dialog.open||!allowed(sid))return;dialog.lastChild.remove();const counts=ids.map(l=>data.filter(r=>r.lot_id===l.id&&r.review_status==='approved'&&/pre[ -]*insulation/i.test(r.parsed?.inspection_type||'')).sort((a,b)=>date(b)-date(a))[0]);dialog.append(el('p',`${ids.length} lots · ${counts.filter(r=>r?.parsed?.result==='passed').length} approved GO · ${counts.filter(r=>r?.parsed?.result==='failed').length} approved NO GO · ${data.filter(r=>r.review_status==='pending').length} pending reports`));const filter=el('select');for(const x of ['All','GO','NO GO','Pending review','No report'])filter.append(el('option',x));dialog.append(filter);const root=el('div');dialog.append(root);const render=()=>{root.replaceChildren();for(const l of ids){const reports=data.filter(r=>r.lot_id===l.id).sort((a,b)=>date(b)-date(a));const approved=reports.filter(r=>r.review_status==='approved'&&!['possible_duplicate','conflicting_report','review_required'].includes(r.duplicate_status));const latest=approved.find(r=>/pre[ -]*insulation/i.test(r.parsed?.inspection_type||''));const pending=reports.some(r=>r.review_status==='pending');const label=latest?result(latest):pending?'Pending review':'No report';if(filter.value!=='All'&&filter.value!==label&&!(filter.value==='Pending review'&&pending))continue;const card=el('section',null,'card');card.style.margin='12px 0';card.append(el('h3',l.lot_name+' · '+label),el('p',l.address||'','muted'));for(const r of reports){const d=el('details');d.append(el('summary',`${r.parsed?.inspection_type||'Inspection'} · ${r.parsed?.report_date||'Unknown date'} · ${result(r)} · ${r.review_status}`));d.append(el('p','Reference: '+(r.parsed?.reference||'Unknown')+' · '+r.duplicate_status));for(const c of r.corrections||[]){d.append(el('h4',c.trade+': '+c.item),el('p',c.notes));}const raw=el('details');raw.append(el('summary','Original report'),el('pre',r.report_text));raw.lastChild.style.whiteSpace='pre-wrap';d.append(raw);for(const p of r.photo_files||[]){d.append(button(p.filename||'Inspection photo',async()=>{const {data,error}=await db.storage.from('rightchoice-photos').createSignedUrl(p.path,60);if(error){alert(error.message);return}const img=el('img');img.src=data.signedUrl;img.alt=p.filename||'Inspection photo';img.style.maxWidth='100%';d.append(img)}));}if(r.review_status==='pending'){for(const status of ['approved','rejected']){if(status==='approved'&&['possible_duplicate','conflicting_report','review_required'].includes(r.duplicate_status))continue;d.append(button(status==='approved'?'Approve report':'Reject report',async()=>{if(!confirm('Confirm '+status+'?'))return;const {data:updated,error}=await db.from('rightchoice_imports').update({review_status:status}).eq('email_id',r.email_id).eq('review_status','pending').select('email_id');if(error||!updated?.length){alert(error?.message||'Report was not updated');return}if(status==='approved'){try{alert(await syncSchedule(r,reports))}catch(e){alert('Report approved, but schedule sync failed: '+e.message)}}open(sid,lotId)}));}}card.append(d);}root.append(card);}};filter.onchange=render;render();}catch(e){if(token===generation)dialog.append(el('p','Unable to load reports: '+e.message));}}
+function refresh(){const sub=document.getElementById('subdivisionLotsTab');const lot=document.getElementById('lotInfo');for(const [id,host,sid,lid] of [['rc-sub-button',sub,currentSubdivision,null],['rc-lot-button',lot,lots.find(l=>l.id===currentLot)?.subdivision_id,currentLot]]){let b=document.getElementById(id);if(!host||!allowed(sid)){b?.remove();continue}if(!b){b=button('RightChoice Inspections',()=>open(sid,lid));b.id=id;if(id==='rc-sub-button'){b.className='subdivision-inner-tab';host.parentElement.append(b)}else host.before(b)}b.onclick=()=>open(sid,lid);}}
+db.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){generation++;if(dialog.open)dialog.close();dialog.replaceChildren();document.getElementById('rc-sub-button')?.remove();document.getElementById('rc-lot-button')?.remove();}});dialog.addEventListener('close',()=>{generation++;dialog.replaceChildren()});const oldLots=showLots;showLots=function(...args){const v=oldLots.apply(this,args);refresh();return v};const oldLot=showLot;showLot=function(...args){const v=oldLot.apply(this,args);refresh();return v};refresh();
+})();
+
+</script>
 </body>
 </html>
