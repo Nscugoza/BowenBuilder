@@ -13,3 +13,9 @@ verify_jwt = false
 # require a user JWT. Do not deploy this function until Nick says so.
 [functions.rightchoice-inspections]
 verify_jwt = false
+
+# portal-alert-mailer is called by Postgres with a shared secret, not a user JWT.
+# The function checks PORTAL_MAILER_SECRET itself. Do not deploy until Nick says so.
+# Deploy command: supabase functions deploy portal-alert-mailer --no-verify-jwt
+[functions.portal-alert-mailer]
+verify_jwt = false
