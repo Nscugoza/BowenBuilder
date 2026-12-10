@@ -5,7 +5,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="bowenbuilder-version" content="7.4">
+<meta name="bowenbuilder-version" content="7.5">
 <meta name="theme-color" content="#0b2f57">
 <script>
 (function(){
@@ -508,7 +508,28 @@ dialog::backdrop{background:rgba(7,21,39,.7);backdrop-filter:blur(4px)}
   font-weight:750;
 }
 #rcDialog .rc-chip[aria-pressed="true"],#bcDialog .rc-chip[aria-pressed="true"]{border-color:var(--blue);background:var(--blue-soft);color:var(--ink)}
-#rcDialog .rc-lot,#bcDialog .rc-lot{margin:0 0 18px}
+#rcDialog .rc-lot,#bcDialog .rc-lot{margin:0 0 12px}
+#rcDialog .rc-accordion,#bcDialog .rc-accordion,
+#rcDialog .rc-lot-body,#bcDialog .rc-lot-body{overflow:visible;max-height:none;height:auto}
+#rcDialog .rc-acc-heading,#bcDialog .rc-acc-heading{margin:0;font-size:inherit;font-weight:inherit}
+#rcDialog .rc-lot-toggle,#bcDialog .rc-lot-toggle{
+  width:100%;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;
+  text-align:left;background:var(--card);color:inherit;border:1px solid var(--border);
+  border-radius:16px;padding:12px 14px;min-height:44px;box-shadow:var(--shadow);touch-action:manipulation;
+}
+#rcDialog .rc-lot-toggle:focus-visible,#bcDialog .rc-lot-toggle:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+#rcDialog .rc-lot-main,#bcDialog .rc-lot-main{display:grid;gap:2px;min-width:0}
+#rcDialog .rc-lot-name,#bcDialog .rc-lot-name{font-weight:800;color:var(--ink);font-size:16px}
+#rcDialog .rc-lot-address,#bcDialog .rc-lot-address,#rcDialog .rc-lot-latest,#bcDialog .rc-lot-latest{color:var(--muted);font-size:13px;font-weight:650}
+#rcDialog .rc-lot-side,#bcDialog .rc-lot-side{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+#rcDialog .rc-lot-count,#bcDialog .rc-lot-count{font-size:12px;font-weight:750;color:var(--muted);white-space:nowrap}
+#rcDialog .rc-chevron,#bcDialog .rc-chevron{
+  width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;
+  transform:rotate(45deg);flex:0 0 auto;margin:2px 2px 0 4px;
+}
+#rcDialog .rc-lot-toggle[aria-expanded="true"] .rc-chevron,#bcDialog .rc-lot-toggle[aria-expanded="true"] .rc-chevron{transform:rotate(225deg);margin-top:6px}
+#rcDialog .rc-lot-body,#bcDialog .rc-lot-body{padding:8px 0 2px}
+#rcDialog .rc-lot-body[hidden],#bcDialog .rc-lot-body[hidden]{display:none}
 #rcDialog .rc-lot-head,#bcDialog .rc-lot-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 4px 8px}
 #rcDialog .rc-lot-head h3,#bcDialog .rc-lot-head h3{margin:0;color:var(--ink)}
 #rcDialog .rc-lot-pills,#bcDialog .rc-lot-pills{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
@@ -6229,9 +6250,9 @@ const $=id=>document.getElementById(id);
 // labels identical: this constant, the bowenbuilder-version meta tag, and
 // the bbBuildVersion footer. Open tabs compare this constant with the
 // deployed meta tag.
-// 7.4 puts RightChoice and Barrow County in the page instead of a popup.
+// 7.5 collapses each lot in the RightChoice and Barrow County views.
 // The on-hold AI assistant PR #10 was labeled 6.7 and will rebump these labels when it merges.
-const BOWENBUILDER_VERSION='7.4';
+const BOWENBUILDER_VERSION='7.5';
 installBowenThemeControls();
 
 function outstandingItemStatus(item){
@@ -22834,17 +22855,82 @@ function rcMountResync(parent, reports, scheduleItems, ctx){
   panel.append(actions);
   parent.append(panel);
 }
+const rcOpenMemory=new Set();
+const rcClosedMemory=new Set();
+function rcRowOpen(key, fallback){
+  const id=String(key);
+  if(rcClosedMemory.has(id)) return false;
+  if(rcOpenMemory.has(id)) return true;
+  return !!fallback;
+}
+function rcRememberRow(key, open){
+  const id=String(key);
+  rcOpenMemory.delete(id);
+  rcClosedMemory.delete(id);
+  (open?rcOpenMemory:rcClosedMemory).add(id);
+}
+function rcLatestReport(list){
+  const rows=(Array.isArray(list)?list:[]).filter(report=>report&&rcCounts(report));
+  const pool=rows.length?rows:(Array.isArray(list)?list:[]).filter(Boolean);
+  return pool.slice().sort(rcCompareReports)[0]||null;
+}
+function rcAttentionCounts(list){
+  const rows=Array.isArray(list)?list:[];
+  return {
+    pending:rows.filter(report=>report&&report.review_status==='pending').length,
+    duplicate:rows.filter(report=>report&&rcBlocked(report)).length
+  };
+}
+function rcLotSortKey(lot){
+  const match=String(lot&&lot.lot_name||'').match(/(\d+)/);
+  return match?Number(match[1]):Number.MAX_SAFE_INTEGER;
+}
+function rcSortLotEntries(entries){
+  return (Array.isArray(entries)?entries:[]).slice().sort((a, b)=>{
+    const diff=rcLotSortKey(a&&a.lot)-rcLotSortKey(b&&b.lot);
+    if(diff) return diff;
+    return String(a&&a.lot&&a.lot.lot_name||'').localeCompare(String(b&&b.lot&&b.lot.lot_name||''), undefined, {numeric:true});
+  });
+}
+function rcLatestLine(report){
+  if(!report) return 'No inspection yet';
+  const pill=rcReportPill(report);
+  return rcReportKindLabel(report)+' · '+(pill&&pill.text||'No report')+' · '+rcReportDateLabel(report);
+}
 function rcMountUnmatched(parent, reports, ctx){
   if(!isBowenBuilderAdmin()) return;
   const unmatched=(reports||[]).filter(report=>!report.lot_id);
-  const section=rcEl('section', null, 'card');
-  section.append(rcEl('h3','Unmatched reports'));
-  if(!unmatched.length){
-    section.append(rcEl('p','No unmatched reports.','muted'));
-    parent.append(section);
-    return;
-  }
-  section.append(rcEl('p','These reports have no lot, so they cannot be approved yet. Assign one Goldfinch Farms lot.','muted'));
+  if(!unmatched.length) return;
+  const section=rcEl('section', null, 'rc-lot rc-accordion');
+  const heading=rcEl('h3', null, 'rc-acc-heading');
+  const button=rcEl('button', null, 'rc-lot-toggle');
+  button.type='button';
+  const panelId='rc-needs-review-panel';
+  const open=rcRowOpen('rc-needs-review', true);
+  button.setAttribute('aria-expanded', open?'true':'false');
+  button.setAttribute('aria-controls', panelId);
+  const main=rcEl('span', null, 'rc-lot-main');
+  main.append(rcEl('span', 'Needs review', 'rc-lot-name'));
+  main.append(rcEl('span', unmatched.length+' unmatched '+(unmatched.length===1?'report':'reports'), 'rc-lot-latest'));
+  button.append(main);
+  const side=rcEl('span', null, 'rc-lot-side');
+  const chevron=rcEl('span', null, 'rc-chevron');
+  chevron.setAttribute('aria-hidden', 'true');
+  side.append(chevron);
+  button.append(side);
+  heading.append(button);
+  section.append(heading);
+  const body=rcEl('div', null, 'rc-lot-body');
+  body.id=panelId;
+  if(!open) body.setAttribute('hidden', '');
+  body.append(rcEl('p','Unmatched reports have no lot, so they cannot be approved yet. Assign one Goldfinch Farms lot.','muted'));
+  button.onclick=()=>{
+    const next=body.hasAttribute('hidden');
+    if(next) body.removeAttribute('hidden');
+    else body.setAttribute('hidden', '');
+    button.setAttribute('aria-expanded', next?'true':'false');
+    rcRememberRow('rc-needs-review', next);
+  };
   const goldfinch=subdivisions.find(row=>String(row.name||'').trim().toLowerCase()==='goldfinch farms');
   const goldfinchLots=lots.filter(lot=>goldfinch&&String(lot.subdivision_id)===String(goldfinch.id)).slice().sort((a, b)=>String(a.lot_name||'').localeCompare(String(b.lot_name||''), undefined, {numeric:true}));
   unmatched.forEach(report=>{
@@ -22877,8 +22963,9 @@ function rcMountUnmatched(parent, reports, ctx){
         rcOpen(ctx.sid, ctx.lotId);
       });
     }, 'primary'));
-    section.append(block);
+    body.append(block);
   });
+  section.append(body);
   parent.append(section);
 }
 
@@ -23090,35 +23177,59 @@ function rcRenderBoard(ctx){
   rcDialog.append(filters);
   const root=rcEl('div');
   rcDialog.append(root);
-  const ranked=viewLots.map((lot, index)=>({lot:lot, list:lists[index]})).sort((a, b)=>{
-    const rank=rcLotRank(a.list)-rcLotRank(b.list);
-    if(rank) return rank;
-    return String(a.lot.lot_name||'').localeCompare(String(b.lot.lot_name||''), undefined, {numeric:true});
-  });
+  rcMountUnmatched(root, reports, ctx);
+  const ranked=rcSortLotEntries(viewLots.map((lot, index)=>({lot:lot, list:lists[index]})));
+  let shown=0;
   ranked.forEach(entry=>{
     if(!rcLotVisible(entry.list, rcFilter)) return;
-    const group=rcEl('section', null, 'rc-lot');
-    const head=rcEl('div', null, 'rc-lot-head');
-    head.append(rcEl('h3', entry.lot.lot_name||'Lot'));
-    const pills=rcEl('div', null, 'rc-lot-pills');
-    RC_TYPES.forEach(type=>{
-      const status=rcTypeStatus(entry.list, type[0]);
-      const pill=rcStatusPill(status);
-      const node=rcEl('span', type[1]+' '+pill.text, pill.className);
-      pills.append(node);
-    });
-    head.append(pills);
-    group.append(head);
+    shown+=1;
+    const lot=entry.lot;
+    const group=rcEl('section', null, 'rc-lot rc-accordion');
+    const heading=rcEl('h3', null, 'rc-acc-heading');
+    const button=rcEl('button', null, 'rc-lot-toggle');
+    button.type='button';
+    const panelId='rc-history-'+String(lot.id||lot.lot_name||shown).replace(/[^A-Za-z0-9_-]/g,'');
+    const expanded=rcRowOpen(lot.id, String(ctx.lotId||'')===String(lot.id));
+    button.setAttribute('aria-expanded', expanded?'true':'false');
+    button.setAttribute('aria-controls', panelId);
+    const main=rcEl('span', null, 'rc-lot-main');
+    main.append(rcEl('span', lot.lot_name||'Lot', 'rc-lot-name'));
+    if(lot.address) main.append(rcEl('span', lot.address, 'rc-lot-address'));
+    main.append(rcEl('span', rcLatestLine(rcLatestReport(entry.list)), 'rc-lot-latest'));
+    button.append(main);
+    const side=rcEl('span', null, 'rc-lot-side');
+    if(rcLotRank(entry.list)===0) side.append(rcEl('span', 'Needs reinspection', 'rc-pill rc-pill-nogo'));
+    const counts=rcAttentionCounts(entry.list);
+    if(counts.pending) side.append(rcEl('span', counts.pending+' pending', 'rc-lot-count'));
+    if(counts.duplicate) side.append(rcEl('span', counts.duplicate+(counts.duplicate===1?' duplicate':' duplicates'), 'rc-lot-count'));
+    const chevron=rcEl('span', null, 'rc-chevron');
+    chevron.setAttribute('aria-hidden', 'true');
+    side.append(chevron);
+    button.append(side);
+    heading.append(button);
+    group.append(heading);
+    const body=rcEl('div', null, 'rc-lot-body');
+    body.id=panelId;
+    if(!expanded) body.setAttribute('hidden', '');
+    if(!entry.list.length) body.append(rcEl('p','No RightChoice reports for this lot.','muted'));
     entry.list.slice().sort((a, b)=>{
       const open=(rcCardOpen(b, entry.list)?1:0)-(rcCardOpen(a, entry.list)?1:0);
       if(open) return open;
       return rcCompareReports(a, b);
     }).forEach(report=>{
-      group.append(rcReportCard(report, entry.lot, entry.list, schedule, ctx));
+      body.append(rcReportCard(report, lot, entry.list, schedule, ctx));
     });
+    button.onclick=()=>{
+      const next=body.hasAttribute('hidden');
+      if(next) body.removeAttribute('hidden');
+      else body.setAttribute('hidden', '');
+      button.setAttribute('aria-expanded', next?'true':'false');
+      rcRememberRow(lot.id, next);
+    };
+    group.append(body);
     root.append(group);
   });
-  rcMountUnmatched(rcDialog, reports, ctx);
+  if(!shown) root.append(rcEl('p','No RightChoice reports match this filter.','muted'));
 }
 function rcFindLinkedItem(report, schedule){
   const match=rcMatchSchedule(report, schedule);
@@ -23569,15 +23680,14 @@ if(new URLSearchParams(location.search).get('rightchoiceSample')==='1'){
   const head=rcEl('div', null, 'dialog-head');
   head.append(rcEl('h2','RightChoice Inspections'));
   rcDialog.append(head);
-  rcDialog.append(rcEl('p','Goldfinch Farms · sample reports', 'muted'));
-  const sampleLot={id:'sample', lot_name:'Lot 73', address:'1044 Goldfinch Trl', subdivision_id:'sample', community:'Goldfinch Farms'};
-  const passed={email_id:'rc-pass', lot_id:'sample', review_status:'approved', duplicate_status:'unique', received_at:'2026-12-07T18:00:00Z', photo_files:[], corrections:[], parsed:{inspection_type:'Pre-Insulation', reinspection:false, report_date:'12/07/26', result:'passed', inspector:'Kheng Xiong'}};
-  const failed={email_id:'rc-fail', lot_id:'sample', review_status:'approved', duplicate_status:'unique', received_at:'2026-12-01T18:00:00Z', photo_files:[], corrections:[{trade:'Air Sealing', item:'Attic knee walls', notes:'Sheathing is open at the knee wall.'}], parsed:{inspection_type:'Final', reinspection:false, report_date:'12/01/26', result:'failed', inspector:'Patrick Joyner'}};
-  rcDialog.append(rcReportCard(passed, sampleLot, [passed, failed], [], {sid:'sample', lotId:null}));
-  rcDialog.append(rcReportCard(failed, sampleLot, [passed, failed], [], {sid:'sample', lotId:null}));
-  const filler=rcEl('p', 'Scroll check. This block is here so the page can move to the bottom and back on a phone.', 'muted');
-  filler.style.minHeight='70vh';
-  rcDialog.append(filler);
+  const lot8={id:'lot-8', lot_name:'Lot 8', address:'1001 Goldfinch Trl', subdivision_id:'sample', community:'Goldfinch Farms'};
+  const lot73={id:'lot-73', lot_name:'Lot 73', address:'1044 Goldfinch Trl', subdivision_id:'sample', community:'Goldfinch Farms'};
+  const lot100={id:'lot-100', lot_name:'Lot 100', address:'1200 Goldfinch Trl', subdivision_id:'sample', community:'Goldfinch Farms'};
+  const passed={email_id:'rc-pass', lot_id:'lot-73', review_status:'approved', duplicate_status:'unique', received_at:'2026-12-07T18:00:00Z', photo_files:[], corrections:[], parsed:{inspection_type:'Pre-Insulation', reinspection:false, report_date:'12/07/26', result:'passed', inspector:'Kheng Xiong'}};
+  const failed={email_id:'rc-fail', lot_id:'lot-73', review_status:'approved', duplicate_status:'unique', received_at:'2026-12-01T18:00:00Z', photo_files:[], corrections:[{trade:'Air Sealing', item:'Attic knee walls', notes:'Sheathing is open at the knee wall.'}], parsed:{inspection_type:'Final', reinspection:false, report_date:'12/01/26', result:'failed', inspector:'Patrick Joyner'}};
+  const early={email_id:'rc-8', lot_id:'lot-8', review_status:'approved', duplicate_status:'unique', received_at:'2026-12-02T18:00:00Z', photo_files:[], corrections:[], parsed:{inspection_type:'Pre-Insulation', reinspection:false, report_date:'12/02/26', result:'passed', inspector:'Kheng Xiong'}};
+  const pending={email_id:'rc-100', lot_id:'lot-100', review_status:'pending', duplicate_status:'unique', received_at:'2026-12-09T18:00:00Z', photo_files:[], corrections:[], parsed:{inspection_type:'Final', reinspection:false, report_date:'12/09/26', result:'passed'}};
+  rcRenderBoard({sid:'sample', lotId:null, viewLots:[lot100, lot73, lot8], reports:[passed, failed, early, pending], schedule:[]});
 }
 })();
 /* RIGHTCHOICE_MODULE_END */
@@ -24408,17 +24518,83 @@ function bcMountResync(parent, reports, scheduleItems, ctx){
   panel.append(actions);
   parent.append(panel);
 }
+const bcOpenMemory=new Set();
+const bcClosedMemory=new Set();
+function bcRowOpen(key, fallback){
+  const id=String(key);
+  if(bcClosedMemory.has(id)) return false;
+  if(bcOpenMemory.has(id)) return true;
+  return !!fallback;
+}
+function bcRememberRow(key, open){
+  const id=String(key);
+  bcOpenMemory.delete(id);
+  bcClosedMemory.delete(id);
+  (open?bcOpenMemory:bcClosedMemory).add(id);
+}
+function bcLatestReport(list){
+  const rows=(Array.isArray(list)?list:[]).filter(report=>report&&bcCounts(report));
+  const pool=rows.length?rows:(Array.isArray(list)?list:[]).filter(Boolean);
+  return pool.slice().sort(bcCompareReports)[0]||null;
+}
+function bcAttentionCounts(list){
+  const rows=Array.isArray(list)?list:[];
+  return {
+    pending:rows.filter(report=>report&&report.review_status==='pending').length,
+    duplicate:rows.filter(report=>report&&bcBlocked(report)).length
+  };
+}
+function bcLotSortKey(lot){
+  const match=String(lot&&lot.lot_name||'').match(/(\d+)/);
+  return match?Number(match[1]):Number.MAX_SAFE_INTEGER;
+}
+function bcSortLotEntries(entries){
+  return (Array.isArray(entries)?entries:[]).slice().sort((a, b)=>{
+    const diff=bcLotSortKey(a&&a.lot)-bcLotSortKey(b&&b.lot);
+    if(diff) return diff;
+    return String(a&&a.lot&&a.lot.lot_name||'').localeCompare(String(b&&b.lot&&b.lot.lot_name||''), undefined, {numeric:true});
+  });
+}
+function bcLatestLine(report, list){
+  if(!report) return 'No inspection yet';
+  const type=String(report.parsed&&report.parsed.inspection_type||'Inspection').replace(/\s+/g,' ').trim()||'Inspection';
+  const pill=bcPill(report, list||[]);
+  return type+' · '+(pill&&pill.text||'Needs review')+' · '+bcDateLabel(report);
+}
 function bcMountUnmatched(parent, reports, ctx){
   if(!isBowenBuilderAdmin()) return;
   const unmatched=(reports||[]).filter(report=>!report.lot_id);
-  const section=bcEl('section', null, 'card');
-  section.append(bcEl('h3','Unmatched inspections'));
-  if(!unmatched.length){
-    section.append(bcEl('p','No unmatched inspections.','muted'));
-    parent.append(section);
-    return;
-  }
-  section.append(bcEl('p','These inspections have no lot, so they cannot be approved yet. Assign one Goldfinch Farms lot.','muted'));
+  if(!unmatched.length) return;
+  const section=bcEl('section', null, 'rc-lot rc-accordion');
+  const heading=bcEl('h3', null, 'rc-acc-heading');
+  const button=bcEl('button', null, 'rc-lot-toggle');
+  button.type='button';
+  const panelId='bc-needs-review-panel';
+  const open=bcRowOpen('bc-needs-review', true);
+  button.setAttribute('aria-expanded', open?'true':'false');
+  button.setAttribute('aria-controls', panelId);
+  const main=bcEl('span', null, 'rc-lot-main');
+  main.append(bcEl('span', 'Needs review', 'rc-lot-name'));
+  main.append(bcEl('span', unmatched.length+' unmatched '+(unmatched.length===1?'inspection':'inspections'), 'rc-lot-latest'));
+  button.append(main);
+  const side=bcEl('span', null, 'rc-lot-side');
+  const chevron=bcEl('span', null, 'rc-chevron');
+  chevron.setAttribute('aria-hidden', 'true');
+  side.append(chevron);
+  button.append(side);
+  heading.append(button);
+  section.append(heading);
+  const body=bcEl('div', null, 'rc-lot-body');
+  body.id=panelId;
+  if(!open) body.setAttribute('hidden', '');
+  body.append(bcEl('p','Unmatched inspections have no lot, so they cannot be approved yet. Assign one Goldfinch Farms lot.','muted'));
+  button.onclick=()=>{
+    const next=body.hasAttribute('hidden');
+    if(next) body.removeAttribute('hidden');
+    else body.setAttribute('hidden', '');
+    button.setAttribute('aria-expanded', next?'true':'false');
+    bcRememberRow('bc-needs-review', next);
+  };
   const goldfinch=subdivisions.find(row=>String(row.name||'').trim().toLowerCase()==='goldfinch farms');
   const goldfinchLots=lots.filter(lot=>goldfinch&&String(lot.subdivision_id)===String(goldfinch.id)).slice().sort((a, b)=>String(a.lot_name||'').localeCompare(String(b.lot_name||''), undefined, {numeric:true}));
   unmatched.forEach(report=>{
@@ -24455,8 +24631,9 @@ function bcMountUnmatched(parent, reports, ctx){
         bcOpen(ctx.sid, ctx.lotId);
       });
     }, 'primary'));
-    section.append(block);
+    body.append(block);
   });
+  section.append(body);
   parent.append(section);
 }
 function bcRenderBoard(ctx){
@@ -24486,43 +24663,60 @@ function bcRenderBoard(ctx){
   bcDialog.append(filters);
   const root=bcEl('div');
   bcDialog.append(root);
-  const ranked=viewLots.map((lot, index)=>({lot:lot, list:lists[index]})).sort((a, b)=>{
-    const rank=(bcNeedsReinspection(a.list)?0:1)-(bcNeedsReinspection(b.list)?0:1);
-    if(rank) return rank;
-    return String(a.lot.lot_name||'').localeCompare(String(b.lot.lot_name||''), undefined, {numeric:true});
-  });
+  bcMountUnmatched(root, reports, ctx);
+  const ranked=bcSortLotEntries(viewLots.map((lot, index)=>({lot:lot, list:lists[index]})));
   let shown=0;
   ranked.forEach(entry=>{
     if(!bcLotVisible(entry.list, bcFilter)) return;
     if(!entry.list.length&&bcFilter!=='All') return;
     shown+=1;
-    const group=bcEl('section', null, 'rc-lot');
-    const head=bcEl('div', null, 'rc-lot-head');
-    head.append(bcEl('h3', entry.lot.lot_name||'Lot'));
-    const pills=bcEl('div', null, 'rc-lot-pills');
-    const latest=bcLatestByType(entry.list);
-    Object.keys(latest).forEach(key=>{
-      const report=latest[key];
-      const pill=bcPill(report, entry.list);
-      const typeName=report.parsed&&report.parsed.inspection_type||'Inspection';
-      pills.append(bcEl('span', typeName+' '+pill.text, pill.className));
-    });
-    if(!Object.keys(latest).length) pills.append(bcEl('span', 'No inspection', 'rc-pill rc-pill-none'));
-    head.append(pills);
-    group.append(head);
-    if(bcNeedsReinspection(entry.list)) group.append(bcEl('p', 'This lot still needs reinspection.', 'rc-foot rc-foot-bad'));
+    const lot=entry.lot;
+    const group=bcEl('section', null, 'rc-lot rc-accordion');
+    const heading=bcEl('h3', null, 'rc-acc-heading');
+    const button=bcEl('button', null, 'rc-lot-toggle');
+    button.type='button';
+    const panelId='bc-history-'+String(lot.id||lot.lot_name||shown).replace(/[^A-Za-z0-9_-]/g,'');
+    const expanded=bcRowOpen(lot.id, String(ctx.lotId||'')===String(lot.id));
+    button.setAttribute('aria-expanded', expanded?'true':'false');
+    button.setAttribute('aria-controls', panelId);
+    const main=bcEl('span', null, 'rc-lot-main');
+    main.append(bcEl('span', lot.lot_name||'Lot', 'rc-lot-name'));
+    if(lot.address) main.append(bcEl('span', lot.address, 'rc-lot-address'));
+    main.append(bcEl('span', bcLatestLine(bcLatestReport(entry.list), entry.list), 'rc-lot-latest'));
+    button.append(main);
+    const side=bcEl('span', null, 'rc-lot-side');
+    if(bcNeedsReinspection(entry.list)) side.append(bcEl('span', 'Needs reinspection', 'rc-pill rc-pill-nogo'));
+    const counts=bcAttentionCounts(entry.list);
+    if(counts.pending) side.append(bcEl('span', counts.pending+' pending', 'rc-lot-count'));
+    if(counts.duplicate) side.append(bcEl('span', counts.duplicate+(counts.duplicate===1?' duplicate':' duplicates'), 'rc-lot-count'));
+    const chevron=bcEl('span', null, 'rc-chevron');
+    chevron.setAttribute('aria-hidden', 'true');
+    side.append(chevron);
+    button.append(side);
+    heading.append(button);
+    group.append(heading);
+    const body=bcEl('div', null, 'rc-lot-body');
+    body.id=panelId;
+    if(!expanded) body.setAttribute('hidden', '');
+    if(!entry.list.length) body.append(bcEl('p','No Barrow County inspections for this lot.','muted'));
     entry.list.slice().sort((a, b)=>{
       const open=(bcOutcome(b, entry.list)==='failed'?1:0)-(bcOutcome(a, entry.list)==='failed'?1:0);
       if(open) return open;
       return bcCompareReports(a, b);
     }).forEach(report=>{
-      group.append(bcReportCard(report, entry.lot, entry.list, schedule, ctx));
+      body.append(bcReportCard(report, lot, entry.list, schedule, ctx));
     });
-    if(!entry.list.length) group.append(bcEl('p','No Barrow County inspections for this lot.','muted'));
+    button.onclick=()=>{
+      const next=body.hasAttribute('hidden');
+      if(next) body.removeAttribute('hidden');
+      else body.setAttribute('hidden', '');
+      button.setAttribute('aria-expanded', next?'true':'false');
+      bcRememberRow(lot.id, next);
+    };
+    group.append(body);
     root.append(group);
   });
   if(!shown) root.append(bcEl('p','No Barrow County inspections match this filter.','muted'));
-  bcMountUnmatched(bcDialog, reports, ctx);
 }
 async function bcOpen(sid, lotId){
   if(!bcAllowed(sid)) return;
@@ -24623,8 +24817,16 @@ function bcRenderSample(){
       contacts:[{role:'Contractor', name:'Bowen & Bowen Home Builders / Nick Scugoza'}]
     }
   };
-  const list=[plumbing, hvac];
-  const ctx={sid:'sample-goldfinch', lotId:lot.id};
+  const lot8={id:'sample-8', lot_name:'Lot 8', address:'1001 Goldfinch Trl, Winder, GA 30680', permit_url:lot.permit_url, subdivision_id:'sample-goldfinch'};
+  const early={
+    email_id:'sample-8-pass',
+    lot_id:lot8.id,
+    review_status:'approved',
+    duplicate_status:'unique',
+    received_at:'2026-12-02T18:00:00Z',
+    worksheet_files:[],
+    parsed:{inspection_number:'INSP-011200-2026', inspection_type:'Rough Electrical', inspection_date:'12/02/2026', status:'Passed', result:'passed', inspector:'BV Inspector1'}
+  };
   bcDialog.replaceChildren();
   const head=bcEl('div', null, 'dialog-head');
   head.append(bcEl('h2','Barrow County'));
@@ -24634,12 +24836,7 @@ function bcRenderSample(){
   close.onclick=bcClose;
   head.append(close);
   bcDialog.append(head);
-  bcDialog.append(bcEl('p', 'Lot 73 still needs reinspection. Rough Plumbing Passed. Rough HVAC Failed · Needs reinspection.', 'muted'));
-  bcDialog.append(bcReportCard(plumbing, lot, list, [], ctx));
-  bcDialog.append(bcReportCard(hvac, lot, list, [], ctx));
-  const filler=bcEl('p', 'Scroll check. This block is here so the page can move to the bottom and back on a phone.', 'muted');
-  filler.style.minHeight='70vh';
-  bcDialog.append(filler);
+  bcRenderBoard({sid:'sample-goldfinch', lotId:null, viewLots:[lot, lot8], reports:[plumbing, hvac, early], schedule:[]});
   bcViewOpen=true;
   $('login')?.classList.add('hidden');
   $('app')?.classList.remove('hidden');
@@ -24692,7 +24889,7 @@ if(new URLSearchParams(location.search).get('barrowSample')==='1') bcRenderSampl
 </script>
 
 <div id="bbBuildVersion" class="bb-build-version">
-  BowenBuilder 7.4</div>
+  BowenBuilder 7.5</div>
 
 
 
