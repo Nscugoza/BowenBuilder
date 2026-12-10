@@ -5,7 +5,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="bowenbuilder-version" content="7.1">
+<meta name="bowenbuilder-version" content="7.2">
 <meta name="theme-color" content="#0b2f57">
 <script>
 (function(){
@@ -6214,9 +6214,9 @@ const $=id=>document.getElementById(id);
 // labels identical: this constant, the bowenbuilder-version meta tag, and
 // the bbBuildVersion footer. Open tabs compare this constant with the
 // deployed meta tag.
-// 7.1 Barrow County inspections. The on-hold AI assistant PR #10 was
-// labeled 6.7 and will rebump these labels when it merges.
-const BOWENBUILDER_VERSION='7.1';
+// 7.2 shows the Barrow County tab after navigation. The on-hold AI
+// assistant PR #10 was labeled 6.7 and will rebump these labels when it merges.
+const BOWENBUILDER_VERSION='7.2';
 installBowenThemeControls();
 
 function outstandingItemStatus(item){
@@ -14430,8 +14430,14 @@ function showSubdivisionPanel(mode='lots'){
  if(punchoutMode)renderSubdivisionPunchout();
  if(inspectionMode)renderSubdivisionInspectionMenu();
 }
+function refreshInspectionTrackers(){
+  try{ window.bbRightChoiceRefresh?.(); }
+  catch(error){ console.warn('RightChoice navigation refresh failed', error); }
+  try{ window.bbBarrowRefresh?.(); }
+  catch(error){ console.warn('Barrow County navigation refresh failed', error); }
+}
 function showLots(){
- setTimeout(()=>{try{window.bbRightChoiceRefresh?.()}catch(error){console.warn("RightChoice navigation refresh failed",error)}},0);
+ setTimeout(refreshInspectionTrackers, 0);
  setTimeout(()=>updateAppPresenceLocation(),0);
  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.view==='subdivisions'));
  leaveLotPresence();
@@ -15883,7 +15889,7 @@ async function quickCompleteOverviewScheduleItem(id){
 }
 
 function showLot(preserveScroll=false){
- setTimeout(()=>{try{window.bbRightChoiceRefresh?.()}catch(error){console.warn("RightChoice navigation refresh failed",error)}},0);
+ setTimeout(refreshInspectionTrackers, 0);
  const savedWindowY=window.scrollY||0;
  const mainScrollEl=document.querySelector('main');
  const savedMainY=mainScrollEl?mainScrollEl.scrollTop:0;
@@ -23352,7 +23358,7 @@ db.auth.onAuthStateChange(event=>{
     });
     return;
   }
-  setTimeout(window.bbRightChoiceRefresh, 0);
+  setTimeout(refreshInspectionTrackers, 0);
 });
 rcDialog.addEventListener('close', ()=>{
   rcGeneration+=1;
@@ -24354,7 +24360,7 @@ db.auth.onAuthStateChange(event=>{
     });
     return;
   }
-  setTimeout(window.bbBarrowRefresh, 0);
+  setTimeout(refreshInspectionTrackers, 0);
 });
 bcDialog.addEventListener('close', ()=>{
   bcGeneration+=1;
@@ -24388,7 +24394,7 @@ if(new URLSearchParams(location.search).get('barrowSample')==='1') bcRenderSampl
 </script>
 
 <div id="bbBuildVersion" class="bb-build-version">
-  BowenBuilder 7.1</div>
+  BowenBuilder 7.2</div>
 
 
 
