@@ -21,11 +21,11 @@ function extractFunction(source, name) {
   throw new Error(`unclosed ${name}`);
 }
 
-test('version labels are 7.4', () => {
-  assert.match(html, /<meta name="bowenbuilder-version" content="7\.4">/);
-  assert.match(html, /const BOWENBUILDER_VERSION='7\.4'/);
-  assert.match(html, /id="bbBuildVersion"[^>]*>\s*BowenBuilder 7\.4\s*</);
-  assert.match(worker, /const VERSION = '7\.4'/);
+test('version labels are 7.5', () => {
+  assert.match(html, /<meta name="bowenbuilder-version" content="7\.5">/);
+  assert.match(html, /const BOWENBUILDER_VERSION='7\.5'/);
+  assert.match(html, /id="bbBuildVersion"[^>]*>\s*BowenBuilder 7\.5\s*</);
+  assert.match(worker, /const VERSION = '7\.5'/);
   assert.match(worker, /bowenbuilder-\$\{VERSION\}/);
 });
 

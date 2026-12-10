@@ -1,10 +1,10 @@
 // BowenBuilder service worker. Keep VERSION identical to BOWENBUILDER_VERSION,
 // the bowenbuilder-version meta tag, and the bbBuildVersion footer.
-// 7.4 puts RightChoice and Barrow County in the page instead of a popup.
+// 7.5 collapses each lot in the RightChoice and Barrow County views.
 // The on-hold AI assistant PR #10 was labeled 6.7 and will rebump this
 // VERSION (and the three labels in index.html) when it merges.
-const VERSION = '7.4';
-const CACHE = `bowenbuilder-${VERSION}`;
+const VERSION = '7.5';
+const CACHE = `bowenbuilder-${VERSION}-duplicate-keep`;
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();

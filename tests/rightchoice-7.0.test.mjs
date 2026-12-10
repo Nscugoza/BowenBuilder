@@ -113,16 +113,16 @@ function report(fields) {
   };
 }
 
-test('release labels, the service worker, and the AI assistant note are 7.4', () => {
-  assert.match(html, /<meta name="bowenbuilder-version" content="7\.4">/);
-  assert.match(html, /const BOWENBUILDER_VERSION='7\.4'/);
-  assert.match(html, /id="bbBuildVersion"[^>]*>\s*BowenBuilder 7\.4\s*</);
-  assert.match(worker, /const VERSION = '7\.4'/);
+test('release labels, the service worker, and the AI assistant note are 7.5', () => {
+  assert.match(html, /<meta name="bowenbuilder-version" content="7\.5">/);
+  assert.match(html, /const BOWENBUILDER_VERSION='7\.5'/);
+  assert.match(html, /id="bbBuildVersion"[^>]*>\s*BowenBuilder 7\.5\s*</);
+  assert.match(worker, /const VERSION = '7\.5'/);
   assert.match(worker, /bowenbuilder-\$\{VERSION\}/);
   assert.match(html, /PR #10/);
-  assert.match(html, /7\.4/);
+  assert.match(html, /7\.5/);
   assert.match(worker, /PR #10/);
-  assert.match(worker, /7\.4/);
+  assert.match(worker, /7\.5/);
   assert.doesNotMatch(html, /bowenbuilder-version" content="6\.9/);
   assert.doesNotMatch(worker, /const VERSION = '6\.9/);
 });
@@ -446,7 +446,9 @@ test('the photo lightbox is fixed on the page body and a NO GO card can reschedu
   const actions = extractFunction(source, 'rcScheduleActions');
   assert.match(actions, /'Reschedule'/);
   assert.match(actions, /'Schedule reinspection'/);
-  assert.match(actions, /'Edit date'/);
+  assert.doesNotMatch(actions, /Edit date/);
+  assert.doesNotMatch(actions, /rc-edit-date/);
+  assert.doesNotMatch(source, /rc-edit-date/);
   assert.match(actions, /result==='failed'/);
   assert.doesNotMatch(actions, /review_status/);
   const card = extractFunction(source, 'rcReportCard');
