@@ -48,7 +48,9 @@ const api = load([
   'rcBlocked',
   'rcCompareReports',
   'rcSerial',
-  'rcReceived'
+  'rcReceived',
+  'rcDefaultTypeGroup',
+  'bcDefaultTypeGroup'
 ]);
 
 const BARROW_LABELS = [
@@ -139,12 +141,15 @@ test('RightChoice always keeps Pre-Insulation and Final, including the real repo
   const onlyHvac = api.inspectionTypeTabsForLot(api.bcTypeGroups([
     report('hvac', 'Rough HVAC', '11/19/2026')
   ]), 'barrow');
-  assert.deepEqual(onlyHvac.map(group => group.label), [
-    'Plumbing Under Slab', 'Slab', 'Temp Pole', 'Framing', 'Rough Electric',
-    'Rough HVAC', 'Rough Plumbing', 'Drywall', 'Insulation', 'Final Electrical', 'Final CO'
-  ]);
-  assert.equal(onlyHvac.find(group => group.key === 'rough-hvac').reports.length, 1);
-  assert.equal(onlyHvac.find(group => group.key === 'final-co').reports.length, 0);
+  assert.deepEqual(onlyHvac.map(group => group.label), ['Rough HVAC']);
+  assert.equal(api.inspectionTypeTabsForLot([], 'barrow').length, 0);
+  assert.deepEqual(api.inspectionTypeTabsForLot([], 'rightchoice').map(group => group.label), ['Pre-Insulation', 'Final']);
+  assert.equal(api.rcCompareReports(null, null), 0);
+  assert.doesNotThrow(() => api.rcCompareReports(null, { email_id: 'x', parsed: {} }));
+  assert.equal(api.rcDefaultTypeGroup([
+    { key: 'pre-insulation', reports: [], latest: null, status: 'none' },
+    { key: 'final', reports: [], latest: null, status: 'none' }
+  ]).key, 'pre-insulation');
 });
 
 test('RightChoice tabs are Pre-Insulation then Final, and other types follow by earliest date', () => {

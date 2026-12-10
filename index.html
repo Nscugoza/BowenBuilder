@@ -22403,16 +22403,17 @@ function sortInspectionTypeGroups(groups){
   return (Array.isArray(groups)?groups:[]).slice().sort(compareInspectionTabs);
 }
 function inspectionTypeTabsForLot(groups, tracker){
-  const orders=inspectionTypeOrders();
-  const list=tracker==='rightchoice'?orders.rightchoice:orders.barrow;
+  const present=Array.isArray(groups)?groups:[];
+  if(tracker!=='rightchoice') return sortInspectionTypeGroups(present);
+  const list=inspectionTypeOrders().rightchoice;
   const known=new Set(list.map(item=>item.key));
-  const present=new Map((Array.isArray(groups)?groups:[]).map(group=>[group.key, group]));
+  const byKey=new Map(present.map(group=>[group.key, group]));
   const seeded=list.map((item, index)=>{
-    const existing=present.get(item.key);
+    const existing=byKey.get(item.key);
     if(existing) return existing;
     return {key:item.key, label:item.label, order:index, reports:[], status:'none', latest:null, earliest:Number.MAX_SAFE_INTEGER};
   });
-  const extras=(Array.isArray(groups)?groups:[]).filter(group=>!known.has(group.key));
+  const extras=present.filter(group=>!known.has(group.key));
   return sortInspectionTypeGroups(seeded.concat(extras));
 }
 
@@ -22578,6 +22579,9 @@ function rcOnOrAfter(later, earlier){
   return laterAt>=earlierAt;
 }
 function rcCompareReports(a, b){
+  if(!a&&!b) return 0;
+  if(!a) return 1;
+  if(!b) return -1;
   const left=[rcReportTime(a)||0, rcSerial(a)||0, rcReceived(a)||0];
   const right=[rcReportTime(b)||0, rcSerial(b)||0, rcReceived(b)||0];
   for(let i=0;i<left.length;i++){
@@ -23051,10 +23055,11 @@ function rcTypeGroups(list){
   });
 }
 function rcDefaultTypeGroup(groups){
-  const usable=(groups||[]).filter(group=>group.reports&&group.reports.length);
-  const open=usable.filter(group=>group.status==='open');
-  const pool=open.length?open:(usable.length?usable:(groups||[]));
-  return pool.slice().sort((a,b)=>rcCompareReports(a.latest,b.latest))[0]||null;
+  const list=Array.isArray(groups)?groups:[];
+  const open=list.find(group=>group&&group.latest&&group.reports&&group.reports.length&&group.status==='open');
+  if(open) return open;
+  const usable=list.find(group=>group&&group.latest&&group.reports&&group.reports.length);
+  return usable||list[0]||null;
 }
 function rcSelectTypeTab(tabs, key, lotId){
   rcTypeMemory.set(String(lotId), key);
@@ -24044,6 +24049,9 @@ function bcOnOrAfter(later, earlier){
   return laterAt>=earlierAt;
 }
 function bcCompareReports(a, b){
+  if(!a&&!b) return 0;
+  if(!a) return 1;
+  if(!b) return -1;
   const left=[bcReportTime(a)||0, bcSerial(a)||0, bcReceived(a)||0];
   const right=[bcReportTime(b)||0, bcSerial(b)||0, bcReceived(b)||0];
   for(let i=0;i<left.length;i++){
@@ -24781,10 +24789,11 @@ function bcTypeGroups(list){
   });
 }
 function bcDefaultTypeGroup(groups){
-  const usable=(groups||[]).filter(group=>group.reports&&group.reports.length);
-  const open=usable.filter(group=>group.status==='open');
-  const pool=open.length?open:(usable.length?usable:(groups||[]));
-  return pool.slice().sort((a,b)=>bcCompareReports(a.latest,b.latest))[0]||null;
+  const list=Array.isArray(groups)?groups:[];
+  const open=list.find(group=>group&&group.latest&&group.reports&&group.reports.length&&group.status==='open');
+  if(open) return open;
+  const usable=list.find(group=>group&&group.latest&&group.reports&&group.reports.length);
+  return usable||list[0]||null;
 }
 function bcSelectTypeTab(tabs, key, lotId){
   bcTypeMemory.set(String(lotId), key);
@@ -24798,6 +24807,10 @@ function bcSelectTypeTab(tabs, key, lotId){
 }
 function bcFillLotHistory(body, lot, list, schedule, ctx){
   const groups=inspectionTypeTabsForLot(bcTypeGroups(list), 'barrow');
+  if(!groups.length){
+    body.append(bcEl('p','No Barrow County inspections for this lot.','muted'));
+    return;
+  }
   const cards=(parent, reports)=>{
     reports.forEach(report=>parent.append(bcReportCard(report, lot, list, schedule, ctx)));
   };

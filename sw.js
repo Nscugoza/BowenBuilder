@@ -4,7 +4,7 @@
 // The on-hold AI assistant PR #10 was labeled 6.7 and will rebump this
 // VERSION (and the three labels in index.html) when it merges.
 const VERSION = '7.5';
-const CACHE = `bowenbuilder-${VERSION}-type-tabs`;
+const CACHE = `bowenbuilder-${VERSION}-type-tabs-2`;
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
