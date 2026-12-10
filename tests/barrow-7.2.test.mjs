@@ -74,11 +74,11 @@ function refreshBarrow({ admin, subdivisionName, currentSubdivision, currentLot,
   return { subButton, lotButton };
 }
 
-test('version labels are 7.2', () => {
-  assert.match(html, /<meta name="bowenbuilder-version" content="7\.2">/);
-  assert.match(html, /const BOWENBUILDER_VERSION='7\.2'/);
-  assert.match(html, /id="bbBuildVersion"[^>]*>\s*BowenBuilder 7\.2\s*</);
-  assert.match(worker, /const VERSION = '7\.2'/);
+test('version labels are 7.3', () => {
+  assert.match(html, /<meta name="bowenbuilder-version" content="7\.3">/);
+  assert.match(html, /const BOWENBUILDER_VERSION='7\.3'/);
+  assert.match(html, /id="bbBuildVersion"[^>]*>\s*BowenBuilder 7\.3\s*</);
+  assert.match(worker, /const VERSION = '7\.3'/);
   assert.match(worker, /bowenbuilder-\$\{VERSION\}/);
 });
 

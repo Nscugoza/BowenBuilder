@@ -99,10 +99,121 @@ export function mapBarrowStatus(raw) {
   return { result: 'needs_review', follow_up: false, needs_reinspection: false, disposition: 'needs_review' };
 }
 
-function labeled(text, label) {
-  const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const match = String(text || '').match(new RegExp('(?:^|\\n)\\s*' + escaped + '\\s*:?\\s*([^\\n]+)', 'i'));
+const WORKSHEET_LABELS = [
+  'Inspection Status',
+  'Inspection Date',
+  'Inspection Type',
+  'Inspector',
+  'Case Number',
+  'Case Module',
+  'Job Address',
+  'Parcel Number'
+];
+
+function escapeRe(value) {
+  return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function looksLikeLabelStart(value) {
+  return WORKSHEET_LABELS.some(label => new RegExp('^' + escapeRe(label) + '\\b', 'i').test(String(value || '').trim()));
+}
+
+function cutAtNextLabel(value) {
+  const match = String(value || '').search(/\b(Case Number|Case Module|Inspection Status|Inspection Date|Inspection Type|Inspector|Job Address|Parcel Number)\s*:/i);
+  if (match > 0) return String(value).slice(0, match).trim();
+  if (match === 0) return '';
+  return String(value || '').trim();
+}
+
+function valueOnOwnLine(text, label) {
+  const match = String(text || '').match(new RegExp('(?:^|\\n)[ \\t]*' + escapeRe(label) + '[ \\t]*:?[ \\t]*([^\\n]+)', 'i'));
+  if (!match) return '';
+  const value = cutAtNextLabel(match[1]);
+  if (!value || looksLikeLabelStart(value)) return '';
+  return value;
+}
+
+function valueAfterColon(text, label) {
+  const match = String(text || '').match(new RegExp(escapeRe(label) + '[ \\t]*:[ \\t]*([^\\n]*)', 'i'));
+  if (!match) return '';
+  const value = cutAtNextLabel(match[1]);
+  if (!value || looksLikeLabelStart(value)) return '';
+  return value;
+}
+
+function valueBeforeLabel(text, label) {
+  const match = String(text || '').match(new RegExp('(?:^|\\n)([^\\n]{0,240}?)' + escapeRe(label) + '\\s*:', 'i'));
+  if (!match) return '';
+  return match[1].replace(/\b(Case Number|Case Module|Inspection Status|Inspection Date|Inspection Type|Inspector|Job Address|Parcel Number)\s*:\s*$/i, '').trim();
+}
+
+function dateFromBlob(value) {
+  const match = String(value || '').match(/(\d{1,2}\/\d{1,2}\/\d{2,4})/);
+  return match ? match[1] : '';
+}
+
+function statusFromBlob(value) {
+  const match = String(value || '').match(/(Re-inspection required|Partial Pass|Not Ready|Disapproved|Cancelled|Canceled|Approved|Passed|Failed|Pass|Fail)\s*$/i);
   return match ? match[1].trim() : '';
+}
+
+function worksheetHeader(sheet) {
+  const source = String(sheet || '');
+  const cut = source.search(/\n\s*(?:Company Name\b|Comments\s*Checklist Item|Checklist Item\s*:)/i);
+  return cut > 0 ? source.slice(0, cut) : source;
+}
+
+function streetFromHeader(header) {
+  const matches = String(header || '').match(/\b\d{2,5}\s+[A-Za-z0-9.'-]+(?:\s+[A-Za-z0-9.'-]+){0,3}?\s(?:Trl|Trail|Drive|Dr|Road|Rd|Street|St|Lane|Ln|Court|Ct|Circle|Cir|Way|Ave|Blvd|Pl)\b/gi) || [];
+  const street = matches.find(item => !/broad/i.test(item));
+  return street ? street.replace(/\s+/g, ' ').trim() : '';
+}
+
+function cityFromHeader(header) {
+  const match = String(header || '').match(/([A-Za-z][A-Za-z .'-]+,\s*[A-Z]{2}\s+\d{5})/);
+  return match ? match[1].replace(/\s+/g, ' ').trim() : '';
+}
+
+function parcelFromHeader(header) {
+  const match = String(header || '').match(/\b([A-Z]{2}\d+[A-Z]\s+\d{2,4})\b/);
+  return match ? match[1].replace(/\s+/g, ' ').trim() : '';
+}
+
+function joinAddress(street, city) {
+  const line = String(street || '').trim();
+  const place = String(city || '').trim();
+  if (!line) return place;
+  if (!place || line.toLowerCase().includes(place.toLowerCase())) return line;
+  return line + ', ' + place;
+}
+
+function worksheetFields(sheet) {
+  const header = worksheetHeader(sheet);
+  const statusBlob = valueBeforeLabel(header, 'Inspection Status');
+  const dateBlob = valueBeforeLabel(header, 'Inspection Date');
+  const typeBefore = valueBeforeLabel(header, 'Inspection Type');
+  const caseBefore = valueBeforeLabel(header, 'Case Number');
+  let job = valueOnOwnLine(header, 'Job Address') || valueAfterColon(header, 'Job Address');
+  if (/^parcel number\b/i.test(job) || looksLikeLabelStart(job)) job = '';
+  const street = streetFromHeader(header);
+  const city = cityFromHeader(header);
+  if (!job && street) job = joinAddress(street, city);
+  else if (job && city && !/,\s*[A-Z]{2}\s+\d{5}/.test(job)) job = joinAddress(job, city);
+  let parcel = parcelFromHeader(header);
+  const parcelAfter = valueOnOwnLine(header, 'Parcel Number') || valueAfterColon(header, 'Parcel Number');
+  if (!parcel && parcelAfter && !/^\d+\s+[A-Za-z]/.test(parcelAfter)) parcel = parcelAfter;
+  const typeAfter = valueOnOwnLine(header, 'Inspection Type') || valueAfterColon(header, 'Inspection Type');
+  const type = typeAfter || typeBefore.replace(/inspection\s*$/i, '').trim();
+  return {
+    case_number: ((valueOnOwnLine(header, 'Case Number') || valueAfterColon(header, 'Case Number') || caseBefore).match(/RES[A-Z]*\d{2,}-\d+/i) || [''])[0].toUpperCase(),
+    case_module: valueOnOwnLine(header, 'Case Module') || valueAfterColon(header, 'Case Module'),
+    inspection_date: valueOnOwnLine(header, 'Inspection Date') || valueAfterColon(header, 'Inspection Date') || dateFromBlob(dateBlob) || dateFromBlob(statusBlob),
+    status: statusFromBlob(valueOnOwnLine(header, 'Inspection Status') || valueAfterColon(header, 'Inspection Status')) || statusFromBlob(statusBlob),
+    inspection_type: type,
+    inspector: valueOnOwnLine(header, 'Inspector') || valueAfterColon(header, 'Inspector'),
+    job_address: job,
+    parcel_number: parcel
+  };
 }
 
 function inspectionNumberFrom(text) {
@@ -130,7 +241,42 @@ function isChecklistResult(value) {
   return /^(pass|fail|failed|passed|partial(?:\s+pass)?|n\/a|na|not ready)$/i.test(String(value || '').trim());
 }
 
+function isPageFooter(line) {
+  return /^page\s+\d+\s+of\s+\d+/i.test(line) || /broad street/i.test(line) || /additional service fees/i.test(line);
+}
+
+function parseRunTogetherChecklist(text) {
+  const source = String(text || '');
+  const at = source.search(/Comments\s*Checklist Item\s*Results/i);
+  if (at < 0) return null;
+  const lines = [];
+  const rawLines = source.slice(at).split(/\n/).slice(1);
+  for (let index = 0; index < rawLines.length; index += 1) {
+    const trimmed = rawLines[index].trim();
+    if (!trimmed) continue;
+    if (isPageFooter(trimmed)) break;
+    lines.push(trimmed);
+  }
+  const groups = [];
+  let start = 0;
+  lines.forEach((line, index) => {
+    if (!isChecklistResult(line)) return;
+    const before = lines.slice(start, index);
+    start = index + 1;
+    const itemStart = before.findIndex(row => /^general comments\b/i.test(row));
+    const commentLines = itemStart >= 0 ? before.slice(0, itemStart) : [];
+    const itemLines = itemStart >= 0 ? before.slice(itemStart) : before;
+    const item = itemLines.join(' ').replace(/\s+/g, ' ').trim();
+    const comments = commentLines.join(' / ').replace(/\s+/g, ' ').trim();
+    if (!item && !comments) return;
+    groups.push({ item: item || 'General Comments', result: line.trim(), comments });
+  });
+  return groups.length ? groups : null;
+}
+
 export function parseChecklist(text) {
+  const runTogether = parseRunTogetherChecklist(text);
+  if (runTogether) return runTogether;
   const source = String(text || '');
   const labeledRows = [];
   const labeledRe = /Checklist Item\s*:\s*([^\n]+)\n\s*Results\s*:\s*([^\n]+)\n\s*Comments\s*:\s*([^\n]+)/gi;
@@ -165,7 +311,7 @@ export function parseChecklist(text) {
   }
   if (items.length) return items;
 
-  const rows = lines.filter(line => !/^(results|comments|checklist item(?:\s+results\s+comments)?)$/i.test(line));
+  const rows = lines.filter(line => !isPageFooter(line) && !/^(results|comments|checklist item(?:\s+results\s+comments)?)$/i.test(line));
   for (let index = 0; index < rows.length; index += 1) {
     if (!isChecklistResult(rows[index]) || index === 0) continue;
     const comments = rows[index + 1] && !isChecklistResult(rows[index + 1]) ? rows[index + 1] : '';
@@ -174,43 +320,79 @@ export function parseChecklist(text) {
   return items;
 }
 
+function contactRole(value) {
+  const role = String(value || '').replace(/\s+/g, ' ').trim();
+  if (/^applicant$/i.test(role)) return 'Applicant';
+  if (/^contractor$/i.test(role)) return 'Contractor';
+  if (/^property owner$/i.test(role)) return 'Property Owner';
+  return role;
+}
+
 export function parseContacts(text) {
   const contacts = [];
-  const re = /(?:^|\n)\s*(Applicant|Contractor|Property Owner)\s*:?\s+([^\n]+)/gi;
+  const seen = new Set();
+  const add = (role, name) => {
+    const cleanName = String(name || '').trim();
+    const cleanRole = contactRole(role);
+    if (!cleanName || !cleanRole || /^checklist\b/i.test(cleanName) || /company name/i.test(cleanName)) return;
+    const key = cleanRole.toLowerCase() + '\n' + cleanName.toLowerCase();
+    if (seen.has(key)) return;
+    seen.add(key);
+    contacts.push({ role: cleanRole, name: cleanName });
+  };
+  const prefixed = /(?:^|\n)\s*(Applicant|Contractor|Property Owner)\s*:?\s+([^\n]+)/gi;
   let found;
-  while ((found = re.exec(String(text || '')))) {
-    const name = found[2].trim();
-    if (!name || /^checklist\b/i.test(name)) continue;
-    contacts.push({ role: found[1].replace(/\s+/g, ' '), name });
-  }
+  while ((found = prefixed.exec(String(text || '')))) add(found[1], found[2]);
+  String(text || '').split(/\n/).forEach(line => {
+    const match = line.trim().match(/^(.*\S)\s*(Applicant|Contractor|Property Owner)$/i);
+    if (match) add(match[2], match[1]);
+  });
   return contacts;
+}
+
+export function splitBarrowReport(reportText) {
+  const text = String(reportText || '');
+  const parts = text.split(/\n?--- worksheet ---\n?/);
+  return {
+    body: parts[0] || '',
+    worksheet: parts.slice(1).join('\n')
+  };
 }
 
 export function parseBarrowEmail({ subject, body, worksheet }) {
   const mailBody = String(body || '');
   const sheet = String(worksheet || '');
+  const fields = worksheetFields(sheet);
   const bodyStatus = (mailBody.match(/Inspection Result\s*:\s*([^\n]+)/i) || [])[1] || '';
-  const sheetStatus = labeled(sheet, 'Inspection Status');
-  const rawStatus = (sheetStatus || bodyStatus || '').trim();
+  const rawStatus = (fields.status || bodyStatus || '').trim();
   const mapped = mapBarrowStatus(rawStatus);
-  const jobAddress = labeled(sheet, 'Job Address') || bodyAddress(mailBody);
+  const jobAddress = fields.job_address || bodyAddress(mailBody);
   return {
     inspection_number: inspectionNumberFrom(sheet) || inspectionNumberFrom(mailBody),
-    case_number: (labeled(sheet, 'Case Number') || caseFromSubject(subject)).toUpperCase(),
-    case_module: labeled(sheet, 'Case Module'),
-    inspection_type: labeled(sheet, 'Inspection Type'),
-    inspection_date: labeled(sheet, 'Inspection Date'),
+    case_number: (fields.case_number || caseFromSubject(subject) || caseFromSubject(mailBody)).toUpperCase(),
+    case_module: fields.case_module,
+    inspection_type: fields.inspection_type,
+    inspection_date: fields.inspection_date,
     status: rawStatus,
     result: mapped.result,
     follow_up: mapped.follow_up,
     needs_reinspection: mapped.needs_reinspection,
     disposition: mapped.disposition,
-    inspector: labeled(sheet, 'Inspector'),
+    inspector: fields.inspector,
     job_address: jobAddress,
-    parcel_number: labeled(sheet, 'Parcel Number'),
+    parcel_number: fields.parcel_number,
     checklist: parseChecklist(sheet),
     contacts: parseContacts(sheet)
   };
+}
+
+export function parseBarrowReport(reportText, subject) {
+  const parts = splitBarrowReport(reportText);
+  return parseBarrowEmail({
+    subject: subject || '',
+    body: parts.body,
+    worksheet: parts.worksheet || parts.body
+  });
 }
 
 export function barrowAddressKey(address) {

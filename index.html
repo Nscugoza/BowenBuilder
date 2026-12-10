@@ -5,7 +5,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="bowenbuilder-version" content="7.2">
+<meta name="bowenbuilder-version" content="7.3">
 <meta name="theme-color" content="#0b2f57">
 <script>
 (function(){
@@ -658,6 +658,7 @@ html[data-theme="dark"] #rcDialog .rc-pill-pending,html[data-theme="dark"] #bcDi
 }
 #bcDialog .bc-pass-line{margin:8px 0 0;color:var(--muted)}
 #bcDialog .bc-followup{margin:8px 0 0;font-weight:800;color:#9a6700}
+#bcDialog .bc-type{margin:6px 0 0;font-size:18px;font-weight:800;color:var(--ink);line-height:1.25}
 .bc-lightbox{
   position:fixed;inset:0;z-index:1000007;width:100vw;height:100dvh;max-width:none;max-height:none;
   margin:0;border:0;border-radius:0;padding:16px;display:flex;align-items:center;justify-content:center;
@@ -6214,9 +6215,9 @@ const $=id=>document.getElementById(id);
 // labels identical: this constant, the bowenbuilder-version meta tag, and
 // the bbBuildVersion footer. Open tabs compare this constant with the
 // deployed meta tag.
-// 7.2 shows the Barrow County tab after navigation. The on-hold AI
-// assistant PR #10 was labeled 6.7 and will rebump these labels when it merges.
-const BOWENBUILDER_VERSION='7.2';
+// 7.3 reads Barrow worksheet text when the value comes before the label.
+// The on-hold AI assistant PR #10 was labeled 6.7 and will rebump these labels when it merges.
+const BOWENBUILDER_VERSION='7.3';
 installBowenThemeControls();
 
 function outstandingItemStatus(item){
@@ -23659,6 +23660,41 @@ function bcAsk(parent, message, yesLabel, onYes){
   box.append(row);
   parent.append(box);
 }
+async function bcParseReportText(reportText, subject){
+  if(typeof window.bbParseBarrowReport==='function') return window.bbParseBarrowReport(reportText, subject);
+  const mod=await import('/supabase/functions/_shared/barrow-parse.mjs');
+  window.bbParseBarrowReport=mod.parseBarrowReport;
+  return mod.parseBarrowReport(reportText, subject);
+}
+async function bcFillParsed(rows){
+  const missing=(rows||[]).filter(report=>!String(report&&report.parsed&&report.parsed.inspection_type||'').trim());
+  if(!missing.length) return rows;
+  const result=await db.from('barrow_imports').select('email_id,subject,report_text').in('email_id', missing.map(report=>report.email_id));
+  if(result.error||!result.data) return rows;
+  const byId={};
+  result.data.forEach(row=>{ byId[row.email_id]=row; });
+  for(const report of missing){
+    const row=byId[report.email_id];
+    if(!row||!row.report_text) continue;
+    let parsed;
+    try{ parsed=await bcParseReportText(row.report_text, row.subject||report.subject||''); }
+    catch(error){ continue; }
+    if(!parsed||!parsed.inspection_type) continue;
+    const prior=report.parsed||{};
+    const address=parsed.job_address&&!/^parcel number\b/i.test(parsed.job_address)?parsed.job_address:(prior.job_address||'');
+    report.parsed=Object.assign({}, prior, {
+      inspection_type:parsed.inspection_type,
+      inspection_date:parsed.inspection_date||prior.inspection_date||'',
+      inspector:parsed.inspector||prior.inspector||'',
+      case_module:parsed.case_module||prior.case_module||'',
+      parcel_number:parsed.parcel_number||prior.parcel_number||'',
+      job_address:address,
+      checklist:parsed.checklist&&parsed.checklist.length?parsed.checklist:(prior.checklist||[]),
+      contacts:parsed.contacts&&parsed.contacts.length?parsed.contacts:(prior.contacts||[])
+    });
+  }
+  return rows;
+}
 async function bcFetchReports(ids){
   const rows=[];
   if(ids.length){
@@ -23666,11 +23702,11 @@ async function bcFetchReports(ids){
     if(linked.error) throw linked.error;
     (linked.data||[]).forEach(row=>rows.push(row));
   }
-  if(!isBowenBuilderAdmin()) return rows;
+  if(!isBowenBuilderAdmin()) return bcFillParsed(rows);
   const unmatched=await db.from('barrow_imports').select(BC_REPORT_COLUMNS).is('lot_id', null).limit(2000);
   if(unmatched.error) throw unmatched.error;
   (unmatched.data||[]).forEach(row=>rows.push(row));
-  return rows;
+  return bcFillParsed(rows);
 }
 async function bcFetchSchedule(ids){
   if(!ids.length) return [];
@@ -24012,8 +24048,9 @@ function bcReportCard(report, lot, lotReports, schedule, ctx){
   const head=bcEl('div', null, 'rc-report-head');
   const titles=bcEl('div');
   titles.append(bcEl('strong', bcLotTitle(lot)));
-  const type=report.parsed&&report.parsed.inspection_type||'Inspection';
-  titles.append(bcEl('p', bcDateLabel(report)+' · '+type, 'rc-subline'));
+  const type=String(report.parsed&&report.parsed.inspection_type||'').trim()||'Inspection';
+  titles.append(bcEl('p', type, 'bc-type'));
+  titles.append(bcEl('p', bcDateLabel(report), 'rc-subline'));
   const numbers=[report.parsed&&report.parsed.inspection_number, report.parsed&&report.parsed.case_number].filter(Boolean).join(' · ');
   if(numbers) titles.append(bcEl('p', numbers, 'rc-subline'));
   if(report.parsed&&report.parsed.status) titles.append(bcEl('p', 'County status: '+report.parsed.status, 'rc-subline'));
@@ -24394,7 +24431,7 @@ if(new URLSearchParams(location.search).get('barrowSample')==='1') bcRenderSampl
 </script>
 
 <div id="bbBuildVersion" class="bb-build-version">
-  BowenBuilder 7.2</div>
+  BowenBuilder 7.3</div>
 
 
 
