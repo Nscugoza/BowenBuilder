@@ -563,8 +563,20 @@ dialog::backdrop{background:rgba(7,21,39,.7);backdrop-filter:blur(4px)}
   gap:8px;
   margin-top:8px;
 }
-#rcDialog .rc-photo-grid button{padding:0;border:0;background:transparent;border-radius:10px;width:100%}
-#rcDialog .rc-photo-grid img{width:100%;aspect-ratio:4/3;object-fit:cover;height:auto;border-radius:10px;background:var(--surface-2);display:block}
+#rcDialog .rc-photo-grid button{
+  position:relative;
+  z-index:1;
+  padding:0;
+  border:0;
+  background:transparent;
+  border-radius:10px;
+  width:100%;
+  min-height:44px;
+  cursor:pointer;
+  touch-action:manipulation;
+  pointer-events:auto;
+}
+#rcDialog .rc-photo-grid img{width:100%;aspect-ratio:4/3;object-fit:cover;height:auto;border-radius:10px;background:var(--surface-2);display:block;pointer-events:none}
 #rcDialog .rc-photo-placeholder{
   aspect-ratio:4/3;
   border-radius:10px;
@@ -579,14 +591,35 @@ dialog::backdrop{background:rgba(7,21,39,.7);backdrop-filter:blur(4px)}
 .rc-lightbox{
   position:fixed;
   inset:0;
-  z-index:80;
-  display:grid;
-  place-items:center;
-  gap:12px;
+  z-index:1000007;
+  width:100vw;
+  height:100dvh;
+  max-width:none;
+  max-height:none;
+  margin:0;
+  border:0;
+  border-radius:0;
   padding:16px;
-  background:rgba(8,16,28,.88);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:rgba(8,16,28,.92);
+  overflow:hidden;
 }
-.rc-lightbox img{max-width:min(960px, 100%);max-height:82vh;object-fit:contain;border-radius:12px;background:#000}
+.rc-lightbox::backdrop{background:rgba(8,16,28,.72)}
+.rc-lightbox img{max-width:min(960px, 100%);max-height:82vh;object-fit:contain;border-radius:12px;background:#000;pointer-events:none}
+.rc-lightbox-close{
+  position:absolute;
+  top:16px;
+  right:16px;
+  z-index:2;
+  min-width:44px;
+  min-height:44px;
+}
+body.rc-lightbox-open{overflow:hidden}
+#rcDialog .rc-card-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#rcDialog .rc-card-actions .rc-reschedule,#rcDialog .rc-card-actions .rc-edit-date{width:auto;min-height:44px}
+#rcDialog .rc-date-editor{display:grid;gap:8px;margin-top:10px}
 @media(max-width:700px){
   #rcDialog .rc-photo-grid{grid-template-columns:repeat(3, minmax(0, 1fr))}
 }
@@ -22855,6 +22888,90 @@ function rcRenderBoard(ctx){
   });
   rcMountUnmatched(rcDialog, reports, ctx);
 }
+function rcFindLinkedItem(report, schedule){
+  const match=rcMatchSchedule(report, schedule);
+  if(match.status==='unique'&&match.item) return match.item;
+  const name=rcCalendarName(report);
+  const day=rcReportDay(report);
+  const rows=(schedule||[]).filter(item=>String(item.lot_id)===String(report.lot_id)&&item.name===name);
+  return rows.find(item=>rcItemDay(item)===day)||rows[0]||null;
+}
+function rcFindReinspectionItem(report, schedule){
+  const name=rcReinspectionName(report);
+  if(!name) return null;
+  const rows=(schedule||[]).filter(item=>String(item.lot_id)===String(report.lot_id)&&String(item.name||'')===name);
+  const open=rows.filter(item=>String(item.inspection_status||'').toLowerCase()!=='passed');
+  const list=(open.length?open:rows).slice().sort((a,b)=>String(rcItemDay(b)).localeCompare(String(rcItemDay(a))));
+  return list[0]||null;
+}
+async function rcUpdateScheduleDate(item, dateKey){
+  const times=scheduleWriteTimes(dateKey, dateKey, '');
+  const payload={
+    lot_id:item.lot_id,
+    item_type:item.item_type||'Inspection',
+    name:item.name,
+    status:item.status||'scheduled',
+    crew:item.crew||'',
+    starts_at:times.starts_at,
+    ends_at:times.ends_at,
+    appointment_time:item.appointment_time||null,
+    location:item.location||'',
+    inspection_status:item.inspection_status||'not_linked',
+    notes:item.notes||''
+  };
+  let result=await db.rpc('bowenbuilder_update_schedule_item', {p_item_id:item.id, p_payload:payload});
+  if(result.error){
+    result=await db.from('schedule_items').update({starts_at:times.starts_at, ends_at:times.ends_at}).eq('id', item.id).select(RC_ITEM_COLUMNS).maybeSingle();
+  }
+  if(result.error||!result.data) throw new Error((result.error&&result.error.message)||'The date was not saved.');
+  const pos=items.findIndex(row=>String(row.id)===String(item.id));
+  if(pos>=0) items[pos]={...items[pos], ...result.data};
+  else items.push(result.data);
+  await refreshScheduleAfterWrite(item.lot_id);
+  return result.data;
+}
+function rcMountDateEditor(card, report, item, mode, ctx){
+  const prior=card.querySelector('.rc-date-editor');
+  if(prior) prior.remove();
+  const box=rcEl('div', null, 'rc-date-editor');
+  box.append(rcEl('p', mode==='reinspection'?(item?'Reschedule reinspection':'Schedule reinspection'):'Edit calendar date', 'rc-kicker'));
+  const input=document.createElement('input');
+  input.type='date';
+  input.value=(item&&rcItemDay(item))||rcNextBusinessDay(todayInput())||rcReportDay(report);
+  box.append(input);
+  const row=rcEl('div', null, 'rc-card-actions');
+  row.append(rcButton('Save date', async ()=>{
+    if(!input.value){ rcShowNote(box, 'Choose a date.', 'rc-error'); return; }
+    try{
+      if(item) await rcUpdateScheduleDate(item, input.value);
+      else await rcInsertCalendarItem(report, input.value, mode==='reinspection'?'reinspection':'result');
+      rcNotice='Calendar date saved.';
+      rcOpen(ctx.sid, ctx.lotId);
+    }catch(error){
+      rcShowNote(box, error.message||'The date was not saved.', 'rc-error');
+    }
+  }, 'primary'));
+  row.append(rcButton('Cancel', ()=>box.remove()));
+  box.append(row);
+  card.append(box);
+}
+function rcScheduleActions(report, schedule, ctx, card){
+  const actions=rcEl('div', null, 'rc-card-actions');
+  const failed=report&&report.parsed&&report.parsed.result==='failed';
+  const passed=report&&report.parsed&&report.parsed.result==='passed';
+  if(failed){
+    const follow=rcFindReinspectionItem(report, schedule);
+    const button=rcButton(follow?'Reschedule':'Schedule reinspection', ()=>rcMountDateEditor(card, report, follow, 'reinspection', ctx), 'primary rc-reschedule');
+    button.type='button';
+    actions.append(button);
+  }else if(passed){
+    const linked=rcFindLinkedItem(report, schedule);
+    const button=rcButton('Edit date', ()=>rcMountDateEditor(card, report, linked, 'linked', ctx), 'secondary rc-edit-date');
+    button.type='button';
+    actions.append(button);
+  }
+  return actions;
+}
 function rcReportCard(report, lot, lotReports, schedule, ctx){
   const card=rcEl('article', null, 'rc-report');
   const head=rcEl('div', null, 'rc-report-head');
@@ -22884,6 +23001,7 @@ function rcReportCard(report, lot, lotReports, schedule, ctx){
     foot.append(rcEl('span', cleared?'Reinspected and passed':'Needs reinspection'));
     card.append(foot);
   }
+  card.append(rcScheduleActions(report, schedule, ctx, card));
   const more=rcEl('details', null, 'rc-more');
   more.append(rcEl('summary', 'More'));
   rcMountOriginal(more, report);
@@ -22908,76 +23026,161 @@ function rcCorrectionCard(item){
   card.append(rcEl('p', item.notes||''));
   return card;
 }
-function rcPhotoGrid(photos){
-  const wrap=rcEl('div');
-  wrap.append(rcEl('p', rcPhotoCountLabel(photos.length), 'rc-kicker'));
-  const grid=rcEl('div', null, 'rc-photo-grid');
-  const slots=photos.filter(photo=>photo&&photo.path).map(photo=>{
-    const slot=rcEl('div', null, 'rc-photo-slot');
-    const placeholder=rcEl('div', 'Loading photo…', 'rc-photo-placeholder');
-    slot.append(placeholder);
-    grid.append(slot);
-    return {photo:photo, slot:slot, placeholder:placeholder};
-  });
-  wrap.append(grid);
-  rcFillPhotoGrid(slots);
-  return wrap;
+function rcSignedUrl(row){
+  return row&&(row.signedUrl||row.signedURL)||'';
 }
-async function rcFillPhotoGrid(slots){
-  if(!slots.length) return;
-  let signed=[];
-  try{
-    const result=await db.storage.from('rightchoice-photos').createSignedUrls(slots.map(slot=>slot.photo.path), 3600);
-    if(result.error) throw result.error;
-    signed=result.data||[];
-  }catch(error){
-    slots.forEach(slot=>{
-      slot.placeholder.remove();
-      slot.slot.append(rcEl('p', 'Photo could not be loaded', 'rc-error'));
-    });
-    return;
-  }
-  const byPath={};
-  signed.forEach(row=>{ if(row&&row.path) byPath[row.path]=row; });
-  slots.forEach(slot=>{
-    const row=byPath[slot.photo.path];
-    const url=row&&(row.signedUrl||row.signedURL);
-    slot.placeholder.remove();
-    if(!url||(row&&row.error)){
-      slot.slot.append(rcEl('p', 'Photo could not be loaded', 'rc-error'));
-      return;
-    }
+function rcPhotoGrid(photos){
+  const list=photos.filter(photo=>photo&&photo.path);
+  const wrap=rcEl('div');
+  wrap.append(rcEl('p', rcPhotoCountLabel(list.length), 'rc-kicker'));
+  const grid=rcEl('div', null, 'rc-photo-grid');
+  const buttons=list.map(photo=>{
     const button=rcEl('button');
     button.type='button';
-    const img=rcEl('img');
-    img.className='rc-photo';
-    img.alt=slot.photo.filename||'Inspection photo';
-    img.loading='lazy';
-    img.src=url;
-    button.append(img);
-    button.onclick=()=>rcOpenLightbox(url, img.alt);
-    slot.slot.append(button);
+    button.className='rc-photo-open';
+    button.dataset.path=photo.path;
+    button.dataset.signedUrl='';
+    button.dataset.expires='0';
+    button.setAttribute('aria-label', 'Open '+(photo.filename||'inspection photo'));
+    button.append(rcEl('span', 'Loading photo…', 'rc-photo-placeholder'));
+    button.onclick=event=>{
+      event.preventDefault();
+      event.stopPropagation();
+      rcOpenPhoto(button, list);
+    };
+    grid.append(button);
+    return button;
   });
+  wrap.append(grid);
+  rcFillPhotoGrid(buttons);
+  return wrap;
+}
+async function rcSignPhotoPaths(paths){
+  const result=await db.storage.from('rightchoice-photos').createSignedUrls(paths, 3600);
+  if(result.error) throw result.error;
+  const byPath={};
+  (result.data||[]).forEach(row=>{ if(row&&row.path) byPath[row.path]=row; });
+  return byPath;
+}
+function rcApplySignedPhoto(button, row){
+  const url=rcSignedUrl(row);
+  const failed=!url||(row&&row.error);
+  const placeholder=button.querySelector('.rc-photo-placeholder');
+  const errorNode=button.querySelector('.rc-error');
+  if(placeholder) placeholder.remove();
+  if(errorNode) errorNode.remove();
+  if(failed){
+    button.dataset.signedUrl='';
+    button.dataset.expires='0';
+    button.append(rcEl('p', 'Photo could not be loaded', 'rc-error'));
+    return '';
+  }
+  button.dataset.signedUrl=url;
+  button.dataset.expires=String(Date.now()+3600*1000);
+  let img=button.querySelector('img');
+  if(!img){
+    img=rcEl('img');
+    img.className='rc-photo';
+    img.alt=button.getAttribute('aria-label')||'Inspection photo';
+    img.loading='lazy';
+    button.append(img);
+  }
+  img.src=url;
+  return url;
+}
+async function rcFillPhotoGrid(buttons){
+  if(!buttons.length) return;
+  try{
+    const byPath=await rcSignPhotoPaths(buttons.map(button=>button.dataset.path));
+    buttons.forEach(button=>rcApplySignedPhoto(button, byPath[button.dataset.path]));
+  }catch(error){
+    buttons.forEach(button=>rcApplySignedPhoto(button, {error:error}));
+  }
+}
+async function rcOpenPhoto(button, photos){
+  const expires=Number(button.dataset.expires||0);
+  let url=button.dataset.signedUrl||'';
+  if(!url||Date.now()>expires-60000){
+    try{
+      const byPath=await rcSignPhotoPaths([button.dataset.path]);
+      url=rcApplySignedPhoto(button, byPath[button.dataset.path]);
+    }catch(error){
+      rcApplySignedPhoto(button, {error:error});
+      return;
+    }
+  }
+  if(!url) return;
+  const list=photos.map(photo=>{
+    const match=button.parentElement&&Array.from(button.parentElement.querySelectorAll('button.rc-photo-open')).find(node=>node.dataset.path===photo.path);
+    return {path:photo.path, url:match&&match.dataset.signedUrl||'', alt:photo.filename||'Inspection photo', button:match||null};
+  });
+  const index=Math.max(0, list.findIndex(item=>item.path===button.dataset.path));
+  list[index].url=url;
+  rcOpenLightbox(url, button.querySelector('img')&&button.querySelector('img').alt||'Inspection photo', list, index);
 }
 function rcCloseLightbox(){
   const box=document.getElementById('rcLightbox');
-  if(box) box.remove();
+  document.body.classList.remove('rc-lightbox-open');
+  if(!box) return;
+  if(box._rcKey) document.removeEventListener('keydown', box._rcKey);
+  if(box.open&&typeof box.close==='function') box.close();
+  box.remove();
 }
-function rcOpenLightbox(src, alt){
+function rcLightboxStep(delta){
+  const box=document.getElementById('rcLightbox');
+  const state=box&&box._rcPhotos;
+  if(!state) return;
+  const next=state.index+delta;
+  if(next<0||next>=state.list.length) return;
+  state.index=next;
+  const item=state.list[next];
+  const show=url=>{
+    const img=box.querySelector('img');
+    if(img){ img.src=url; img.alt=item.alt; }
+  };
+  if(item.url&&item.button){
+    const expires=Number(item.button.dataset.expires||0);
+    if(Date.now()<expires-60000){ show(item.url); return; }
+  }
+  rcSignPhotoPaths([item.path]).then(byPath=>{
+    const url=item.button?rcApplySignedPhoto(item.button, byPath[item.path]):rcSignedUrl(byPath[item.path]);
+    if(url){ item.url=url; show(url); }
+  }).catch(()=>{});
+}
+function rcOpenLightbox(src, alt, list, index){
   rcCloseLightbox();
-  const box=rcEl('div', null, 'rc-lightbox');
+  const box=rcEl('dialog', null, 'rc-lightbox');
   box.id='rcLightbox';
-  box.setAttribute('role', 'dialog');
   box.setAttribute('aria-label', 'Inspection photo');
   const img=rcEl('img');
   img.src=src;
   img.alt=alt||'Inspection photo';
-  const close=rcEl('button', 'Close', 'secondary');
+  const close=rcEl('button', '×', 'secondary rc-lightbox-close');
   close.type='button';
-  close.onclick=()=>box.remove();
-  box.addEventListener('click', event=>{ if(event.target===box) box.remove(); });
+  close.setAttribute('aria-label', 'Close photo');
+  close.onclick=event=>{ event.preventDefault(); event.stopPropagation(); rcCloseLightbox(); };
+  box.addEventListener('click', event=>{ if(event.target===box) rcCloseLightbox(); });
+  box.addEventListener('cancel', event=>{ event.preventDefault(); rcCloseLightbox(); });
+  const onKey=event=>{
+    if(event.key==='Escape'){ event.preventDefault(); rcCloseLightbox(); }
+    else if(event.key==='ArrowRight') rcLightboxStep(1);
+    else if(event.key==='ArrowLeft') rcLightboxStep(-1);
+  };
+  box._rcKey=onKey;
+  box._rcPhotos={list:list||[{url:src, alt:alt||'Inspection photo', path:''}], index:index||0};
+  let touchX=0;
+  box.addEventListener('touchstart', event=>{ if(event.touches.length===1) touchX=event.touches[0].clientX; }, {passive:true});
+  box.addEventListener('touchend', event=>{
+    const endX=event.changedTouches&&event.changedTouches[0]&&event.changedTouches[0].clientX;
+    if(typeof endX!=='number') return;
+    const delta=endX-touchX;
+    if(Math.abs(delta)>50) rcLightboxStep(delta<0?1:-1);
+  }, {passive:true});
   box.append(img, close);
   document.body.append(box);
+  document.body.classList.add('rc-lightbox-open');
+  document.addEventListener('keydown', onKey);
+  if(typeof box.showModal==='function') box.showModal();
 }
 
 async function rcOpen(sid, lotId){

@@ -420,6 +420,32 @@ test('calendar names, the next business day, and a later GO clear an old NO GO',
   assert.match(html, /bb-calendar-inspection \$\{esc\(badge\.className\)\}/);
 });
 
+test('the photo lightbox is fixed on the page body and a NO GO card can reschedule', () => {
+  const source = moduleSource();
+  const light = extractFunction(source, 'rcOpenLightbox');
+  assert.match(light, /document\.body\.append\(box\)/);
+  assert.match(light, /showModal/);
+  assert.match(light, /Escape/);
+  assert.match(html, /\.rc-lightbox\{[^}]*position:fixed/);
+  assert.match(html, /\.rc-lightbox\{[^}]*inset:0/);
+  assert.match(html, /\.rc-lightbox\{[^}]*z-index:1000007/);
+  assert.match(html, /body\.rc-lightbox-open\{overflow:hidden\}/);
+  assert.match(html, /pointer-events:none/);
+  const actions = extractFunction(source, 'rcScheduleActions');
+  assert.match(actions, /'Reschedule'/);
+  assert.match(actions, /'Schedule reinspection'/);
+  assert.match(actions, /'Edit date'/);
+  assert.match(actions, /result==='failed'/);
+  assert.doesNotMatch(actions, /review_status/);
+  const card = extractFunction(source, 'rcReportCard');
+  assert.ok(card.indexOf('rcScheduleActions(') !== -1);
+  assert.ok(card.indexOf('rcScheduleActions(') < card.indexOf("rcEl('summary', 'More')"));
+  const open = extractFunction(source, 'rcOpenPhoto');
+  assert.match(open, /rcSignPhotoPaths/);
+  assert.match(extractFunction(source, 'rcPhotoGrid'), /button\.type='button'/);
+  assert.match(extractFunction(source, 'rcPhotoGrid'), /\.onclick=/);
+});
+
 test('the inbound function drops the forward-test subject and still verifies Svix', () => {
   assert.doesNotMatch(edge, /Forward Test/);
   assert.match(edge, /svix-signature/);
