@@ -74,8 +74,6 @@ const api = load([
   'rcLotNumber',
   'rcCommunityName',
   'rcMailType',
-  'rcResultLabel',
-  'rcIssueLines',
   'rcMailDateLabel',
   'rcMailtoHref',
   'rcRescheduleMailto'
@@ -472,12 +470,17 @@ test('a reschedule draft is a mailto to RightChoice under 1800 characters', () =
   assert.match(href, /^mailto:/);
   assert.match(text, /rightchoice@vallus\.com/);
   assert.match(text, /Reschedule Request - Goldfinch Farms Lot 73 - Pre-Insulation \(Reinspection\)/);
+  assert.match(text, /Community: Goldfinch Farms/);
+  assert.match(text, /Lot: 73/);
   assert.match(text, /14 Goldfinch Drive/);
-  assert.match(text, /September 16, 2026/);
-  assert.match(text, /NO GO/);
-  assert.match(text, /Air Sealing: Attic knee walls properly sheathed/);
-  assert.match(text, /2026-12-18/);
+  assert.match(text, /Inspection type: Pre-Insulation/);
+  assert.match(text, /Lot 73 at Goldfinch Farms is ready for reinspection \(Pre-Insulation\)\. Requested date: December 18, 2026\./);
   assert.match(text, /Thanks,\r\nNick/);
+  assert.doesNotMatch(text, /NO GO/);
+  assert.doesNotMatch(text, /September 16, 2026/);
+  assert.doesNotMatch(text, /Air Sealing/);
+  assert.doesNotMatch(text, /Failed items/);
+  assert.doesNotMatch(text, /Original inspection/);
   assert.ok(href.length <= 1800, `mailto length ${href.length}`);
   assert.match(extractFunction(moduleSource(), 'rcOpenMailto'), /link\.click\(\)/);
   assert.match(extractFunction(moduleSource(), 'rcScheduleActions'), /Email RightChoice/);
@@ -487,13 +490,12 @@ test('a reschedule draft is a mailto to RightChoice under 1800 characters', () =
     trade: 'Trade ' + index,
     item: 'Failed item '.repeat(12) + index
   }));
-  const longHref = api.rcRescheduleMailto(huge, lot, '2026-12-18');
-  const longText = decodeURIComponent(longHref);
-  assert.ok(longHref.length <= 1800, `long mailto length ${longHref.length}`);
-  assert.match(longText, /Lot 73/);
-  assert.match(longText, /2026-12-18/);
-  assert.match(longText, /\.\.\./);
-  assert.match(longText, /Thanks,\r\nNick/);
+  const longText = decodeURIComponent(api.rcRescheduleMailto(huge, lot, '2026-12-18'));
+  assert.match(longText, /ready for reinspection \(Final\)/);
+  assert.doesNotMatch(longText, /NO GO/);
+  assert.doesNotMatch(longText, /Failed item/);
+  assert.doesNotMatch(longText, /Trade 0/);
+  assert.ok(api.rcRescheduleMailto(huge, { ...lot, address: 'X'.repeat(4000) }, '2026-12-18').length <= 1800);
 });
 
 test('the inbound function drops the forward-test subject and still verifies Svix', () => {

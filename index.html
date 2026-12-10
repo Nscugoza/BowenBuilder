@@ -22927,25 +22927,11 @@ function rcMailType(report){
   if(rcReportIsReinspection(report)) return 'Reinspection';
   return 'Inspection';
 }
-function rcResultLabel(report){
-  if(report&&report.parsed&&report.parsed.result==='failed') return 'NO GO';
-  if(report&&report.parsed&&report.parsed.result==='passed') return 'GO';
-  return 'Pending';
-}
-function rcIssueLines(report){
-  const corrections=Array.isArray(report&&report.corrections)?report.corrections:[];
-  return corrections.map(item=>{
-    const trade=String(item&&item.trade||'').replace(/\s+/g, ' ').trim();
-    const issue=String(item&&(item.item||item.issue)||'').replace(/\s+/g, ' ').trim();
-    const line=trade&&issue?trade+': '+issue:(trade||issue);
-    return line.length>140?line.slice(0, 137)+'...':line;
-  }).filter(Boolean);
-}
 function rcMailDateLabel(dateKey){
   const parts=String(dateKey||'').split('-').map(Number);
   if(parts.length!==3||parts.some(part=>!part)) return String(dateKey||'');
   const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
-  return months[parts[1]-1]+' '+parts[2]+', '+parts[0]+' ('+dateKey+')';
+  return months[parts[1]-1]+' '+parts[2]+', '+parts[0];
 }
 function rcMailtoHref(email, subject, body){
   return 'mailto:'+encodeURIComponent(email)+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
@@ -22956,40 +22942,22 @@ function rcRescheduleMailto(report, lot, dateKey){
   const type=rcMailType(report);
   const subject='Reschedule Request - '+community+' Lot '+number+' - '+type+' (Reinspection)';
   const address=String(lot&&lot.address||'').trim();
-  const issues=rcIssueLines(report);
-  const head=['Community: '+community, 'Lot: '+number];
-  if(address) head.push('Address: '+address);
-  head.push('Inspection type: '+type);
-  head.push('Original inspection: '+rcReportDateLabel(report));
-  head.push('Result: '+rcResultLabel(report));
-  const tail=['Requested date: '+rcMailDateLabel(dateKey), '', 'Thanks,', 'Nick'];
-  let kept=issues.slice();
-  let omitted=false;
-  const build=()=>{
-    const lines=head.slice();
-    if(kept.length||omitted){
-      lines.push('Failed items:');
-      kept.forEach(line=>lines.push('- '+line));
-      if(omitted) lines.push('...');
-    }
-    return lines.concat(tail).join('\r\n');
-  };
+  const when=rcMailDateLabel(dateKey);
+  const lines=['Community: '+community, 'Lot: '+number];
+  if(address) lines.push('Address: '+address);
+  lines.push('Inspection type: '+type);
+  lines.push('Lot '+number+' at '+community+' is ready for reinspection ('+type+'). Requested date: '+when+'.');
+  lines.push('');
+  lines.push('Thanks,');
+  lines.push('Nick');
   const email='rightchoice@vallus.com';
-  let body=build();
-  let href=rcMailtoHref(email, subject, body);
-  while(href.length>1800&&kept.length){
-    kept.pop();
-    omitted=true;
-    body=build();
-    href=rcMailtoHref(email, subject, body);
-  }
   const prefix='mailto:'+encodeURIComponent(email)+'?subject='+encodeURIComponent(subject)+'&body=';
-  let cut=body;
-  while(prefix.length+encodeURIComponent(cut).length>1800&&cut.length>8){
-    cut=cut.slice(0, Math.max(8, cut.length-40)).replace(/\s+$/, '');
-    if(!cut.endsWith('...')) cut+='...';
+  let body=lines.join('\r\n');
+  while(prefix.length+encodeURIComponent(body).length>1800&&body.length>8){
+    body=body.slice(0, Math.max(8, body.length-40)).replace(/\s+$/, '');
+    if(!body.endsWith('...')) body+='...';
   }
-  return rcMailtoHref(email, subject, cut);
+  return rcMailtoHref(email, subject, body);
 }
 function rcOpenMailto(href){
   const link=document.createElement('a');
