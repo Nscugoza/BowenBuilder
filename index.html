@@ -22306,7 +22306,7 @@ function rcScheduleKind(item){
   return '';
 }
 function rcReportType(report){
-  const kind=String(report&&report.parsed&&report.parsed.inspection_type||'');
+  const kind=String(report&&report.parsed&&report.parsed.inspection_type||'').replace(/\s+/g,' ').trim();
   if(/pre[\s-]*insulation/i.test(kind)) return 'pre-insulation';
   if(/\bfinal\b/i.test(kind)) return 'final';
   return '';
@@ -22394,16 +22394,57 @@ function rcMatchSchedule(report, scheduleItems){
   if(best&&best.items.length===1) return {status:'unique', item:best.items[0], choices:choices};
   return {status:'ambiguous', item:null, choices:choices};
 }
+function rcSerial(report){
+  const raw=String(report&&report.parsed&&(report.parsed.inspection_number||report.parsed.reference)||'');
+  const insp=raw.match(/insp-(\d+)/i);
+  if(insp) return Number(insp[1])||0;
+  const digits=raw.match(/\d+/);
+  return digits?Number(digits[0])||0:0;
+}
+function rcReceived(report){
+  const time=Date.parse(report&&report.received_at||'');
+  return Number.isFinite(time)?time:0;
+}
+function rcCounts(report){
+  if(!report||rcBlocked(report)) return false;
+  const review=String(report.review_status||'');
+  return review!=='rejected';
+}
+function rcOnOrAfter(later, earlier){
+  const laterDate=rcReportTime(later)||0;
+  const earlierDate=rcReportTime(earlier)||0;
+  const laterNo=rcSerial(later)||0;
+  const earlierNo=rcSerial(earlier)||0;
+  const laterAt=rcReceived(later)||0;
+  const earlierAt=rcReceived(earlier)||0;
+  if(laterDate&&earlierDate){
+    if(laterDate!==earlierDate) return laterDate>earlierDate;
+    if(laterNo!==earlierNo) return laterNo>earlierNo;
+    return laterAt>=earlierAt;
+  }
+  if(laterNo&&earlierNo&&laterNo!==earlierNo) return laterNo>earlierNo;
+  if(laterDate&&!earlierDate) return true;
+  if(!laterDate&&earlierDate) return false;
+  return laterAt>=earlierAt;
+}
 function rcCompareReports(a, b){
-  return rcReportTime(b)-rcReportTime(a)||String(b.received_at||'').localeCompare(String(a.received_at||''))||String(b.email_id||'').localeCompare(String(a.email_id||''));
+  const left=[rcReportTime(a)||0, rcSerial(a)||0, rcReceived(a)||0];
+  const right=[rcReportTime(b)||0, rcSerial(b)||0, rcReceived(b)||0];
+  for(let i=0;i<left.length;i++){
+    if(left[i]!==right[i]) return right[i]-left[i];
+  }
+  return String(b.email_id||'').localeCompare(String(a.email_id||''));
 }
 function rcTypeStatus(reports, type){
-  const rows=(Array.isArray(reports)?reports:[]).filter(report=>rcReportType(report)===type);
-  if(rows.some(report=>report.review_status==='pending')) return 'Waiting for review';
-  const approved=rows.filter(report=>report.review_status==='approved'&&!rcBlocked(report));
-  approved.sort(rcCompareReports);
-  const latest=approved[0];
-  if(!latest) return 'No report';
+  const rows=(Array.isArray(reports)?reports:[]).filter(report=>{
+    return rcReportType(report)===type&&rcCounts(report)&&report.parsed&&(report.parsed.result==='passed'||report.parsed.result==='failed');
+  });
+  if(!rows.length){
+    const pending=(Array.isArray(reports)?reports:[]).some(report=>rcReportType(report)===type&&report.review_status==='pending'&&!rcBlocked(report));
+    return pending?'Waiting for review':'No report';
+  }
+  rows.sort(rcCompareReports);
+  const latest=rows[0];
   if(latest.parsed&&latest.parsed.result==='passed') return 'Passed (GO)';
   if(latest.parsed&&latest.parsed.result==='failed') return 'Needs reinspection';
   return 'No report';
@@ -22441,7 +22482,7 @@ function rcPlanResync(reports, scheduleItems, choices){
   const picked=choices||{};
   const ordered=(Array.isArray(reports)?reports:[]).filter(report=>{
     return report&&report.review_status==='approved'&&report.lot_id&&rcSchedulePatch(report)&&!rcBlocked(report);
-  }).slice().sort((a, b)=>rcReportTime(a)-rcReportTime(b)||String(a.received_at||'').localeCompare(String(b.received_at||''))||String(a.email_id||'').localeCompare(String(b.email_id||'')));
+  }).slice().sort((a, b)=>rcCompareReports(b, a));
   let working=(Array.isArray(scheduleItems)?scheduleItems:[]).map(item=>({...item}));
   const steps=[];
   ordered.forEach(report=>{
@@ -22878,9 +22919,10 @@ function rcReportKindLabel(report){
   return 'Inspection';
 }
 function rcReportPill(report){
+  const result=report&&report.parsed&&report.parsed.result;
+  if(report&&report.review_status!=='rejected'&&!rcBlocked(report)&&result==='passed') return {text:'GO', className:'rc-pill rc-pill-go'};
+  if(report&&report.review_status!=='rejected'&&!rcBlocked(report)&&result==='failed') return {text:'NO GO', className:'rc-pill rc-pill-nogo'};
   if(report&&report.review_status==='pending') return {text:'Pending review', className:'rc-pill rc-pill-pending'};
-  if(report&&report.review_status==='approved'&&report.parsed&&report.parsed.result==='passed') return {text:'GO', className:'rc-pill rc-pill-go'};
-  if(report&&report.review_status==='approved'&&report.parsed&&report.parsed.result==='failed') return {text:'NO GO', className:'rc-pill rc-pill-nogo'};
   return {text:'No report', className:'rc-pill rc-pill-none'};
 }
 function rcStatusPill(status){
@@ -22898,18 +22940,20 @@ function rcLotRank(list){
   return ['pre-insulation','final'].some(type=>rcTypeStatus(list, type)==='Needs reinspection')?0:1;
 }
 function rcLaterApprovedGo(report, reports){
-  if(!report||!report.parsed||report.parsed.result!=='failed') return false;
+  if(!report||!report.parsed||report.parsed.result!=='failed'||!rcCounts(report)) return false;
   const type=rcReportType(report);
-  const time=rcReportTime(report);
-  if(!type||!time) return false;
+  if(!type) return false;
   return (reports||[]).some(other=>{
     if(!other||other.email_id===report.email_id) return false;
     if(String(other.lot_id)!==String(report.lot_id)) return false;
-    if(other.review_status!=='approved'||rcBlocked(other)) return false;
+    if(!rcCounts(other)) return false;
     if(rcReportType(other)!==type) return false;
     if(!other.parsed||other.parsed.result!=='passed') return false;
-    return rcReportTime(other)>time;
+    return rcOnOrAfter(other, report);
   });
+}
+function rcCardOpen(report, reports){
+  return !!(report&&report.parsed&&report.parsed.result==='failed'&&rcCounts(report)&&!rcLaterApprovedGo(report, reports));
 }
 function rcCalendarName(report){
   const type=rcReportType(report);
@@ -23065,7 +23109,11 @@ function rcRenderBoard(ctx){
     });
     head.append(pills);
     group.append(head);
-    entry.list.slice().sort(rcCompareReports).forEach(report=>{
+    entry.list.slice().sort((a, b)=>{
+      const open=(rcCardOpen(b, entry.list)?1:0)-(rcCardOpen(a, entry.list)?1:0);
+      if(open) return open;
+      return rcCompareReports(a, b);
+    }).forEach(report=>{
       group.append(rcReportCard(report, entry.lot, entry.list, schedule, ctx));
     });
     root.append(group);
@@ -23240,6 +23288,7 @@ function rcReportCard(report, lot, lotReports, schedule, ctx){
   titles.append(rcEl('strong', rcLotTitle(lot)));
   titles.append(rcEl('p', rcReportDateLabel(report)+' · '+rcReportKindLabel(report), 'rc-subline'));
   const inspector=rcKnownInspector(report);
+  if(report.review_status==='pending') titles.append(rcEl('p', 'Pending review', 'rc-inspector'));
   if(inspector) titles.append(rcEl('p', 'Inspector: '+inspector, 'rc-inspector'));
   head.append(titles);
   const pill=rcReportPill(report);
@@ -23255,7 +23304,7 @@ function rcReportCard(report, lot, lotReports, schedule, ctx){
   corrections.forEach(item=>card.append(rcCorrectionCard(item)));
   const photos=Array.isArray(report.photo_files)?report.photo_files:[];
   if(photos.length) card.append(rcPhotoGrid(photos));
-  if(report.parsed&&report.parsed.result==='failed'&&report.review_status==='approved'){
+  if(report.parsed&&report.parsed.result==='failed'&&rcCounts(report)){
     const cleared=rcLaterApprovedGo(report, lotReports);
     const foot=rcEl('div', null, cleared?'rc-foot rc-foot-ok':'rc-foot rc-foot-bad');
     foot.append(rcEl('span', cleared?'✓':'!', cleared?'rc-icon':'rc-icon rc-icon-alert'));
@@ -23645,21 +23694,58 @@ function bcMatchSchedule(report, scheduleItems){
   if(best&&best.items.length===1) return {status:'unique', item:best.items[0], choices:choices};
   return {status:'ambiguous', item:null, choices:choices};
 }
+function bcSerial(report){
+  const raw=String(report&&report.parsed&&(report.parsed.inspection_number||report.parsed.reference)||'');
+  const insp=raw.match(/insp-(\d+)/i);
+  if(insp) return Number(insp[1])||0;
+  const digits=raw.match(/\d+/);
+  return digits?Number(digits[0])||0:0;
+}
+function bcReceived(report){
+  const time=Date.parse(report&&report.received_at||'');
+  return Number.isFinite(time)?time:0;
+}
+function bcCounts(report){
+  if(!report||bcBlocked(report)) return false;
+  return String(report.review_status||'')!=='rejected';
+}
+function bcOnOrAfter(later, earlier){
+  const laterDate=bcReportTime(later)||0;
+  const earlierDate=bcReportTime(earlier)||0;
+  const laterNo=bcSerial(later)||0;
+  const earlierNo=bcSerial(earlier)||0;
+  const laterAt=bcReceived(later)||0;
+  const earlierAt=bcReceived(earlier)||0;
+  if(laterDate&&earlierDate){
+    if(laterDate!==earlierDate) return laterDate>earlierDate;
+    if(laterNo!==earlierNo) return laterNo>earlierNo;
+    return laterAt>=earlierAt;
+  }
+  if(laterNo&&earlierNo&&laterNo!==earlierNo) return laterNo>earlierNo;
+  if(laterDate&&!earlierDate) return true;
+  if(!laterDate&&earlierDate) return false;
+  return laterAt>=earlierAt;
+}
 function bcCompareReports(a, b){
-  return bcReportTime(b)-bcReportTime(a)||String(b.received_at||'').localeCompare(String(a.received_at||''))||String(b.email_id||'').localeCompare(String(a.email_id||''));
+  const left=[bcReportTime(a)||0, bcSerial(a)||0, bcReceived(a)||0];
+  const right=[bcReportTime(b)||0, bcSerial(b)||0, bcReceived(b)||0];
+  for(let i=0;i<left.length;i++){
+    if(left[i]!==right[i]) return right[i]-left[i];
+  }
+  return String(b.email_id||'').localeCompare(String(a.email_id||''));
 }
 function bcLaterPassed(report, reports){
-  if(!report||!report.parsed||report.parsed.result!=='failed') return false;
-  const type=bcTypeKey(report.parsed.inspection_type);
-  const time=bcReportTime(report);
-  if(!type||!time) return false;
+  if(!report||!report.parsed||report.parsed.result!=='failed'||!bcCounts(report)) return false;
+  const type=bcTypeKey(String(report.parsed.inspection_type||'').replace(/\s+/g,' ').trim());
+  if(!type) return false;
   return (reports||[]).some(other=>{
     if(!other||other.email_id===report.email_id) return false;
     if(String(other.lot_id)!==String(report.lot_id)) return false;
-    if(other.review_status!=='approved'||bcBlocked(other)) return false;
+    if(!bcCounts(other)) return false;
     if(!other.parsed||other.parsed.result!=='passed') return false;
-    if(bcTypeKey(other.parsed.inspection_type)!==type) return false;
-    return bcReportTime(other)>time;
+    const otherType=bcTypeKey(String(other.parsed.inspection_type||'').replace(/\s+/g,' ').trim());
+    if(otherType!==type) return false;
+    return bcOnOrAfter(other, report);
   });
 }
 function bcIsBarrowItem(item){
@@ -24425,7 +24511,11 @@ function bcRenderBoard(ctx){
     head.append(pills);
     group.append(head);
     if(bcNeedsReinspection(entry.list)) group.append(bcEl('p', 'This lot still needs reinspection.', 'rc-foot rc-foot-bad'));
-    entry.list.slice().sort(bcCompareReports).forEach(report=>{
+    entry.list.slice().sort((a, b)=>{
+      const open=(bcOutcome(b, entry.list)==='failed'?1:0)-(bcOutcome(a, entry.list)==='failed'?1:0);
+      if(open) return open;
+      return bcCompareReports(a, b);
+    }).forEach(report=>{
       group.append(bcReportCard(report, entry.lot, entry.list, schedule, ctx));
     });
     if(!entry.list.length) group.append(bcEl('p','No Barrow County inspections for this lot.','muted'));

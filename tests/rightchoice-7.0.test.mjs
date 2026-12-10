@@ -46,6 +46,10 @@ const api = load([
   'rcReportType',
   'rcReportIsReinspection',
   'rcReportTime',
+  'rcSerial',
+  'rcReceived',
+  'rcCounts',
+  'rcOnOrAfter',
   'rcReportDay',
   'rcItemDay',
   'rcDayDistance',
@@ -102,7 +106,9 @@ function report(fields) {
       inspection_type: fields.type,
       reinspection: fields.reinspection === true,
       report_date: fields.date,
-      result: fields.result
+      result: fields.result,
+      reference: fields.reference || '',
+      inspection_number: fields.inspection_number || ''
     }
   };
 }
@@ -248,7 +254,7 @@ test('each lot has a Pre-Insulation status and a Final status, and counts ignore
   assert.equal(api.rcTypeStatus([olderFail, newerGo, flagged], 'pre-insulation'), 'Passed (GO)');
   assert.equal(api.rcTypeStatus([olderFail, flagged], 'pre-insulation'), 'Needs reinspection');
   assert.equal(api.rcTypeStatus([finalFail], 'final'), 'Needs reinspection');
-  assert.equal(api.rcTypeStatus([finalFail, pending], 'final'), 'Waiting for review');
+  assert.equal(api.rcTypeStatus([finalFail, pending], 'final'), 'Passed (GO)');
   assert.equal(api.rcTypeStatus([conflict], 'pre-insulation'), 'No report');
   assert.equal(api.rcTypeStatus([newerGo], 'final'), 'No report');
 
