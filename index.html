@@ -22348,7 +22348,9 @@ function inspectionTypeOrders(){
     },
     rightchoiceAliases:{
       'pre insulation':'pre-insulation',
-      'final':'final'
+      'right choice pre insulation':'pre-insulation',
+      'final':'final',
+      'right choice final':'final'
     }
   };
 }
@@ -22377,7 +22379,8 @@ function inspectionTypeTab(raw, tracker){
   const aliases=tracker==='rightchoice'?orders.rightchoiceAliases:orders.barrowAliases;
   const match=inspectionTypeMatchKey(raw);
   if(!match.key) return {key:'other', label:'Other', order:100000};
-  const canonical=aliases[match.key];
+  const matchKey=tracker==='rightchoice'?match.key.replace(/^right choice\s+/,''):match.key;
+  const canonical=aliases[matchKey]||aliases[match.key];
   if(canonical){
     const index=list.findIndex(item=>item.key===canonical);
     const item=index>=0?list[index]:null;
@@ -22398,6 +22401,19 @@ function compareInspectionTabs(a, b){
 }
 function sortInspectionTypeGroups(groups){
   return (Array.isArray(groups)?groups:[]).slice().sort(compareInspectionTabs);
+}
+function inspectionTypeTabsForLot(groups, tracker){
+  const orders=inspectionTypeOrders();
+  const list=tracker==='rightchoice'?orders.rightchoice:orders.barrow;
+  const known=new Set(list.map(item=>item.key));
+  const present=new Map((Array.isArray(groups)?groups:[]).map(group=>[group.key, group]));
+  const seeded=list.map((item, index)=>{
+    const existing=present.get(item.key);
+    if(existing) return existing;
+    return {key:item.key, label:item.label, order:index, reports:[], status:'none', latest:null, earliest:Number.MAX_SAFE_INTEGER};
+  });
+  const extras=(Array.isArray(groups)?groups:[]).filter(group=>!known.has(group.key));
+  return sortInspectionTypeGroups(seeded.concat(extras));
 }
 
 try {
@@ -23035,8 +23051,9 @@ function rcTypeGroups(list){
   });
 }
 function rcDefaultTypeGroup(groups){
-  const open=(groups||[]).filter(group=>group.status==='open');
-  const pool=open.length?open:(groups||[]);
+  const usable=(groups||[]).filter(group=>group.reports&&group.reports.length);
+  const open=usable.filter(group=>group.status==='open');
+  const pool=open.length?open:(usable.length?usable:(groups||[]));
   return pool.slice().sort((a,b)=>rcCompareReports(a.latest,b.latest))[0]||null;
 }
 function rcSelectTypeTab(tabs, key, lotId){
@@ -23050,14 +23067,10 @@ function rcSelectTypeTab(tabs, key, lotId){
   });
 }
 function rcFillLotHistory(body, lot, list, schedule, ctx){
-  const groups=sortInspectionTypeGroups(rcTypeGroups(list));
+  const groups=inspectionTypeTabsForLot(rcTypeGroups(list), 'rightchoice');
   const cards=(parent, reports)=>{
     reports.forEach(report=>parent.append(rcReportCard(report, lot, list, schedule, ctx)));
   };
-  if(groups.length<2){
-    cards(body, groups[0]?groups[0].reports:[]);
-    return;
-  }
   const saved=rcTypeMemory.get(String(lot.id));
   const fallback=rcDefaultTypeGroup(groups);
   const chosen=(saved&&groups.some(group=>group.key===saved))?saved:(fallback&&fallback.key);
@@ -23089,7 +23102,8 @@ function rcFillLotHistory(body, lot, list, schedule, ctx){
     panel.setAttribute('role','tabpanel');
     panel.setAttribute('aria-labelledby', tabId);
     if(!on) panel.setAttribute('hidden','');
-    cards(panel, group.reports);
+    if(group.reports.length) cards(panel, group.reports);
+    else panel.append(rcEl('p','No reports yet.','muted'));
     const item={tab:tab, panel:panel, key:group.key};
     tab.onclick=()=>rcSelectTypeTab(buttons, group.key, lot.id);
     tabs.append(tab);
@@ -23425,8 +23439,7 @@ function rcRenderBoard(ctx){
     const body=rcEl('div', null, 'rc-lot-body');
     body.id=panelId;
     if(!expanded) body.setAttribute('hidden', '');
-    if(!entry.list.length) body.append(rcEl('p','No RightChoice reports for this lot.','muted'));
-    else rcFillLotHistory(body, lot, entry.list, schedule, ctx);
+    rcFillLotHistory(body, lot, entry.list, schedule, ctx);
     button.onclick=()=>{
       const next=body.hasAttribute('hidden');
       if(next) body.removeAttribute('hidden');
@@ -23875,13 +23888,13 @@ if(new URLSearchParams(location.search).get('rightchoiceSample')==='1'){
   head.append(rcEl('h2','RightChoice Inspections'));
   rcDialog.append(head);
   const lot8={id:'lot-8', lot_name:'Lot 8', address:'1001 Goldfinch Trl', subdivision_id:'sample', community:'Goldfinch Farms'};
-  const lot73={id:'lot-73', lot_name:'Lot 73', address:'1044 Goldfinch Trl', subdivision_id:'sample', community:'Goldfinch Farms'};
+  const lot79={id:'lot-79', lot_name:'Lot 79', address:'1044 Goldfinch Trl', subdivision_id:'sample', community:'Goldfinch Farms'};
   const lot100={id:'lot-100', lot_name:'Lot 100', address:'1200 Goldfinch Trl', subdivision_id:'sample', community:'Goldfinch Farms'};
-  const passed={email_id:'rc-pass', lot_id:'lot-73', review_status:'approved', duplicate_status:'unique', received_at:'2026-12-07T18:00:00Z', photo_files:[], corrections:[], parsed:{inspection_type:'Pre-Insulation', reinspection:false, report_date:'12/07/26', result:'passed', inspector:'Kheng Xiong'}};
-  const failed={email_id:'rc-fail', lot_id:'lot-73', review_status:'approved', duplicate_status:'unique', received_at:'2026-12-01T18:00:00Z', photo_files:[], corrections:[{trade:'Air Sealing', item:'Attic knee walls', notes:'Sheathing is open at the knee wall.'}], parsed:{inspection_type:'Final', reinspection:false, report_date:'12/01/26', result:'failed', inspector:'Patrick Joyner'}};
-  const early={email_id:'rc-8', lot_id:'lot-8', review_status:'approved', duplicate_status:'unique', received_at:'2026-12-02T18:00:00Z', photo_files:[], corrections:[], parsed:{inspection_type:'Pre-Insulation', reinspection:false, report_date:'12/02/26', result:'passed', inspector:'Kheng Xiong'}};
-  const pending={email_id:'rc-100', lot_id:'lot-100', review_status:'pending', duplicate_status:'unique', received_at:'2026-12-09T18:00:00Z', photo_files:[], corrections:[], parsed:{inspection_type:'Final', reinspection:false, report_date:'12/09/26', result:'passed'}};
-  rcRenderBoard({sid:'sample', lotId:null, viewLots:[lot100, lot73, lot8], reports:[passed, failed, early, pending], schedule:[]});
+  const passed={email_id:'rc-pass', lot_id:'lot-79', review_status:'pending', duplicate_status:'unique', received_at:'2026-12-07T18:00:00Z', photo_files:[], corrections:[], parsed:{inspection_type:'Right Choice Pre-Insulation Inspect', reinspection:false, report_date:'12/07/26', result:'passed', inspector:'Kheng Xiong'}};
+  const failed={email_id:'rc-fail', lot_id:'lot-79', review_status:'pending', duplicate_status:'unique', received_at:'2026-12-01T18:00:00Z', photo_files:[], corrections:[{trade:'Air Sealing', item:'Attic knee walls', notes:'Sheathing is open at the knee wall.'}], parsed:{inspection_type:'Final Reinspect', reinspection:true, report_date:'12/01/26', result:'failed', inspector:'Patrick Joyner'}};
+  const early={email_id:'rc-8', lot_id:'lot-8', review_status:'approved', duplicate_status:'unique', received_at:'2026-12-02T18:00:00Z', photo_files:[], corrections:[], parsed:{inspection_type:'Pre-Insulation Reinspect', reinspection:true, report_date:'12/02/26', result:'passed', inspector:'Kheng Xiong'}};
+  const pending={email_id:'rc-100', lot_id:'lot-100', review_status:'pending', duplicate_status:'unique', received_at:'2026-12-09T18:00:00Z', photo_files:[], corrections:[], parsed:{inspection_type:'Final Inspect', reinspection:false, report_date:'12/09/26', result:'passed'}};
+  rcRenderBoard({sid:'sample', lotId:'lot-79', viewLots:[lot100, lot79, lot8], reports:[passed, failed, early, pending], schedule:[]});
 }
 })();
 /* RIGHTCHOICE_MODULE_END */
@@ -24768,8 +24781,9 @@ function bcTypeGroups(list){
   });
 }
 function bcDefaultTypeGroup(groups){
-  const open=(groups||[]).filter(group=>group.status==='open');
-  const pool=open.length?open:(groups||[]);
+  const usable=(groups||[]).filter(group=>group.reports&&group.reports.length);
+  const open=usable.filter(group=>group.status==='open');
+  const pool=open.length?open:(usable.length?usable:(groups||[]));
   return pool.slice().sort((a,b)=>bcCompareReports(a.latest,b.latest))[0]||null;
 }
 function bcSelectTypeTab(tabs, key, lotId){
@@ -24783,14 +24797,10 @@ function bcSelectTypeTab(tabs, key, lotId){
   });
 }
 function bcFillLotHistory(body, lot, list, schedule, ctx){
-  const groups=sortInspectionTypeGroups(bcTypeGroups(list));
+  const groups=inspectionTypeTabsForLot(bcTypeGroups(list), 'barrow');
   const cards=(parent, reports)=>{
     reports.forEach(report=>parent.append(bcReportCard(report, lot, list, schedule, ctx)));
   };
-  if(groups.length<2){
-    cards(body, groups[0]?groups[0].reports:[]);
-    return;
-  }
   const saved=bcTypeMemory.get(String(lot.id));
   const fallback=bcDefaultTypeGroup(groups);
   const chosen=(saved&&groups.some(group=>group.key===saved))?saved:(fallback&&fallback.key);
@@ -24822,7 +24832,8 @@ function bcFillLotHistory(body, lot, list, schedule, ctx){
     panel.setAttribute('role','tabpanel');
     panel.setAttribute('aria-labelledby', tabId);
     if(!on) panel.setAttribute('hidden','');
-    cards(panel, group.reports);
+    if(group.reports.length) cards(panel, group.reports);
+    else panel.append(bcEl('p','No reports yet.','muted'));
     const item={tab:tab, panel:panel, key:group.key};
     tab.onclick=()=>bcSelectTypeTab(buttons, group.key, lot.id);
     tabs.append(tab);
@@ -24981,8 +24992,7 @@ function bcRenderBoard(ctx){
     const body=bcEl('div', null, 'rc-lot-body');
     body.id=panelId;
     if(!expanded) body.setAttribute('hidden', '');
-    if(!entry.list.length) body.append(bcEl('p','No Barrow County inspections for this lot.','muted'));
-    else bcFillLotHistory(body, lot, entry.list, schedule, ctx);
+    bcFillLotHistory(body, lot, entry.list, schedule, ctx);
     button.onclick=()=>{
       const next=body.hasAttribute('hidden');
       if(next) body.removeAttribute('hidden');

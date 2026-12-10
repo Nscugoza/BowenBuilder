@@ -137,7 +137,8 @@ test('type tabs are an accessible tablist and do not lock the page scroll', () =
   assert.match(html, /role','tabpanel'/);
   assert.match(html, /ArrowRight/);
   assert.match(html, /ArrowLeft/);
-  assert.match(html, /groups\.length<2/);
+  assert.match(html, /No reports yet/);
+  assert.doesNotMatch(html, /groups\.length<2/);
   const css = html.slice(html.indexOf('#rcDialog .rc-type-tabs'), html.indexOf('#rcDialog .rc-lot-head'));
   assert.match(css, /overflow-x:auto/);
   assert.match(css, /overflow-y:hidden/);

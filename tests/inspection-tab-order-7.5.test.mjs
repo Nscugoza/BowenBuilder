@@ -32,6 +32,7 @@ const api = load([
   'inspectionTypeTab',
   'compareInspectionTabs',
   'sortInspectionTypeGroups',
+  'inspectionTypeTabsForLot',
   'rcReportTime',
   'rcNormalizeInspectionType',
   'rcTypeGroups',
@@ -120,6 +121,30 @@ test('Barrow variants map onto the official names and unknown types follow them'
     'Energy Audit',
     'Other'
   ]);
+});
+
+test('RightChoice always keeps Pre-Insulation and Final, including the real report names', () => {
+  for (const raw of ['Right Choice Pre-Insulation Inspect', 'Pre-Insulation Reinspect', 'Pre-Insulation']) {
+    assert.equal(api.inspectionTypeTab(raw, 'rightchoice').key, 'pre-insulation', raw);
+  }
+  for (const raw of ['Final Inspect', 'Final Reinspect', 'Right Choice Final Inspect']) {
+    assert.equal(api.inspectionTypeTab(raw, 'rightchoice').key, 'final', raw);
+  }
+  const onlyPre = api.inspectionTypeTabsForLot(api.rcTypeGroups([
+    rcReport('only', 'Right Choice Pre-Insulation Inspect', '12/07/26')
+  ]), 'rightchoice');
+  assert.deepEqual(onlyPre.map(group => group.label), ['Pre-Insulation', 'Final']);
+  assert.equal(onlyPre[0].reports.length, 1);
+  assert.equal(onlyPre[1].reports.length, 0);
+  const onlyHvac = api.inspectionTypeTabsForLot(api.bcTypeGroups([
+    report('hvac', 'Rough HVAC', '11/19/2026')
+  ]), 'barrow');
+  assert.deepEqual(onlyHvac.map(group => group.label), [
+    'Plumbing Under Slab', 'Slab', 'Temp Pole', 'Framing', 'Rough Electric',
+    'Rough HVAC', 'Rough Plumbing', 'Drywall', 'Insulation', 'Final Electrical', 'Final CO'
+  ]);
+  assert.equal(onlyHvac.find(group => group.key === 'rough-hvac').reports.length, 1);
+  assert.equal(onlyHvac.find(group => group.key === 'final-co').reports.length, 0);
 });
 
 test('RightChoice tabs are Pre-Insulation then Final, and other types follow by earliest date', () => {
