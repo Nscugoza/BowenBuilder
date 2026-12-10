@@ -7,3 +7,9 @@ project_id = "oztefiymckpyxiewgxtc"
 
 [functions.outstanding-notify]
 verify_jwt = false
+
+# rightchoice-inspections is called by Resend, not by a signed-in user.
+# The function verifies the Svix signature itself, so the platform must not
+# require a user JWT. Do not deploy this function until Nick says so.
+[functions.rightchoice-inspections]
+verify_jwt = false
