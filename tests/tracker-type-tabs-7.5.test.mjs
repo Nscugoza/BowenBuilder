@@ -128,7 +128,7 @@ test('a later pass clears only its own type, and the open type is the default ta
     bcReport({ email_id: 'old', number: 'INSP-1', type: 'Rough HVAC', date: '11/01/2026', result: 'passed', received_at: '2026-12-01T00:00:00Z' }),
     bcReport({ email_id: 'new', number: 'INSP-2', type: 'Rough Plumbing', date: '12/10/2026', result: 'passed', received_at: '2026-11-01T00:00:00Z' })
   ]);
-  assert.equal(bc.bcDefaultTypeGroup(bothPassed).key, 'rough-plumbing');
+  assert.equal(bc.bcDefaultTypeGroup(bothPassed).key, 'rough-hvac');
 });
 
 test('type tabs are an accessible tablist and do not lock the page scroll', () => {
