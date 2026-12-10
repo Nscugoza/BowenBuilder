@@ -1,9 +1,9 @@
 // BowenBuilder service worker. Keep VERSION identical to BOWENBUILDER_VERSION,
 // the bowenbuilder-version meta tag, and the bbBuildVersion footer.
-// 7.1 Barrow County inspections. The on-hold AI assistant PR #10 was
-// labeled 6.7 and will rebump this VERSION (and the three labels in
-// index.html) when it merges.
-const VERSION = '7.1';
+// 7.2 shows the Barrow County tab after navigation. The on-hold AI
+// assistant PR #10 was labeled 6.7 and will rebump this VERSION (and the
+// three labels in index.html) when it merges.
+const VERSION = '7.2';
 const CACHE = `bowenbuilder-${VERSION}`;
 
 self.addEventListener('install', (event) => {

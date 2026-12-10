@@ -412,3 +412,7 @@ create policy barrow_worksheet_read
         and i.worksheet_files @> jsonb_build_array(jsonb_build_object('path', objects.name))
     )
   );
+
+-- Applied live by hand with migration 20261210164028. Authenticated users
+-- keep select and update(review_status) only.
+revoke insert, delete, truncate, references, trigger on table public.barrow_imports from authenticated;
