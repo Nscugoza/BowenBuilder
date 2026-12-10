@@ -107,11 +107,11 @@ function report(fields) {
   };
 }
 
-test('release labels, the service worker, and the AI assistant note are 7.0', () => {
-  assert.match(html, /<meta name="bowenbuilder-version" content="7\.0">/);
-  assert.match(html, /const BOWENBUILDER_VERSION='7\.0'/);
-  assert.match(html, /id="bbBuildVersion"[^>]*>\s*BowenBuilder 7\.0\s*</);
-  assert.match(worker, /const VERSION = '7\.0'/);
+test('release labels, the service worker, and the AI assistant note are 7.1', () => {
+  assert.match(html, /<meta name="bowenbuilder-version" content="7\.1">/);
+  assert.match(html, /const BOWENBUILDER_VERSION='7\.1'/);
+  assert.match(html, /id="bbBuildVersion"[^>]*>\s*BowenBuilder 7\.1\s*</);
+  assert.match(worker, /const VERSION = '7\.1'/);
   assert.match(worker, /bowenbuilder-\$\{VERSION\}/);
   assert.match(html, /PR #10/);
   assert.match(html, /7\.1/);
@@ -288,9 +288,9 @@ test('the RightChoice module builds text, asks before writing, and stays admin a
   assert.match(source, /rcFilter=label/);
   assert.match(source, /Inspector: /);
   assert.match(source, /rc-panel/);
-  assert.match(html, /#rcDialog \.rc-pill\{[^}]*align-self:flex-start/);
-  assert.match(html, /#rcDialog \.rc-pill\{[^}]*white-space:nowrap/);
-  assert.match(html, /#rcDialog \.rc-pill\{[^}]*line-height:1/);
+  assert.match(html, /#rcDialog \.rc-pill,#bcDialog \.rc-pill\{[^}]*align-self:flex-start/);
+  assert.match(html, /#rcDialog \.rc-pill,#bcDialog \.rc-pill\{[^}]*white-space:nowrap/);
+  assert.match(html, /#rcDialog \.rc-pill,#bcDialog \.rc-pill\{[^}]*line-height:1/);
   assert.match(source, /rc-icon-alert/);
   assert.match(source, /cleared\?'✓':'!'/);
   assert.match(source, /No corrections required/);
