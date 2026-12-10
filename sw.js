@@ -1,10 +1,10 @@
 // BowenBuilder service worker. Keep VERSION identical to BOWENBUILDER_VERSION,
 // the bowenbuilder-version meta tag, and the bbBuildVersion footer.
-// 7.5 collapses each lot in the RightChoice and Barrow County views.
+// 7.6 describes outstanding items by count and by the lots they cover.
 // The on-hold AI assistant PR #10 was labeled 6.7 and will rebump this
 // VERSION (and the three labels in index.html) when it merges.
-const VERSION = '7.5';
-const CACHE = `bowenbuilder-${VERSION}-duplicate-keep`;
+const VERSION = '7.6';
+const CACHE = `bowenbuilder-${VERSION}`;
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();

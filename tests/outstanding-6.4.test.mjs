@@ -19,18 +19,18 @@ const edge = fs.readFileSync(
 
 function outstandingHelpers() {
   const start = html.indexOf('function outstandingItemStatus(item){');
-  const end = html.indexOf('function outstandingCountText(counts){');
+  const end = html.indexOf('function outstandingCountText(counts, lots){');
   assert.ok(start !== -1 && end > start);
   const textEnd = html.indexOf('\nconst SB_URL', end);
   assert.ok(textEnd > end);
   return new Function(`${html.slice(start, textEnd)}\nreturn {outstandingItemStatus, outstandingCounts, outstandingCountText};`)();
 }
 
-test('version labels and the service worker agree on 7.5', () => {
-  assert.match(html, /<meta name="bowenbuilder-version" content="7\.5">/);
-  assert.match(html, /const BOWENBUILDER_VERSION='7\.5'/);
-  assert.match(html, /id="bbBuildVersion"[^>]*>\s*BowenBuilder 7\.5\s*</);
-  assert.match(worker, /const VERSION = '7\.5'/);
+test('version labels and the service worker agree on 7.6', () => {
+  assert.match(html, /<meta name="bowenbuilder-version" content="7\.6">/);
+  assert.match(html, /const BOWENBUILDER_VERSION='7\.6'/);
+  assert.match(html, /id="bbBuildVersion"[^>]*>\s*BowenBuilder 7\.6\s*</);
+  assert.match(worker, /const VERSION = '7\.6'/);
   assert.match(worker, /bowenbuilder-\$\{VERSION\}/);
   assert.match(html, /rebump/);
   assert.match(worker, /rebump/);
@@ -60,7 +60,7 @@ test('outstanding status keeps older completed items closed', () => {
     { completed: true, status: 'done' }
   ]);
   assert.deepEqual(counts, { open: 1, awaiting: 1, verified: 1 });
-  assert.equal(outstandingCountText(counts), '1 open · 1 awaiting verify');
+  assert.equal(outstandingCountText(counts), '1 outstanding item\n1 waiting on your sign-off');
   assert.equal(outstandingCountText({ open: 0, awaiting: 0 }), '');
 });
 

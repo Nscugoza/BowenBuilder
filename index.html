@@ -5,7 +5,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="bowenbuilder-version" content="7.5">
+<meta name="bowenbuilder-version" content="7.6">
 <meta name="theme-color" content="#0b2f57">
 <script>
 (function(){
@@ -4204,7 +4204,7 @@ button.teams-file-row:hover{border-color:#bdccdd}
 .trade-lot-preview{position:fixed;z-index:99999;inset:0;background:#f1f5fa;overflow:auto;padding:18px}.trade-lot-preview-inner{max-width:1140px;margin:auto}.trade-lot-preview-bar{position:sticky;top:0;z-index:5;background:#092644;color:#fff;padding:12px;border-radius:12px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}.trade-lot-preview-bar button{background:white;color:#123456}.trade-lot-preview .trade-lot-panel,.trade-lot-preview .trade-lot-meta>div,.trade-lot-preview .trade-lot-action{background:white}
 @media(max-width:600px){.trade-lot-hero{min-height:230px}.trade-lot-hero-copy h2{font-size:27px}.trade-lot-meta{grid-template-columns:repeat(2,minmax(0,1fr))}.trade-lot-actions{grid-template-columns:repeat(3,minmax(0,1fr))}.trade-lot-action{font-size:12px;padding:9px;min-height:60px}.trade-lot-panels{grid-template-columns:1fr}.trade-lot-preview{padding:9px}}
 .portal-schedule-notes{margin-top:9px;padding:10px;border-radius:9px;background:rgba(80,120,170,.08);font-size:13px}.schedule-media-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.schedule-media-link{display:inline-block;padding:7px 10px;border-radius:8px;border:1px solid #9aa8b8;text-decoration:none;font-size:12px}.schedule-media-editor{padding:10px;border:1px solid #b8c3d1;border-radius:10px}.portal-schedule-event{cursor:pointer}
-.outstanding-counts{margin-top:8px;font-size:12px;font-weight:800;color:var(--c-173f6c)}
+.outstanding-counts{margin-top:8px;font-size:12px;font-weight:800;color:var(--c-173f6c);line-height:1.35;white-space:pre-line;overflow-wrap:break-word}
 .outstanding-badge{display:inline-flex;align-items:center;border-radius:999px;padding:3px 8px;font-size:11px;font-weight:800;background:#eaf2fb;color:var(--c-173f6c)}
 .outstanding-badge.done{background:#fff6e8;color:#9a6700}
 .outstanding-badge.verified{background:#e7f6ee;color:#067647}
@@ -6264,9 +6264,9 @@ const $=id=>document.getElementById(id);
 // labels identical: this constant, the bowenbuilder-version meta tag, and
 // the bbBuildVersion footer. Open tabs compare this constant with the
 // deployed meta tag.
-// 7.5 collapses each lot in the RightChoice and Barrow County views.
+// 7.6 describes outstanding items by count and by the lots they cover.
 // The on-hold AI assistant PR #10 was labeled 6.7 and will rebump these labels when it merges.
-const BOWENBUILDER_VERSION='7.5';
+const BOWENBUILDER_VERSION='7.6';
 installBowenThemeControls();
 
 function outstandingItemStatus(item){
@@ -6286,11 +6286,28 @@ function outstandingCounts(list){
   });
   return counts;
 }
-function outstandingCountText(counts){
-  const parts=[];
-  if(counts?.open) parts.push(`${counts.open} open`);
-  if(counts?.awaiting) parts.push(`${counts.awaiting} awaiting verify`);
-  return parts.join(' · ');
+function outstandingOpenLots(list){
+  const ids=new Set();
+  (list||[]).forEach(item=>{
+    if(outstandingItemStatus(item)!=='open'||item?.lot_id==null||item.lot_id==='') return;
+    ids.add(String(item.lot_id));
+  });
+  return ids.size;
+}
+function outstandingCountText(counts, lots){
+  const open=Number(counts?.open)||0;
+  const awaiting=Number(counts?.awaiting)||0;
+  const lines=[];
+  if(open>0){
+    const items=open===1?'1 outstanding item':`${open} outstanding items`;
+    const lotCount=Number(lots);
+    let line=items;
+    if(lotCount===1) line+=' on 1 lot';
+    else if(lotCount>1) line+=` across ${lotCount} lots`;
+    lines.push(line);
+  }
+  if(awaiting>0) lines.push(awaiting===1?'1 waiting on your sign-off':`${awaiting} waiting on your sign-off`);
+  return lines.join('\n');
 }
 const SB_URL='https://oztefiymckpyxiewgxtc.supabase.co';
 const SB_KEY='sb_publishable__ItoYGeHKEGTBFiE7JM74w_1F-qERVe';
@@ -12964,8 +12981,9 @@ function showSubs(){
  $('subdivisionsView').classList.remove('hidden');$('heroTitle').textContent='Subdivisions';$('heroSub').textContent='Choose a subdivision to view its lots.';updateHeroSiteMap(null);
  $('subdivisionGrid').innerHTML=subdivisions.map(s=>{
    const lotIds=lots.filter(l=>l.subdivision_id===s.id).map(l=>l.id);
-   const counts=outstandingCounts(outstandingItems.filter(p=>lotIds.includes(p.lot_id)));
-   const countText=outstandingCountText(counts);
+   const subItems=outstandingItems.filter(p=>lotIds.includes(p.lot_id));
+   const counts=outstandingCounts(subItems);
+   const countText=outstandingCountText(counts, outstandingOpenLots(subItems));
    return `<button class="card click-card sub-card" data-sub="${s.id}"><div><span class="pill">Subdivision</span><h3>${esc(s.name)}</h3></div><div><div class="muted">${lots.filter(l=>l.subdivision_id===s.id).length} lots</div>${countText?`<div class="outstanding-counts">${esc(countText)}</div>`:''}</div></button>`;
  }).join('');
  document.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>{currentSubdivision=b.dataset.sub;subdivisionViewMode='lots';showLots()});
@@ -25281,7 +25299,7 @@ if(new URLSearchParams(location.search).get('barrowSample')==='1') bcRenderSampl
 </script>
 
 <div id="bbBuildVersion" class="bb-build-version">
-  BowenBuilder 7.5</div>
+  BowenBuilder 7.6</div>
 
 
 
