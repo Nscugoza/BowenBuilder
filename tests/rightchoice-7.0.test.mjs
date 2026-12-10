@@ -282,6 +282,11 @@ test('the RightChoice module builds text, asks before writing, and stays admin a
   assert.match(source, /rcFilter=label/);
   assert.match(source, /Inspector: /);
   assert.match(source, /rc-panel/);
+  assert.match(html, /#rcDialog \.rc-pill\{[^}]*align-self:flex-start/);
+  assert.match(html, /#rcDialog \.rc-pill\{[^}]*white-space:nowrap/);
+  assert.match(html, /#rcDialog \.rc-pill\{[^}]*line-height:1/);
+  assert.match(source, /rc-icon-alert/);
+  assert.match(source, /cleared\?'✓':'!'/);
   assert.match(source, /No corrections required/);
   assert.match(source, /Inspector correction/);
   assert.match(source, /Original inspector notes:/);
@@ -411,6 +416,8 @@ test('calendar names, the next business day, and a later GO clear an old NO GO',
   assert.equal(api.rcCalendarBadge(failedItem, [failedItem, passedItem]).text, 'NO GO, reinspected and passed');
   assert.equal(api.rcCalendarBadge(passedItem, [failedItem, passedItem]).text, 'GO');
   assert.equal(failedItem.inspection_status, 'failed');
+  assert.match(html, /scheduleResultBadge\(x, arr\)/);
+  assert.match(html, /bb-calendar-inspection \$\{esc\(badge\.className\)\}/);
 });
 
 test('the inbound function drops the forward-test subject and still verifies Svix', () => {
