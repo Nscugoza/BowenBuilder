@@ -60,7 +60,17 @@ const api = load([
   'rcSummarize',
   'rcSummaryText',
   'rcLotVisible',
-  'rcPlanResync'
+  'rcPlanResync',
+  'rcInspectorFromText',
+  'rcReportDateLabel',
+  'rcReportKindLabel',
+  'rcCalendarName',
+  'rcReinspectionName',
+  'rcNextBusinessDay',
+  'rcLaterApprovedGo',
+  'rcCalendarKind',
+  'rcLaterScheduleGo',
+  'rcCalendarBadge'
 ]);
 
 function item(id, lot, name, day, extra = {}) {
@@ -268,8 +278,28 @@ test('the RightChoice module builds text, asks before writing, and stays admin a
   assert.match(source, /itemStartKey\(/);
   assert.match(source, /eq\('status', item\.status\)/);
   assert.match(source, /let rcFilter='All'/);
-  assert.match(source, /filter\.value=rcFilter/);
-  assert.match(source, /rcFilter=filter\.value/);
+  assert.match(source, /rcFilter===label/);
+  assert.match(source, /rcFilter=label/);
+  assert.match(source, /Inspector: /);
+  assert.match(source, /rc-panel/);
+  assert.match(source, /No corrections required/);
+  assert.match(source, /Inspector correction/);
+  assert.match(source, /Original inspector notes:/);
+  assert.match(source, /stored inspection photo/);
+  assert.match(source, /createSignedUrls\(/);
+  assert.match(source, /3600/);
+  assert.match(source, /img\.loading='lazy'/);
+  assert.match(source, /rc-lightbox/);
+  assert.match(source, /rc-photo-placeholder/);
+  assert.match(source, /Photo could not be loaded/);
+  assert.doesNotMatch(source, /createSignedUrl\(photo\.path, 60\)/);
+  assert.doesNotMatch(source, /createSignedUrl\(photo\.path, 120\)/);
+  const card = extractFunction(source, 'rcReportCard');
+  const gridAt = card.indexOf('rcPhotoGrid(');
+  assert.ok(gridAt !== -1, 'rendered cards load their own photos');
+  assert.match(source, /Add to calendar/);
+  assert.match(source, /checkbox\.checked=true/);
+  assert.doesNotMatch(source, /rc-add-calendar hidden/);
   assert.match(source, /Passed \(GO\)/);
   assert.match(source, /Needs reinspection/);
   assert.match(source, /Waiting for review/);
@@ -334,6 +364,53 @@ test('the baseline migration matches production and the assign migration is the 
   assert.match(assign, /grant execute on function public\.rightchoice_assign_lot\(text, uuid\) to authenticated/);
   assert.doesNotMatch(assign, /grant execute on function public\.rightchoice_assign_lot\(text, uuid\) to anon/);
   assert.doesNotMatch(assign, /grant execute on function public\.rightchoice_assign_lot\(text, uuid\) to public/);
+});
+
+test('the technician bullet is the inspector, and email From lines are ignored', () => {
+  const xiong = 'Technician\n\n  *   Xiong, Kheng\nreference id #54343\n';
+  const joyner = 'From: pjoyner@vallus.com\nTechnician\n\n  *   Joyner, Patrick\n';
+  const andrews = 'From: Davis Andrews via RC Dog v3 <softwaredevelopers@jacksonemc.com>\nTechnician\n\n  *   Andrews, Davis\n';
+  assert.equal(api.rcInspectorFromText(xiong), 'Kheng Xiong');
+  assert.equal(api.rcInspectorFromText(joyner), 'Patrick Joyner');
+  assert.equal(api.rcInspectorFromText(andrews), 'Davis Andrews');
+  assert.equal(api.rcInspectorFromText('BET test conducted by: Vallus  Phone: 770-822-3211'), '');
+  assert.equal(api.rcInspectorFromText('From: Steven Ross via RC Dog v3 <softwaredevelopers@jacksonemc.com>'), '');
+  assert.equal(api.rcInspectorFromText('Technician\n\n  *   Vallus\n'), '');
+  const report = {
+    email_id: '73',
+    lot_id: '73',
+    review_status: 'approved',
+    parsed: { inspection_type: 'Pre-Insulation', reinspection: true, report_date: '12/07/26', result: 'passed' }
+  };
+  assert.equal(api.rcReportDateLabel(report), 'December 7, 2026');
+  assert.equal(api.rcReportKindLabel(report), 'Reinspection');
+  assert.equal(api.rcReportKindLabel({ parsed: { inspection_type: 'Pre-Insulation', reinspection: false, report_date: '09/16/26', result: 'failed' } }), 'Pre-Insulation');
+});
+
+test('calendar names, the next business day, and a later GO clear an old NO GO', () => {
+  const pre = { parsed: { inspection_type: 'Pre-Insulation', reinspection: false, result: 'failed' } };
+  const preAgain = { parsed: { inspection_type: 'Pre-Insulation', reinspection: true, result: 'passed' } };
+  const final = { parsed: { inspection_type: 'Final', reinspection: false, result: 'failed' } };
+  const finalAgain = { parsed: { inspection_type: 'Final', reinspection: true, result: 'passed' } };
+  assert.equal(api.rcCalendarName(pre), 'RightChoice Pre-Insulation Inspection');
+  assert.equal(api.rcCalendarName(preAgain), 'RightChoice Pre-Insulation Inspection - Reinspection');
+  assert.equal(api.rcCalendarName(final), 'RightChoice Final Inspection');
+  assert.equal(api.rcReinspectionName(final), 'RightChoice Final Inspection - Reinspection');
+  assert.equal(api.rcNextBusinessDay('2026-12-10'), '2026-12-11');
+  assert.equal(api.rcNextBusinessDay('2026-12-11'), '2026-12-14');
+  assert.equal(api.rcNextBusinessDay('2026-12-12'), '2026-12-14');
+  assert.equal(api.rcNextBusinessDay('2026-12-13'), '2026-12-14');
+  const older = report({ email_id: 'old', lot_id: '77', type: 'Pre-Insulation', date: '09/16/26', result: 'failed' });
+  const newer = report({ email_id: 'new', lot_id: '77', type: 'Pre-Insulation', date: '09/18/26', result: 'passed', reinspection: true });
+  const finalFail = report({ email_id: 'fin', lot_id: '77', type: 'Final', date: '12/01/26', result: 'failed', reinspection: true });
+  assert.equal(api.rcLaterApprovedGo(older, [older, newer, finalFail]), true);
+  assert.equal(api.rcLaterApprovedGo(finalFail, [older, newer, finalFail]), false);
+  const failedItem = item('a', '77', 'RightChoice Pre-Insulation Inspection', '2026-09-16', { inspection_status: 'failed', status: 'delayed' });
+  const passedItem = item('b', '77', 'RightChoice Pre-Insulation Inspection - Reinspection', '2026-09-18', { inspection_status: 'passed', status: 'complete' });
+  assert.equal(api.rcCalendarBadge(failedItem, [failedItem]).text, 'NO GO · Needs reinspection');
+  assert.equal(api.rcCalendarBadge(failedItem, [failedItem, passedItem]).text, 'NO GO, reinspected and passed');
+  assert.equal(api.rcCalendarBadge(passedItem, [failedItem, passedItem]).text, 'GO');
+  assert.equal(failedItem.inspection_status, 'failed');
 });
 
 test('the inbound function drops the forward-test subject and still verifies Svix', () => {

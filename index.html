@@ -484,11 +484,125 @@ dialog{
   color:var(--text);
 }
 dialog::backdrop{background:rgba(7,21,39,.7);backdrop-filter:blur(4px)}
-#rcDialog select{width:100%;max-width:100%;margin:8px 0;padding:8px;border-radius:10px}
-#rcDialog .card{margin:12px 0}
-#rcDialog details{margin:8px 0}
-#rcDialog img.rc-photo{display:block;max-width:100%;height:auto;margin-top:8px}
-#rcDialog .rc-error{padding:11px 13px;border-radius:12px;background:#fdeceb;color:#a1271d;border:1px solid #efaaa4;margin:8px 0}
+#rcDialog.rc-panel{
+  width:min(760px,94vw);
+  max-height:85vh;
+  overflow:auto;
+  padding:16px 16px 24px;
+  background:var(--bg);
+  color:var(--text);
+}
+#rcDialog .rc-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
+#rcDialog .rc-head h2{margin:0;color:var(--ink)}
+#rcDialog .rc-chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+#rcDialog .rc-chip{
+  border:1px solid var(--border);
+  background:var(--card);
+  color:var(--text);
+  border-radius:999px;
+  padding:6px 12px;
+  font-size:13px;
+  font-weight:750;
+}
+#rcDialog .rc-chip[aria-pressed="true"]{border-color:var(--blue);background:var(--blue-soft);color:var(--ink)}
+#rcDialog .rc-lot{margin:0 0 18px}
+#rcDialog .rc-lot-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 4px 8px}
+#rcDialog .rc-lot-head h3{margin:0;color:var(--ink)}
+#rcDialog .rc-lot-pills{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+#rcDialog .rc-report{
+  background:var(--card);
+  color:var(--text);
+  border:1px solid var(--border);
+  border-radius:18px;
+  padding:14px;
+  margin:10px 0;
+  box-shadow:var(--shadow);
+}
+#rcDialog .rc-report-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+#rcDialog .rc-report-head strong{font-size:16px;color:var(--ink)}
+#rcDialog .rc-subline,#rcDialog .rc-inspector{margin:3px 0 0;color:var(--muted);font-size:14px}
+#rcDialog .rc-pill{
+  display:inline-flex;
+  align-items:center;
+  flex:0 0 auto;
+  border-radius:999px;
+  padding:4px 10px;
+  font-size:12px;
+  font-weight:800;
+  background:color-mix(in srgb, var(--muted) 16%, var(--card));
+  color:var(--muted);
+}
+#rcDialog .rc-pill-go{background:color-mix(in srgb, var(--success) 16%, var(--card));color:var(--success)}
+#rcDialog .rc-pill-nogo{background:color-mix(in srgb, var(--danger) 14%, var(--card));color:var(--danger)}
+#rcDialog .rc-pill-pending{background:color-mix(in srgb, #d97706 18%, var(--card));color:#9a6700}
+#rcDialog .rc-pill-none{background:color-mix(in srgb, var(--muted) 14%, var(--card));color:var(--muted)}
+#rcDialog .rc-ok{display:flex;align-items:center;gap:8px;margin-top:12px;color:var(--success);font-weight:750}
+#rcDialog .rc-icon{
+  width:22px;height:22px;border-radius:50%;
+  display:inline-grid;place-items:center;
+  border:1.5px solid currentColor;font-size:13px;font-weight:800;flex:0 0 auto;
+}
+#rcDialog .rc-correction{
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:12px;
+  margin-top:10px;
+  background:var(--surface-2);
+}
+#rcDialog .rc-kicker{margin:0 0 8px;color:var(--muted);font-size:12px;font-weight:700}
+#rcDialog .rc-correction p{margin:4px 0}
+#rcDialog .rc-photo-grid{
+  display:grid;
+  grid-template-columns:repeat(3, minmax(0, 1fr));
+  gap:8px;
+  margin-top:8px;
+}
+#rcDialog .rc-photo-grid button{padding:0;border:0;background:transparent;border-radius:10px;width:100%}
+#rcDialog .rc-photo-grid img{width:100%;aspect-ratio:4/3;object-fit:cover;height:auto;border-radius:10px;background:var(--surface-2);display:block}
+#rcDialog .rc-photo-placeholder{
+  aspect-ratio:4/3;
+  border-radius:10px;
+  background:var(--surface-2);
+  color:var(--muted);
+  font-size:12px;
+  display:grid;
+  place-items:center;
+  text-align:center;
+  padding:6px;
+}
+.rc-lightbox{
+  position:fixed;
+  inset:0;
+  z-index:80;
+  display:grid;
+  place-items:center;
+  gap:12px;
+  padding:16px;
+  background:rgba(8,16,28,.88);
+}
+.rc-lightbox img{max-width:min(960px, 100%);max-height:82vh;object-fit:contain;border-radius:12px;background:#000}
+@media(max-width:700px){
+  #rcDialog .rc-photo-grid{grid-template-columns:repeat(3, minmax(0, 1fr))}
+}
+@media(max-width:380px){
+  #rcDialog .rc-photo-grid{grid-template-columns:repeat(2, minmax(0, 1fr))}
+}
+#rcDialog .rc-foot{display:flex;align-items:center;gap:8px;margin-top:12px;font-weight:800}
+#rcDialog .rc-foot-ok{color:var(--success)}
+#rcDialog .rc-foot-bad{color:var(--danger)}
+#rcDialog .rc-more{margin-top:8px}
+#rcDialog .rc-more summary{cursor:pointer;color:var(--muted);font-weight:750}
+#rcDialog .rc-add-calendar{display:flex;align-items:center;gap:8px;margin:8px 0;font-weight:750;color:var(--text)}
+#rcDialog .rc-error{padding:11px 13px;border-radius:12px;background:color-mix(in srgb, var(--danger) 12%, var(--card));color:var(--danger);border:1px solid color-mix(in srgb, var(--danger) 35%, var(--border));margin:8px 0}
+html[data-theme="dark"] #rcDialog .rc-pill-pending{color:#f5c16c}
+@media(max-width:700px){
+  #rcDialog.rc-panel{
+    width:100vw;max-width:100vw;height:100vh;max-height:100vh;
+    margin:0;border-radius:0;padding:14px 14px 32px;
+  }
+  #rcDialog .rc-report-head{align-items:flex-start}
+  #rcDialog .rc-lot-head{align-items:flex-start}
+}
 .sheet{padding:22px;background:var(--card)}
 .dialog-head{
   display:flex;
@@ -12775,7 +12889,7 @@ function renderSubdivisionAgendaDay(title,dateKey){
        <div>
          <div class="subdivision-agenda-lot">${esc(lot?.lot_name||'Lot')}</div>
          <h4>${esc(i.name||i.item_type||'Scheduled Work')}</h4>
-         ${inspectionLabel?`<div class="overview-inspection-result ${esc(inspectionRaw)}">Inspection: ${esc(inspectionLabel)}</div>`:''}
+         ${scheduleResultMarkup(i, items)}
        </div>
        <span class="schedule-status-pill ${esc(i.status||'scheduled')}">${esc(statusDisplay(i.status))}</span>
      </div>
@@ -15793,7 +15907,7 @@ function showLot(preserveScroll=false){
      <div>
        <span class="schedule-status-pill ${esc(i.status)}">${esc((i.status||'').replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase()))}</span>
        <h4>${esc(i.name)}</h4>
-       ${inspectionLabel?`<div class="overview-inspection-result ${esc(inspectionRaw)}">Inspection: ${esc(inspectionLabel)}</div>`:''}
+       ${scheduleResultMarkup(i, li)}
        <div class="schedule-meta">${esc(i.item_type)}${i.crew?' · '+esc(i.crew):''}<br>${esc(scheduleDateRangeLabel(sd,ed,i))}</div>
        ${quickActions}
      </div>
@@ -16505,6 +16619,21 @@ function inspectionStatusDisplay(status){
  };
  return labels[raw]||raw.replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase());
 }
+function scheduleResultBadge(item, list){
+ if(typeof window.rcCalendarBadge==='function'){
+  const badge=window.rcCalendarBadge(item, list||items);
+  if(badge&&badge.text) return badge;
+ }
+ const raw=String(item&&item.inspection_status||'').toLowerCase();
+ const label=inspectionStatusDisplay(raw);
+ if(!label) return null;
+ return {text:'Inspection: '+label, className:raw};
+}
+function scheduleResultMarkup(item, list){
+ const badge=scheduleResultBadge(item, list);
+ if(!badge) return '';
+ return `<div class="overview-inspection-result ${esc(badge.className)}">${esc(badge.text)}</div>`;
+}
 function renderScheduleListView(){
  const arr=subdivisionScheduleItems().slice().sort((a,b)=>String(a.starts_at||'').localeCompare(String(b.starts_at||'')));
  $('allSchedule').innerHTML=arr.length?arr.map(i=>{
@@ -16513,6 +16642,7 @@ function renderScheduleListView(){
      <div>
        <span class="schedule-status-pill ${esc(i.status||'scheduled')}">${esc(statusDisplay(i.status))}</span>
        <h4>${esc(scheduleLotName(i))} · ${esc(i.name)}</h4>
+       ${scheduleResultMarkup(i, items)}
        <div class="schedule-meta">${esc(i.item_type||'Job')}${i.crew?' · '+esc(i.crew):''}<br>${esc(scheduleDateRangeLabel(sd,ed,i))}</div>
      </div>
      <div class="schedule-actions"><button class="iconbtn" type="button" data-schedule-list-edit="${i.id}">Edit</button></div>
@@ -16558,10 +16688,9 @@ function renderScheduleCalendar(){
    if(scheduleMoveItemId)btn.classList.add('move-target');
    btn.setAttribute('aria-label',`${d.toLocaleDateString()}, ${dayItems.length} schedule item${dayItems.length===1?'':'s'}`);
    const eventHtml=dayItems.slice(0,3).map(x=>{
-     const inspection=inspectionStatusDisplay(x.inspection_status);
-     const inspectionClass=esc(String(x.inspection_status||'').toLowerCase());
+     const badge=scheduleResultBadge(x, arr);
      const timeLabel=scheduleAppointmentTimeLabel(x.appointment_time);
-     return `<span class="bb-calendar-event ${esc(x.status||'scheduled')}" data-bb-event-id="${x.id}" title="${esc(x.name)}${timeLabel?' · '+esc(timeLabel):''}${inspection?' · Inspection: '+esc(inspection):''}"><span>${esc(x.name)}${timeLabel?` · ${esc(timeLabel)}`:''}</span>${inspection?`<span class="bb-calendar-inspection ${inspectionClass}">Inspection: ${esc(inspection)}</span>`:''}</span>`;
+     return `<span class="bb-calendar-event ${esc(x.status||'scheduled')}" data-bb-event-id="${x.id}" title="${esc(x.name)}${timeLabel?' · '+esc(timeLabel):''}${badge?' · '+esc(badge.text):''}"><span>${esc(x.name)}${timeLabel?` · ${esc(timeLabel)}`:''}</span>${badge?`<span class="bb-calendar-inspection ${esc(badge.className)}">${esc(badge.text)}</span>`:''}</span>`;
    }).join('');
    const commHtml=(wasEmailedDate(key)||wasTextedDate(key))
      ? `<div class="bb-calendar-comm-marks">${wasEmailedDate(key)?'<span class="bb-calendar-comm-mark email" title="Email opened for this date">E</span>':''}${wasTextedDate(key)?'<span class="bb-calendar-comm-mark text" title="Text opened for this date">T</span>':''}</div>`
@@ -19792,7 +19921,7 @@ function renderSelectedScheduleDay(){
      <div class="bb-calendar-selected-item bb-swipe-content" data-swipe-content="${i.id}">
        <div class="bb-calendar-selected-main">
          <div class="bb-calendar-selected-title">${esc(scheduleLotName(i))} · ${esc(i.name)}</div>
-         <div class="bb-calendar-selected-meta">${scheduleAppointmentTimeLabel(i.appointment_time)?esc(scheduleAppointmentTimeLabel(i.appointment_time))+' · ':''}${esc(statusDisplay(i.status))}${i.crew?' · '+esc(i.crew):''}${inspectionStatusDisplay(i.inspection_status)?' · Inspection: '+esc(inspectionStatusDisplay(i.inspection_status)):''}</div>
+         <div class="bb-calendar-selected-meta">${scheduleAppointmentTimeLabel(i.appointment_time)?esc(scheduleAppointmentTimeLabel(i.appointment_time))+' · ':''}${esc(statusDisplay(i.status))}${i.crew?' · '+esc(i.crew):''}${scheduleResultBadge(i, subdivisionScheduleItems())?' · '+esc(scheduleResultBadge(i, subdivisionScheduleItems()).text):''}</div>
        </div>
        <button class="bb-calendar-item-more" type="button" data-bb-calendar-more="${i.id}" aria-label="Actions for ${esc(i.name)}" title="Actions (or press and hold)">⋯</button>
      </div>
@@ -20041,6 +20170,37 @@ async function portalScheduleHydrateMedia(root){
   holder.innerHTML=await portalScheduleMediaMarkup(item)||'<span class="muted">Attachments unavailable</span>';
  }
 }
+async function insertScheduleItem(payload, options){
+ const opts=options||{};
+ const session=await ensureBowenBuilderSession({showAlert:!opts.quiet});
+ if(!session) return {data:null, error:{message:'Sign in to continue.'}};
+ const writeSchedule=()=>db.from('schedule_items').insert(payload).select().single();
+ let result=await writeSchedule();
+ if(result.error && isBowenBuilderAuthOrRlsError(result.error)){
+  const refreshed=await ensureBowenBuilderSession({showAlert:false,forceRefresh:true});
+  if(refreshed) result=await writeSchedule();
+ }
+ if(result.error||!result.data) return result;
+ if(!opts.skipVendorAlerts) scheduleAlertsKick();
+ const startDate=dateInputValue(payload.starts_at);
+ logBowenActivity('schedule_created',{label:`Added ${payload.name}`,entityType:'schedule_item',entityId:result.data.id,subdivisionId:subdivisionForLot(payload.lot_id),lotId:payload.lot_id,force:true,metadata:{status:payload.status,start_date:startDate,end_date:dateInputValue(payload.ends_at)}});
+ const index=items.findIndex(x=>String(x.id)===String(result.data.id));
+ if(index>=0) items[index]=result.data;
+ else items.push(result.data);
+ items.sort((a,b)=>String(a.starts_at||'').localeCompare(String(b.starts_at||'')));
+ return result;
+}
+async function refreshScheduleAfterWrite(lotId){
+ if(currentScreen()==='schedule'){
+  await refreshPreservingCalendar();
+  return;
+ }
+ const returnSubdivision=currentSubdivision;
+ await load();
+ currentSubdivision=lots.find(l=>String(l.id)===String(lotId))?.subdivision_id||returnSubdivision;
+ currentLot=lotId;
+ if(currentLot && lots.some(l=>String(l.id)===String(currentLot))) showLot(true);
+}
 async function saveSchedule(e){
  e.preventDefault();
 
@@ -20079,6 +20239,25 @@ async function saveSchedule(e){
     notes:$('scheduleNotes').value.trim()
    };
    if(!payload.name){alert('Please enter a schedule item name.');return}
+
+   if(!id){
+     const inserted=await insertScheduleItem(payload);
+     if(inserted.error||!inserted.data){
+       alert((inserted.error&&inserted.error.message)||'BowenBuilder could not save this schedule item.');
+       return;
+     }
+     await scheduleMediaCommit(inserted.data.id);
+     $('scheduleDialog').close();
+     if(scheduleContext==='schedule') await refreshPreservingCalendar();
+     else {
+       const returnSubdivision=currentSubdivision;
+       await load();
+       currentSubdivision=lots.find(l=>l.id===payload.lot_id)?.subdivision_id||returnSubdivision;
+       currentLot=payload.lot_id;
+       showLot();
+     }
+     return;
+   }
 
    const writeSchedule=()=>id
      ? db.rpc('bowenbuilder_update_schedule_item',{p_item_id:id,p_payload:payload})
@@ -22085,11 +22264,12 @@ let rcNotice='';
 const rcDialog=rcEl('dialog');
 rcDialog.id='rcDialog';
 rcDialog.setAttribute('aria-label','RightChoice Inspections');
-rcDialog.style.cssText='width:min(760px,94vw);max-height:85vh;overflow:auto;padding:16px';
+rcDialog.className='rc-panel';
 document.body.append(rcDialog);
 
 function rcClose(){
   rcGeneration+=1;
+  rcCloseLightbox();
   if(rcDialog.open) rcDialog.close();
 }
 function rcStillOpen(token, sid){
@@ -22124,10 +22304,11 @@ async function rcFetchReports(ids){
     if(linked.error) throw linked.error;
     (linked.data||[]).forEach(row=>rows.push(row));
   }
-  if(!isBowenBuilderAdmin()) return rows;
+  if(!isBowenBuilderAdmin()){ await rcFillInspectors(rows); return rows; }
   const unmatched=await db.from('rightchoice_imports').select(RC_REPORT_COLUMNS).is('lot_id', null).limit(2000);
   if(unmatched.error) throw unmatched.error;
   (unmatched.data||[]).forEach(row=>rows.push(row));
+  await rcFillInspectors(rows);
   return rows;
 }
 async function rcFetchSchedule(ids){
@@ -22165,6 +22346,12 @@ function rcMountPicker(parent, report, scheduleItems, onDone){
     select.append(option);
   });
   const row=rcEl('div', null, 'actions');
+  const addLabel=rcEl('label', null, 'rc-add-calendar');
+  const checkbox=document.createElement('input');
+  checkbox.type='checkbox';
+  checkbox.checked=true;
+  addLabel.append(checkbox, rcEl('span', 'Add to calendar'));
+  box.append(addLabel);
   row.append(rcButton('Use this inspection', ()=>{
     const item=choices.find(entry=>String(entry.id)===select.value);
     if(!item){
@@ -22173,36 +22360,51 @@ function rcMountPicker(parent, report, scheduleItems, onDone){
     }
     onDone(item);
   }, 'primary'));
+  row.append(rcButton('Add new calendar item', ()=>{
+    if(!checkbox.checked){
+      rcShowNote(box, 'Add to calendar is unchecked.', 'rc-error');
+      return;
+    }
+    onDone('add');
+  }));
   row.append(rcButton('Skip', ()=>onDone(null)));
   box.append(select, row);
   parent.append(box);
 }
+async function rcFinishCalendarChoice(report, choice, host, ctx){
+  if(choice==='add'){
+    try{
+      await rcInsertCalendarItem(report, rcReportDay(report), 'result');
+      rcNotice='Report approved. Added '+rcCalendarName(report)+' to the calendar.';
+    }catch(error){
+      rcShowNote(host, 'Report approved, but the calendar item was not added: '+(error&&error.message?error.message:'unknown error'), 'rc-error');
+      return;
+    }
+  }else if(choice){
+    try{
+      const result=await rcApplyMatch(report, choice);
+      await refreshScheduleAfterWrite(report.lot_id);
+      rcNotice='Report approved. '+result.message;
+    }catch(error){
+      rcShowNote(host, 'Report approved, but schedule sync failed: '+(error&&error.message?error.message:'unknown error'), 'rc-error');
+      return;
+    }
+  }else{
+    rcNotice='Report approved. Schedule was not changed.';
+  }
+  if(report.parsed&&report.parsed.result==='failed'){
+    rcMountReinspection(host, report, ctx);
+    return;
+  }
+  rcOpen(ctx.sid, ctx.lotId);
+}
 async function rcAfterApprove(report, scheduleItems, host, ctx){
   const match=rcMatchSchedule(report, scheduleItems);
   if(match.status==='unique'){
-    try{
-      const result=await rcApplyMatch(report, match.item);
-      rcNotice='Report approved. '+result.message;
-    }catch(error){
-      rcNotice='Report approved, but schedule sync failed: '+(error&&error.message?error.message:'unknown error');
-    }
-    rcOpen(ctx.sid, ctx.lotId);
+    await rcFinishCalendarChoice(report, match.item, host, ctx);
     return;
   }
-  rcMountPicker(host, report, scheduleItems, async item=>{
-    if(!item){
-      rcNotice='Report approved. Schedule was not changed.';
-      rcOpen(ctx.sid, ctx.lotId);
-      return;
-    }
-    try{
-      const result=await rcApplyMatch(report, item);
-      rcNotice='Report approved. '+result.message;
-    }catch(error){
-      rcNotice='Report approved, but schedule sync failed: '+(error&&error.message?error.message:'unknown error');
-    }
-    rcOpen(ctx.sid, ctx.lotId);
-  });
+  rcMountPicker(host, report, scheduleItems, choice=>rcFinishCalendarChoice(report, choice, host, ctx));
 }
 function rcTogglePhoto(host, photo){
   const existing=host.querySelector('img.rc-photo');
@@ -22213,7 +22415,7 @@ function rcTogglePhoto(host, photo){
   if(existing) existing.remove();
   const hold=rcEl('p','Loading photo…','muted');
   host.append(hold);
-  db.storage.from('rightchoice-photos').createSignedUrl(photo.path, 60).then(result=>{
+  db.storage.from('rightchoice-photos').createSignedUrl(photo.path, 3600).then(result=>{
     hold.remove();
     if(!host.isConnected) return;
     const error=result&&result.error;
@@ -22311,12 +22513,15 @@ function rcMountResync(parent, reports, scheduleItems, ctx){
       const skip=rcEl('option','Skip');
       skip.value='';
       select.append(skip);
+      const addOption=rcEl('option','Add new calendar item');
+      addOption.value='__add__';
+      select.append(addOption);
       rcSortItems(rcLotSchedule(step.report.lot_id, scheduleItems)).forEach(item=>{
         const option=rcEl('option', rcItemLabel(item));
         option.value=String(item.id);
         select.append(option);
       });
-      select.value=manual?String(choices[step.report.email_id]||''):(step.chosen?String(step.chosen.id):'');
+      select.value=manual?String(choices[step.report.email_id]||''):(step.chosen?String(step.chosen.id):(step.match.status==='none'?'__add__':''));
       select.onchange=()=>{
         choices[step.report.email_id]=select.value;
         draw();
@@ -22329,7 +22534,7 @@ function rcMountResync(parent, reports, scheduleItems, ctx){
   const actions=rcEl('div', null, 'actions');
   actions.append(rcButton('Apply updates', ()=>{
     const steps=rcPlanResync(reports, scheduleItems, choices);
-    const writing=steps.filter(step=>step.chosen);
+    const writing=steps.filter(step=>{ const manual=Object.prototype.hasOwnProperty.call(choices, step.report.email_id); const value=manual?choices[step.report.email_id]:(step.chosen?String(step.chosen.id):(step.match.status==='none'?'__add__':'')); return !!value; });
     if(!writing.length){
       rcShowNote(panel, 'Nothing to write. Choose a schedule item or cancel.', 'rc-error');
       return;
@@ -22339,11 +22544,20 @@ function rcMountResync(parent, reports, scheduleItems, ctx){
       const notes=[];
       for(let index=0; index<steps.length; index+=1){
         const step=steps[index];
-        if(!step.chosen) continue;
+        const manual=Object.prototype.hasOwnProperty.call(choices, step.report.email_id);
+        const value=manual?choices[step.report.email_id]:(step.chosen?String(step.chosen.id):(step.match.status==='none'?'__add__':''));
+        if(!value) continue;
         try{
-          const result=await rcApplyMatch(step.report, step.chosen);
-          notes.push(result.message);
-          if(!result.ok) break;
+          if(value==='__add__'){
+            await rcInsertCalendarItem(step.report, rcReportDay(step.report), 'result');
+            notes.push('Added '+rcCalendarName(step.report)+' to the calendar.');
+          }else{
+            const item=step.chosen&&String(step.chosen.id)===String(value)?step.chosen:(scheduleItems||[]).find(row=>String(row.id)===String(value));
+            if(!item) throw new Error('Choose a schedule item.');
+            const result=await rcApplyMatch(step.report, item);
+            notes.push(result.message);
+            if(!result.ok) break;
+          }
         }catch(error){
           notes.push('Schedule sync failed: '+(error&&error.message?error.message:'unknown error'));
           break;
@@ -22404,64 +22618,362 @@ function rcMountUnmatched(parent, reports, ctx){
   });
   parent.append(section);
 }
+
+function rcInspectorFromText(text){
+  const match=String(text||'').match(/Technician\s+\*\s+([^\r\n]+)/i);
+  if(!match) return '';
+  const raw=match[1].trim();
+  const parts=raw.match(/^([A-Za-z][A-Za-z' .-]*),\s*([A-Za-z][A-Za-z' .-]*)$/);
+  if(!parts) return '';
+  return (parts[2].trim()+' '+parts[1].trim()).replace(/\s+/g,' ');
+}
+function rcKnownInspector(report){
+  const saved=report&&report.parsed&&report.parsed.inspector;
+  if(typeof saved==='string'&&saved.trim()) return saved.trim();
+  if(report&&typeof report.rcInspector==='string') return report.rcInspector.trim();
+  return '';
+}
+async function rcFillInspectors(rows){
+  const missing=(rows||[]).filter(report=>!rcKnownInspector(report));
+  if(!missing.length) return;
+  const result=await db.from('rightchoice_imports').select('email_id,report_text').in('email_id', missing.map(report=>report.email_id));
+  if(result.error||!result.data) return;
+  const names={};
+  result.data.forEach(row=>{ names[row.email_id]=rcInspectorFromText(row.report_text); });
+  missing.forEach(report=>{ if(names[report.email_id]) report.rcInspector=names[report.email_id]; });
+}
+function rcReportDateLabel(report){
+  const time=rcReportTime(report);
+  if(!time) return 'Unknown date';
+  const day=new Date(time);
+  const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  return months[day.getUTCMonth()]+' '+day.getUTCDate()+', '+day.getUTCFullYear();
+}
+function rcReportKindLabel(report){
+  if(rcReportIsReinspection(report)) return 'Reinspection';
+  if(rcReportType(report)==='final') return 'Final';
+  if(rcReportType(report)==='pre-insulation') return 'Pre-Insulation';
+  return 'Inspection';
+}
+function rcReportPill(report){
+  if(report&&report.review_status==='pending') return {text:'Pending review', className:'rc-pill rc-pill-pending'};
+  if(report&&report.review_status==='approved'&&report.parsed&&report.parsed.result==='passed') return {text:'GO', className:'rc-pill rc-pill-go'};
+  if(report&&report.review_status==='approved'&&report.parsed&&report.parsed.result==='failed') return {text:'NO GO', className:'rc-pill rc-pill-nogo'};
+  return {text:'No report', className:'rc-pill rc-pill-none'};
+}
+function rcStatusPill(status){
+  if(status==='Passed (GO)') return {text:'GO', className:'rc-pill rc-pill-go'};
+  if(status==='Needs reinspection') return {text:'NO GO', className:'rc-pill rc-pill-nogo'};
+  if(status==='Waiting for review') return {text:'Pending review', className:'rc-pill rc-pill-pending'};
+  return {text:'No report', className:'rc-pill rc-pill-none'};
+}
+function rcLotTitle(lot){
+  const sub=subdivisions.find(row=>String(row.id)===String(lot&&lot.subdivision_id));
+  const name=lot&&lot.lot_name||'Lot';
+  return sub&&sub.name?name+' — '+sub.name:name;
+}
+function rcLotRank(list){
+  return ['pre-insulation','final'].some(type=>rcTypeStatus(list, type)==='Needs reinspection')?0:1;
+}
+function rcLaterApprovedGo(report, reports){
+  if(!report||!report.parsed||report.parsed.result!=='failed') return false;
+  const type=rcReportType(report);
+  const time=rcReportTime(report);
+  if(!type||!time) return false;
+  return (reports||[]).some(other=>{
+    if(!other||other.email_id===report.email_id) return false;
+    if(String(other.lot_id)!==String(report.lot_id)) return false;
+    if(other.review_status!=='approved'||rcBlocked(other)) return false;
+    if(rcReportType(other)!==type) return false;
+    if(!other.parsed||other.parsed.result!=='passed') return false;
+    return rcReportTime(other)>time;
+  });
+}
+function rcCalendarName(report){
+  const type=rcReportType(report);
+  const reins=rcReportIsReinspection(report);
+  if(type==='final') return reins?'RightChoice Final Inspection - Reinspection':'RightChoice Final Inspection';
+  if(type==='pre-insulation') return reins?'RightChoice Pre-Insulation Inspection - Reinspection':'RightChoice Pre-Insulation Inspection';
+  return '';
+}
+function rcReinspectionName(report){
+  if(rcReportType(report)==='final') return 'RightChoice Final Inspection - Reinspection';
+  if(rcReportType(report)==='pre-insulation') return 'RightChoice Pre-Insulation Inspection - Reinspection';
+  return '';
+}
+function rcNextBusinessDay(dateKey){
+  const parts=String(dateKey||'').split('-').map(Number);
+  if(parts.length!==3||parts.some(Number.isNaN)) return '';
+  const day=new Date(Date.UTC(parts[0], parts[1]-1, parts[2]));
+  day.setUTCDate(day.getUTCDate()+1);
+  while(day.getUTCDay()===0||day.getUTCDay()===6) day.setUTCDate(day.getUTCDate()+1);
+  return day.getUTCFullYear()+'-'+String(day.getUTCMonth()+1).padStart(2,'0')+'-'+String(day.getUTCDate()).padStart(2,'0');
+}
+function rcDateIsPast(dateKey){
+  const today=todayInput();
+  return !!dateKey&&!!today&&dateKey<today;
+}
+function rcCalendarKind(item){
+  const kind=rcScheduleKind(item);
+  if(kind==='pre-insulation'||kind==='final') return kind;
+  return '';
+}
+function rcLaterScheduleGo(item, scheduleItems){
+  const kind=rcCalendarKind(item);
+  const day=rcItemDay(item);
+  if(!kind||!day) return false;
+  return (scheduleItems||[]).some(other=>{
+    if(!other||String(other.id)===String(item.id)) return false;
+    if(String(other.lot_id)!==String(item.lot_id)) return false;
+    if(String(other.inspection_status||'').toLowerCase()!=='passed') return false;
+    if(rcCalendarKind(other)!==kind) return false;
+    const otherDay=rcItemDay(other);
+    return !!otherDay&&otherDay>day;
+  });
+}
+function rcCalendarBadge(item, scheduleItems){
+  if(!rcIsRightChoice(item)) return null;
+  const status=String(item.inspection_status||'').toLowerCase();
+  if(status==='passed') return {text:'GO', className:'passed'};
+  if(status!=='failed') return null;
+  if(rcLaterScheduleGo(item, scheduleItems)) return {text:'NO GO, reinspected and passed', className:'passed'};
+  return {text:'NO GO · Needs reinspection', className:'failed'};
+}
+function rcPhotoCountLabel(count){
+  return count===1?'1 stored inspection photo':String(count)+' stored inspection photos';
+}
+async function rcInsertCalendarItem(report, dateKey, mode){
+  const name=mode==='reinspection'?rcReinspectionName(report):rcCalendarName(report);
+  if(!name||!dateKey||!report.lot_id) throw new Error('This report has no calendar name or date.');
+  const times=scheduleWriteTimes(dateKey, dateKey, '');
+  const patch=mode==='reinspection'?null:rcSchedulePatch(report);
+  const payload={
+    lot_id:report.lot_id,
+    item_type:'Inspection',
+    name:name,
+    status:patch?patch.status:'scheduled',
+    crew:'',
+    starts_at:times.starts_at,
+    ends_at:times.ends_at,
+    appointment_time:times.appointment_time,
+    location:'',
+    inspection_status:patch?patch.inspection_status:'not_linked',
+    notes:''
+  };
+  const result=await insertScheduleItem(payload, {quiet:true, skipVendorAlerts:rcDateIsPast(dateKey)});
+  if(result.error||!result.data) throw new Error((result.error&&result.error.message)||'The calendar item was not added.');
+  await refreshScheduleAfterWrite(report.lot_id);
+  return result.data;
+}
+function rcMountReinspection(parent, report, ctx){
+  const box=rcEl('div', null, 'rc-reinspect');
+  box.append(rcEl('p', 'Schedule reinspection'));
+  const input=document.createElement('input');
+  input.type='date';
+  input.value=rcNextBusinessDay(todayInput());
+  box.append(input);
+  const row=rcEl('div', null, 'actions');
+  row.append(rcButton('Add', async ()=>{
+    if(!input.value){ rcShowNote(box, 'Choose a date.', 'rc-error'); return; }
+    try{
+      await rcInsertCalendarItem(report, input.value, 'reinspection');
+      rcNotice=(rcNotice?rcNotice+' ':'')+'Reinspection added to the calendar.';
+      rcOpen(ctx.sid, ctx.lotId);
+    }catch(error){
+      rcShowNote(box, error.message||'The reinspection was not added.', 'rc-error');
+    }
+  }, 'primary'));
+  row.append(rcButton('Skip', ()=>rcOpen(ctx.sid, ctx.lotId)));
+  box.append(row);
+  parent.append(box);
+}
+
 function rcRenderBoard(ctx){
   const reports=ctx.reports||[];
   const schedule=ctx.schedule||[];
-  const viewLots=(ctx.viewLots||[]).slice().sort((a, b)=>String(a.lot_name||'').localeCompare(String(b.lot_name||''), undefined, {numeric:true}));
+  const viewLots=ctx.viewLots||[];
   const lists=viewLots.map(lot=>reports.filter(report=>String(report.lot_id)===String(lot.id)));
-  rcDialog.append(rcEl('p', rcSummaryText(viewLots.length, rcSummarize(lists))));
-  const filter=rcEl('select');
-  filter.setAttribute('aria-label','Filter lots');
-  RC_FILTERS.forEach(label=>filter.append(rcEl('option', label)));
-  filter.value=rcFilter;
-  if(filter.value!==rcFilter){
-    rcFilter='All';
-    filter.value='All';
-  }
-  rcDialog.append(filter);
+  const summary=rcSummarize(lists);
+  rcDialog.append(rcEl('p', rcSummaryText(viewLots.length, summary), 'muted'));
+  const counts=rcEl('div', null, 'rc-chips');
+  [
+    [summary.totals['Passed (GO)']+' GO', 'rc-pill rc-pill-go'],
+    [summary.totals['Needs reinspection']+' need reinspection', 'rc-pill rc-pill-nogo'],
+    [summary.totals['Waiting for review']+' pending', 'rc-pill rc-pill-pending'],
+    [summary.totals['No report']+' no report', 'rc-pill rc-pill-none']
+  ].forEach(entry=>{
+    const pill=rcEl('span', entry[0], entry[1]);
+    counts.append(pill);
+  });
+  rcDialog.append(counts);
+  const filters=rcEl('div', null, 'rc-chips');
+  RC_FILTERS.forEach(label=>{
+    const chip=rcEl('button', label, 'rc-chip');
+    chip.type='button';
+    chip.setAttribute('aria-pressed', rcFilter===label?'true':'false');
+    chip.onclick=()=>{ rcFilter=label; rcOpen(ctx.sid, ctx.lotId); };
+    filters.append(chip);
+  });
   if(isBowenBuilderAdmin()){
-    rcDialog.append(rcButton('Re-sync approved reports', ()=>rcMountResync(rcDialog, reports, schedule, ctx)));
+    const resync=rcEl('button', 'Re-sync', 'rc-chip');
+    resync.type='button';
+    resync.onclick=()=>rcMountResync(rcDialog, reports, schedule, ctx);
+    filters.append(resync);
   }
+  rcDialog.append(filters);
   const root=rcEl('div');
   rcDialog.append(root);
-  function renderCards(){
-    root.replaceChildren();
-    viewLots.forEach((lot, index)=>{
-      const list=lists[index].slice().sort(rcCompareReports);
-      if(!rcLotVisible(list, filter.value)) return;
-      const card=rcEl('section', null, 'card');
-      card.append(rcEl('h3', lot.lot_name||'Lot'));
-      card.append(rcEl('p', lot.address||'', 'muted'));
-      RC_TYPES.forEach(entry=>{
-        const line=rcEl('p');
-        line.append(rcEl('strong', entry[1]+': '), document.createTextNode(rcTypeStatus(list, entry[0])));
-        card.append(line);
-      });
-      list.forEach(report=>{
-        const details=rcEl('details');
-        details.append(rcEl('summary', rcReportLabel(report)));
-        details.append(rcEl('p','Reference: '+((report.parsed&&report.parsed.reference)||'Unknown')+' · '+(report.duplicate_status||'')));
-        (Array.isArray(report.corrections)?report.corrections:[]).forEach(item=>{
-          details.append(rcEl('h4', (item.trade||'Trade')+': '+(item.item||'')));
-          if(item.notes) details.append(rcEl('p', item.notes));
-        });
-        rcMountOriginal(details, report);
-        (Array.isArray(report.photo_files)?report.photo_files:[]).forEach(photo=>{
-          details.append(rcButton(photo.filename||'Inspection photo', ()=>rcTogglePhoto(details, photo)));
-        });
-        rcReviewButtons(details, report, schedule, ctx);
-        card.append(details);
-      });
-      root.append(card);
+  const ranked=viewLots.map((lot, index)=>({lot:lot, list:lists[index]})).sort((a, b)=>{
+    const rank=rcLotRank(a.list)-rcLotRank(b.list);
+    if(rank) return rank;
+    return String(a.lot.lot_name||'').localeCompare(String(b.lot.lot_name||''), undefined, {numeric:true});
+  });
+  ranked.forEach(entry=>{
+    if(!rcLotVisible(entry.list, rcFilter)) return;
+    const group=rcEl('section', null, 'rc-lot');
+    const head=rcEl('div', null, 'rc-lot-head');
+    head.append(rcEl('h3', entry.lot.lot_name||'Lot'));
+    const pills=rcEl('div', null, 'rc-lot-pills');
+    RC_TYPES.forEach(type=>{
+      const status=rcTypeStatus(entry.list, type[0]);
+      const pill=rcStatusPill(status);
+      const node=rcEl('span', type[1]+' '+pill.text, pill.className);
+      pills.append(node);
     });
-  }
-  filter.onchange=()=>{
-    rcFilter=filter.value;
-    renderCards();
-  };
-  renderCards();
+    head.append(pills);
+    group.append(head);
+    entry.list.slice().sort(rcCompareReports).forEach(report=>{
+      group.append(rcReportCard(report, entry.lot, entry.list, schedule, ctx));
+    });
+    root.append(group);
+  });
   rcMountUnmatched(rcDialog, reports, ctx);
 }
+function rcReportCard(report, lot, lotReports, schedule, ctx){
+  const card=rcEl('article', null, 'rc-report');
+  const head=rcEl('div', null, 'rc-report-head');
+  const titles=rcEl('div');
+  titles.append(rcEl('strong', rcLotTitle(lot)));
+  titles.append(rcEl('p', rcReportDateLabel(report)+' · '+rcReportKindLabel(report), 'rc-subline'));
+  const inspector=rcKnownInspector(report);
+  if(inspector) titles.append(rcEl('p', 'Inspector: '+inspector, 'rc-inspector'));
+  head.append(titles);
+  const pill=rcReportPill(report);
+  head.append(rcEl('span', pill.text, pill.className));
+  card.append(head);
+  const corrections=Array.isArray(report.corrections)?report.corrections:[];
+  const passed=report.parsed&&report.parsed.result==='passed';
+  if(passed&&!corrections.length){
+    const ok=rcEl('div', null, 'rc-ok');
+    ok.append(rcEl('span', '✓', 'rc-icon'), rcEl('span', 'No corrections required'));
+    card.append(ok);
+  }
+  corrections.forEach(item=>card.append(rcCorrectionCard(item)));
+  const photos=Array.isArray(report.photo_files)?report.photo_files:[];
+  if(photos.length) card.append(rcPhotoGrid(photos));
+  if(report.parsed&&report.parsed.result==='failed'&&report.review_status==='approved'){
+    const cleared=rcLaterApprovedGo(report, lotReports);
+    const foot=rcEl('div', null, cleared?'rc-foot rc-foot-ok':'rc-foot rc-foot-bad');
+    foot.append(rcEl('span', '✓', 'rc-icon'));
+    foot.append(rcEl('span', cleared?'Reinspected and passed':'Needs reinspection'));
+    card.append(foot);
+  }
+  const more=rcEl('details', null, 'rc-more');
+  more.append(rcEl('summary', 'More'));
+  rcMountOriginal(more, report);
+  rcReviewButtons(more, report, schedule, ctx);
+  more.append(rcEl('p', 'Calendar: '+ (rcCalendarName(report)||'No dated inspection'), 'muted'));
+  card.append(more);
+  return card;
+}
+function rcCorrectionCard(item){
+  const card=rcEl('div', null, 'rc-correction');
+  card.append(rcEl('p', 'Inspector correction', 'rc-kicker'));
+  const trade=rcEl('p');
+  trade.append(rcEl('strong', 'Trade: '), document.createTextNode(item.trade||'Uncategorized'));
+  card.append(trade);
+  const issue=rcEl('p');
+  issue.append(rcEl('strong', 'Issue: '), document.createTextNode(item.item||''));
+  card.append(issue);
+  card.append(rcEl('p', null));
+  const notesHead=rcEl('p');
+  notesHead.append(rcEl('strong', 'Original inspector notes:'));
+  card.append(notesHead);
+  card.append(rcEl('p', item.notes||''));
+  return card;
+}
+function rcPhotoGrid(photos){
+  const wrap=rcEl('div');
+  wrap.append(rcEl('p', rcPhotoCountLabel(photos.length), 'rc-kicker'));
+  const grid=rcEl('div', null, 'rc-photo-grid');
+  const slots=photos.filter(photo=>photo&&photo.path).map(photo=>{
+    const slot=rcEl('div', null, 'rc-photo-slot');
+    const placeholder=rcEl('div', 'Loading photo…', 'rc-photo-placeholder');
+    slot.append(placeholder);
+    grid.append(slot);
+    return {photo:photo, slot:slot, placeholder:placeholder};
+  });
+  wrap.append(grid);
+  rcFillPhotoGrid(slots);
+  return wrap;
+}
+async function rcFillPhotoGrid(slots){
+  if(!slots.length) return;
+  let signed=[];
+  try{
+    const result=await db.storage.from('rightchoice-photos').createSignedUrls(slots.map(slot=>slot.photo.path), 3600);
+    if(result.error) throw result.error;
+    signed=result.data||[];
+  }catch(error){
+    slots.forEach(slot=>{
+      slot.placeholder.remove();
+      slot.slot.append(rcEl('p', 'Photo could not be loaded', 'rc-error'));
+    });
+    return;
+  }
+  const byPath={};
+  signed.forEach(row=>{ if(row&&row.path) byPath[row.path]=row; });
+  slots.forEach(slot=>{
+    const row=byPath[slot.photo.path];
+    const url=row&&(row.signedUrl||row.signedURL);
+    slot.placeholder.remove();
+    if(!url||(row&&row.error)){
+      slot.slot.append(rcEl('p', 'Photo could not be loaded', 'rc-error'));
+      return;
+    }
+    const button=rcEl('button');
+    button.type='button';
+    const img=rcEl('img');
+    img.className='rc-photo';
+    img.alt=slot.photo.filename||'Inspection photo';
+    img.loading='lazy';
+    img.src=url;
+    button.append(img);
+    button.onclick=()=>rcOpenLightbox(url, img.alt);
+    slot.slot.append(button);
+  });
+}
+function rcCloseLightbox(){
+  const box=document.getElementById('rcLightbox');
+  if(box) box.remove();
+}
+function rcOpenLightbox(src, alt){
+  rcCloseLightbox();
+  const box=rcEl('div', null, 'rc-lightbox');
+  box.id='rcLightbox';
+  box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-label', 'Inspection photo');
+  const img=rcEl('img');
+  img.src=src;
+  img.alt=alt||'Inspection photo';
+  const close=rcEl('button', 'Close', 'secondary');
+  close.type='button';
+  close.onclick=()=>box.remove();
+  box.addEventListener('click', event=>{ if(event.target===box) box.remove(); });
+  box.append(img, close);
+  document.body.append(box);
+}
+
 async function rcOpen(sid, lotId){
   if(!rcAllowed(sid)) return;
   const token=++rcGeneration;
@@ -22505,6 +23017,7 @@ function rcRefresh(){
     node.onclick=visible?()=>rcOpen(entry[1], entry[2]):null;
   });
 }
+window.rcCalendarBadge=rcCalendarBadge;
 window.bbRightChoiceRefresh=()=>{
   try{ rcRefresh(); }
   catch(error){ console.warn('RightChoice refresh failed', error); }
@@ -22524,6 +23037,7 @@ db.auth.onAuthStateChange(event=>{
 });
 rcDialog.addEventListener('close', ()=>{
   rcGeneration+=1;
+  rcCloseLightbox();
   rcDialog.replaceChildren();
 });
 window.bbRightChoiceRefresh();
