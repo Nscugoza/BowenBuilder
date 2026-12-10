@@ -5,7 +5,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="bowenbuilder-version" content="6.9.2">
+<meta name="bowenbuilder-version" content="7.0">
 <meta name="theme-color" content="#0b2f57">
 <script>
 (function(){
@@ -484,6 +484,164 @@ dialog{
   color:var(--text);
 }
 dialog::backdrop{background:rgba(7,21,39,.7);backdrop-filter:blur(4px)}
+#rcDialog.rc-panel{
+  width:min(760px,94vw);
+  max-height:85vh;
+  overflow:auto;
+  padding:16px 16px 24px;
+  background:var(--bg);
+  color:var(--text);
+}
+#rcDialog .rc-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
+#rcDialog .rc-head h2{margin:0;color:var(--ink)}
+#rcDialog .rc-chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+#rcDialog .rc-chip{
+  border:1px solid var(--border);
+  background:var(--card);
+  color:var(--text);
+  border-radius:999px;
+  padding:6px 12px;
+  font-size:13px;
+  font-weight:750;
+}
+#rcDialog .rc-chip[aria-pressed="true"]{border-color:var(--blue);background:var(--blue-soft);color:var(--ink)}
+#rcDialog .rc-lot{margin:0 0 18px}
+#rcDialog .rc-lot-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 4px 8px}
+#rcDialog .rc-lot-head h3{margin:0;color:var(--ink)}
+#rcDialog .rc-lot-pills{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+#rcDialog .rc-report{
+  background:var(--card);
+  color:var(--text);
+  border:1px solid var(--border);
+  border-radius:18px;
+  padding:14px;
+  margin:10px 0;
+  box-shadow:var(--shadow);
+}
+#rcDialog .rc-report-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+#rcDialog .rc-report-head strong{font-size:16px;color:var(--ink)}
+#rcDialog .rc-subline,#rcDialog .rc-inspector{margin:3px 0 0;color:var(--muted);font-size:14px}
+#rcDialog .rc-pill{
+  display:inline-flex;
+  align-items:center;
+  align-self:flex-start;
+  justify-content:center;
+  flex:0 0 auto;
+  width:auto;
+  height:auto;
+  border-radius:999px;
+  padding:3px 10px;
+  font-size:12px;
+  line-height:1;
+  white-space:nowrap;
+  font-weight:800;
+  background:color-mix(in srgb, var(--muted) 16%, var(--card));
+  color:var(--muted);
+}
+#rcDialog .rc-pill-go{background:color-mix(in srgb, var(--success) 16%, var(--card));color:var(--success)}
+#rcDialog .rc-pill-nogo{background:color-mix(in srgb, var(--danger) 14%, var(--card));color:var(--danger)}
+#rcDialog .rc-pill-pending{background:color-mix(in srgb, #d97706 18%, var(--card));color:#9a6700}
+#rcDialog .rc-pill-none{background:color-mix(in srgb, var(--muted) 14%, var(--card));color:var(--muted)}
+#rcDialog .rc-ok{display:flex;align-items:center;gap:8px;margin-top:12px;color:var(--success);font-weight:750}
+#rcDialog .rc-icon{
+  width:22px;height:22px;border-radius:50%;
+  display:inline-grid;place-items:center;
+  border:1.5px solid currentColor;font-size:13px;font-weight:800;flex:0 0 auto;
+}
+#rcDialog .rc-correction{
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:12px;
+  margin-top:10px;
+  background:var(--surface-2);
+}
+#rcDialog .rc-kicker{margin:0 0 8px;color:var(--muted);font-size:12px;font-weight:700}
+#rcDialog .rc-correction p{margin:4px 0}
+#rcDialog .rc-photo-grid{
+  display:grid;
+  grid-template-columns:repeat(3, minmax(0, 1fr));
+  gap:8px;
+  margin-top:8px;
+}
+#rcDialog .rc-photo-grid button{
+  position:relative;
+  z-index:1;
+  padding:0;
+  border:0;
+  background:transparent;
+  border-radius:10px;
+  width:100%;
+  min-height:44px;
+  cursor:pointer;
+  touch-action:manipulation;
+  pointer-events:auto;
+}
+#rcDialog .rc-photo-grid img{width:100%;aspect-ratio:4/3;object-fit:cover;height:auto;border-radius:10px;background:var(--surface-2);display:block;pointer-events:none}
+#rcDialog .rc-photo-placeholder{
+  aspect-ratio:4/3;
+  border-radius:10px;
+  background:var(--surface-2);
+  color:var(--muted);
+  font-size:12px;
+  display:grid;
+  place-items:center;
+  text-align:center;
+  padding:6px;
+}
+.rc-lightbox{
+  position:fixed;
+  inset:0;
+  z-index:1000007;
+  width:100vw;
+  height:100dvh;
+  max-width:none;
+  max-height:none;
+  margin:0;
+  border:0;
+  border-radius:0;
+  padding:16px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:rgba(8,16,28,.92);
+  overflow:hidden;
+}
+.rc-lightbox::backdrop{background:rgba(8,16,28,.72)}
+.rc-lightbox img{max-width:min(960px, 100%);max-height:82vh;object-fit:contain;border-radius:12px;background:#000;pointer-events:none}
+.rc-lightbox-close{
+  position:absolute;
+  top:16px;
+  right:16px;
+  z-index:2;
+  min-width:44px;
+  min-height:44px;
+}
+body.rc-lightbox-open{overflow:hidden}
+#rcDialog .rc-card-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#rcDialog .rc-card-actions .rc-reschedule,#rcDialog .rc-card-actions .rc-edit-date,#rcDialog .rc-card-actions .rc-email{width:auto;min-height:44px;flex:0 0 auto;touch-action:manipulation}
+#rcDialog .rc-date-editor{display:grid;gap:8px;margin-top:10px}
+@media(max-width:700px){
+  #rcDialog .rc-photo-grid{grid-template-columns:repeat(3, minmax(0, 1fr))}
+}
+@media(max-width:380px){
+  #rcDialog .rc-photo-grid{grid-template-columns:repeat(2, minmax(0, 1fr))}
+}
+#rcDialog .rc-foot{display:flex;align-items:center;gap:8px;margin-top:12px;font-weight:800}
+#rcDialog .rc-foot-ok{color:var(--success)}
+#rcDialog .rc-foot-bad{color:var(--danger)}
+#rcDialog .rc-more{margin-top:8px}
+#rcDialog .rc-more summary{cursor:pointer;color:var(--muted);font-weight:750}
+#rcDialog .rc-add-calendar{display:flex;align-items:center;gap:8px;margin:8px 0;font-weight:750;color:var(--text)}
+#rcDialog .rc-error{padding:11px 13px;border-radius:12px;background:color-mix(in srgb, var(--danger) 12%, var(--card));color:var(--danger);border:1px solid color-mix(in srgb, var(--danger) 35%, var(--border));margin:8px 0}
+html[data-theme="dark"] #rcDialog .rc-pill-pending{color:#f5c16c}
+@media(max-width:700px){
+  #rcDialog.rc-panel{
+    width:100vw;max-width:100vw;height:100vh;max-height:100vh;
+    margin:0;border-radius:0;padding:14px 14px 32px;
+  }
+  #rcDialog .rc-report-head{align-items:flex-start}
+  #rcDialog .rc-lot-head{align-items:flex-start}
+}
 .sheet{padding:22px;background:var(--card)}
 .dialog-head{
   display:flex;
@@ -6028,9 +6186,9 @@ const $=id=>document.getElementById(id);
 // labels identical: this constant, the bowenbuilder-version meta tag, and
 // the bbBuildVersion footer. Open tabs compare this constant with the
 // deployed meta tag.
-// 6.8. The open AI assistant change is still labeled 6.7 and rebumps
-// this constant, the meta tag, the footer, and sw.js VERSION when it merges.
-const BOWENBUILDER_VERSION='6.9.2';
+// 7.0. The open AI assistant PR #10 is still labeled 6.7 and rebumps
+// this constant, the meta tag, the footer, and sw.js VERSION to 7.1 when it merges.
+const BOWENBUILDER_VERSION='7.0';
 installBowenThemeControls();
 
 function outstandingItemStatus(item){
@@ -12770,7 +12928,7 @@ function renderSubdivisionAgendaDay(title,dateKey){
        <div>
          <div class="subdivision-agenda-lot">${esc(lot?.lot_name||'Lot')}</div>
          <h4>${esc(i.name||i.item_type||'Scheduled Work')}</h4>
-         ${inspectionLabel?`<div class="overview-inspection-result ${esc(inspectionRaw)}">Inspection: ${esc(inspectionLabel)}</div>`:''}
+         ${scheduleResultMarkup(i, items)}
        </div>
        <span class="schedule-status-pill ${esc(i.status||'scheduled')}">${esc(statusDisplay(i.status))}</span>
      </div>
@@ -15788,7 +15946,7 @@ function showLot(preserveScroll=false){
      <div>
        <span class="schedule-status-pill ${esc(i.status)}">${esc((i.status||'').replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase()))}</span>
        <h4>${esc(i.name)}</h4>
-       ${inspectionLabel?`<div class="overview-inspection-result ${esc(inspectionRaw)}">Inspection: ${esc(inspectionLabel)}</div>`:''}
+       ${scheduleResultMarkup(i, li)}
        <div class="schedule-meta">${esc(i.item_type)}${i.crew?' · '+esc(i.crew):''}<br>${esc(scheduleDateRangeLabel(sd,ed,i))}</div>
        ${quickActions}
      </div>
@@ -16500,6 +16658,21 @@ function inspectionStatusDisplay(status){
  };
  return labels[raw]||raw.replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase());
 }
+function scheduleResultBadge(item, list){
+ if(typeof window.rcCalendarBadge==='function'){
+  const badge=window.rcCalendarBadge(item, list||items);
+  if(badge&&badge.text) return badge;
+ }
+ const raw=String(item&&item.inspection_status||'').toLowerCase();
+ const label=inspectionStatusDisplay(raw);
+ if(!label) return null;
+ return {text:'Inspection: '+label, className:raw};
+}
+function scheduleResultMarkup(item, list){
+ const badge=scheduleResultBadge(item, list);
+ if(!badge) return '';
+ return `<div class="overview-inspection-result ${esc(badge.className)}">${esc(badge.text)}</div>`;
+}
 function renderScheduleListView(){
  const arr=subdivisionScheduleItems().slice().sort((a,b)=>String(a.starts_at||'').localeCompare(String(b.starts_at||'')));
  $('allSchedule').innerHTML=arr.length?arr.map(i=>{
@@ -16508,6 +16681,7 @@ function renderScheduleListView(){
      <div>
        <span class="schedule-status-pill ${esc(i.status||'scheduled')}">${esc(statusDisplay(i.status))}</span>
        <h4>${esc(scheduleLotName(i))} · ${esc(i.name)}</h4>
+       ${scheduleResultMarkup(i, items)}
        <div class="schedule-meta">${esc(i.item_type||'Job')}${i.crew?' · '+esc(i.crew):''}<br>${esc(scheduleDateRangeLabel(sd,ed,i))}</div>
      </div>
      <div class="schedule-actions"><button class="iconbtn" type="button" data-schedule-list-edit="${i.id}">Edit</button></div>
@@ -16553,10 +16727,9 @@ function renderScheduleCalendar(){
    if(scheduleMoveItemId)btn.classList.add('move-target');
    btn.setAttribute('aria-label',`${d.toLocaleDateString()}, ${dayItems.length} schedule item${dayItems.length===1?'':'s'}`);
    const eventHtml=dayItems.slice(0,3).map(x=>{
-     const inspection=inspectionStatusDisplay(x.inspection_status);
-     const inspectionClass=esc(String(x.inspection_status||'').toLowerCase());
+     const badge=scheduleResultBadge(x, arr);
      const timeLabel=scheduleAppointmentTimeLabel(x.appointment_time);
-     return `<span class="bb-calendar-event ${esc(x.status||'scheduled')}" data-bb-event-id="${x.id}" title="${esc(x.name)}${timeLabel?' · '+esc(timeLabel):''}${inspection?' · Inspection: '+esc(inspection):''}"><span>${esc(x.name)}${timeLabel?` · ${esc(timeLabel)}`:''}</span>${inspection?`<span class="bb-calendar-inspection ${inspectionClass}">Inspection: ${esc(inspection)}</span>`:''}</span>`;
+     return `<span class="bb-calendar-event ${esc(x.status||'scheduled')}" data-bb-event-id="${x.id}" title="${esc(x.name)}${timeLabel?' · '+esc(timeLabel):''}${badge?' · '+esc(badge.text):''}"><span>${esc(x.name)}${timeLabel?` · ${esc(timeLabel)}`:''}</span>${badge?`<span class="bb-calendar-inspection ${esc(badge.className)}">${esc(badge.text)}</span>`:''}</span>`;
    }).join('');
    const commHtml=(wasEmailedDate(key)||wasTextedDate(key))
      ? `<div class="bb-calendar-comm-marks">${wasEmailedDate(key)?'<span class="bb-calendar-comm-mark email" title="Email opened for this date">E</span>':''}${wasTextedDate(key)?'<span class="bb-calendar-comm-mark text" title="Text opened for this date">T</span>':''}</div>`
@@ -19787,7 +19960,7 @@ function renderSelectedScheduleDay(){
      <div class="bb-calendar-selected-item bb-swipe-content" data-swipe-content="${i.id}">
        <div class="bb-calendar-selected-main">
          <div class="bb-calendar-selected-title">${esc(scheduleLotName(i))} · ${esc(i.name)}</div>
-         <div class="bb-calendar-selected-meta">${scheduleAppointmentTimeLabel(i.appointment_time)?esc(scheduleAppointmentTimeLabel(i.appointment_time))+' · ':''}${esc(statusDisplay(i.status))}${i.crew?' · '+esc(i.crew):''}${inspectionStatusDisplay(i.inspection_status)?' · Inspection: '+esc(inspectionStatusDisplay(i.inspection_status)):''}</div>
+         <div class="bb-calendar-selected-meta">${scheduleAppointmentTimeLabel(i.appointment_time)?esc(scheduleAppointmentTimeLabel(i.appointment_time))+' · ':''}${esc(statusDisplay(i.status))}${i.crew?' · '+esc(i.crew):''}${scheduleResultBadge(i, subdivisionScheduleItems())?' · '+esc(scheduleResultBadge(i, subdivisionScheduleItems()).text):''}</div>
        </div>
        <button class="bb-calendar-item-more" type="button" data-bb-calendar-more="${i.id}" aria-label="Actions for ${esc(i.name)}" title="Actions (or press and hold)">⋯</button>
      </div>
@@ -20036,6 +20209,37 @@ async function portalScheduleHydrateMedia(root){
   holder.innerHTML=await portalScheduleMediaMarkup(item)||'<span class="muted">Attachments unavailable</span>';
  }
 }
+async function insertScheduleItem(payload, options){
+ const opts=options||{};
+ const session=await ensureBowenBuilderSession({showAlert:!opts.quiet});
+ if(!session) return {data:null, error:{message:'Sign in to continue.'}};
+ const writeSchedule=()=>db.from('schedule_items').insert(payload).select().single();
+ let result=await writeSchedule();
+ if(result.error && isBowenBuilderAuthOrRlsError(result.error)){
+  const refreshed=await ensureBowenBuilderSession({showAlert:false,forceRefresh:true});
+  if(refreshed) result=await writeSchedule();
+ }
+ if(result.error||!result.data) return result;
+ if(!opts.skipVendorAlerts) scheduleAlertsKick();
+ const startDate=dateInputValue(payload.starts_at);
+ logBowenActivity('schedule_created',{label:`Added ${payload.name}`,entityType:'schedule_item',entityId:result.data.id,subdivisionId:subdivisionForLot(payload.lot_id),lotId:payload.lot_id,force:true,metadata:{status:payload.status,start_date:startDate,end_date:dateInputValue(payload.ends_at)}});
+ const index=items.findIndex(x=>String(x.id)===String(result.data.id));
+ if(index>=0) items[index]=result.data;
+ else items.push(result.data);
+ items.sort((a,b)=>String(a.starts_at||'').localeCompare(String(b.starts_at||'')));
+ return result;
+}
+async function refreshScheduleAfterWrite(lotId){
+ if(currentScreen()==='schedule'){
+  await refreshPreservingCalendar();
+  return;
+ }
+ const returnSubdivision=currentSubdivision;
+ await load();
+ currentSubdivision=lots.find(l=>String(l.id)===String(lotId))?.subdivision_id||returnSubdivision;
+ currentLot=lotId;
+ if(currentLot && lots.some(l=>String(l.id)===String(currentLot))) showLot(true);
+}
 async function saveSchedule(e){
  e.preventDefault();
 
@@ -20074,6 +20278,25 @@ async function saveSchedule(e){
     notes:$('scheduleNotes').value.trim()
    };
    if(!payload.name){alert('Please enter a schedule item name.');return}
+
+   if(!id){
+     const inserted=await insertScheduleItem(payload);
+     if(inserted.error||!inserted.data){
+       alert((inserted.error&&inserted.error.message)||'BowenBuilder could not save this schedule item.');
+       return;
+     }
+     await scheduleMediaCommit(inserted.data.id);
+     $('scheduleDialog').close();
+     if(scheduleContext==='schedule') await refreshPreservingCalendar();
+     else {
+       const returnSubdivision=currentSubdivision;
+       await load();
+       currentSubdivision=lots.find(l=>l.id===payload.lot_id)?.subdivision_id||returnSubdivision;
+       currentLot=payload.lot_id;
+       showLot();
+     }
+     return;
+   }
 
    const writeSchedule=()=>id
      ? db.rpc('bowenbuilder_update_schedule_item',{p_item_id:id,p_payload:payload})
@@ -21863,40 +22086,1250 @@ if(navigator.serviceWorker){
 }
 
 try {
-
-/* BowenBuilder 6.9 RightChoice preview module. Load after existing app script. */
+/* RIGHTCHOICE_MODULE_START */
+/* BowenBuilder 7.0 RightChoice inspections.
+   Admin and Goldfinch Farms only. Matching uses itemStartKey and a
+   plus-or-minus 3 day window around the report date. */
 (()=>{
 'use strict';
-const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n};
-const button=(text,fn)=>{const b=el('button',text,'secondary');b.type='button';b.onclick=fn;return b};
-const allowed=sid=>isBowenBuilderAdmin()&&subdivisions.some(s=>String(s.id)===String(sid)&&String(s.name).trim().toLowerCase()==='goldfinch farms');
-const date=r=>{const m=String(r.parsed?.report_date||'').match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);return m?Date.UTC(+m[3]+(m[3].length===2?2000:0),+m[1]-1,+m[2]):0};
-const result=r=>r.parsed?.result==='passed'?'GO':r.parsed?.result==='failed'?'NO GO':'Unknown';
-async function syncSchedule(r,reports){
- if(!/pre[ -]*insulation/i.test(r.parsed?.inspection_type||'')||!date(r))return 'Schedule not linked: unsupported inspection or date.';
- const newer=reports.some(x=>x.email_id!==r.email_id&&x.review_status==='approved'&&/pre[ -]*insulation/i.test(x.parsed?.inspection_type||'')&&date(x)>=date(r));
- if(newer)return 'Schedule unchanged: newer or same-day approved report exists.';
- const key=new Date(date(r)).toISOString().slice(0,10);
- const {data:rows,error}=await db.from('schedule_items').select('*').eq('lot_id',r.lot_id).eq('name','RightChoice Pre-Insulation Inspection');
- if(error)throw error;
- const matches=rows.filter(x=>itemStartKey(x)===key);
- if(matches.length!==1)return 'Schedule unchanged: no unique inspection scheduled on '+key+'.';
- const item=matches[0];const status=r.parsed.result==='passed'?'complete':'delayed';
- const {data:updated,error:err}=await db.from('schedule_items').update({inspection_status:r.parsed.result,status}).eq('id',item.id).eq('status',item.status).select().single();
- if(err)throw err;const pos=items.findIndex(x=>x.id===item.id);if(pos>=0)items[pos]=updated;return 'Schedule updated.';
+const RC_REPORT_COLUMNS='email_id,received_at,subject,sender,parsed,review_status,lot_id,photo_files,corrections,correction_parse_status,duplicate_of,duplicate_status,reviewed_by,reviewed_at';
+const RC_ITEM_COLUMNS='id,lot_id,name,status,inspection_status,starts_at,ends_at';
+const RC_FILTERS=['All','Passed (GO)','Needs reinspection','Waiting for review','No report'];
+const RC_TYPES=[['pre-insulation','Pre-Insulation'],['final','Final']];
+
+function rcEl(tag, text, cls){
+  const node=document.createElement(tag);
+  if(text!=null) node.textContent=text;
+  if(cls) node.className=cls;
+  return node;
+}
+function rcButton(text, onClick, cls){
+  const node=rcEl('button', text, cls||'secondary');
+  node.type='button';
+  node.onclick=onClick;
+  return node;
+}
+function rcAllowed(sid){
+  return isBowenBuilderAdmin()&&subdivisions.some(row=>String(row.id)===String(sid)&&String(row.name).trim().toLowerCase()==='goldfinch farms');
+}
+function rcWindowDays(){ return 3; }
+function rcIsRightChoice(item){
+  return /right\s*choice/i.test(String(item&&item.name||''));
+}
+function rcScheduleKind(item){
+  const name=String(item&&item.name||'');
+  if(!rcIsRightChoice(item)) return '';
+  if(/pre[\s-]*insulation/i.test(name)) return 'pre-insulation';
+  if(/\bfinal\b/i.test(name)) return 'final';
+  if(/re[\s-]*inspection/i.test(name)) return 'reinspection';
+  return '';
+}
+function rcReportType(report){
+  const kind=String(report&&report.parsed&&report.parsed.inspection_type||'');
+  if(/pre[\s-]*insulation/i.test(kind)) return 'pre-insulation';
+  if(/\bfinal\b/i.test(kind)) return 'final';
+  return '';
+}
+function rcReportIsReinspection(report){
+  return !!(report&&report.parsed&&report.parsed.reinspection===true);
+}
+function rcReportTime(report){
+  const match=String(report&&report.parsed&&report.parsed.report_date||'').match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);
+  if(!match) return 0;
+  const year=Number(match[3])+(match[3].length===2?2000:0);
+  return Date.UTC(year, Number(match[1])-1, Number(match[2]));
+}
+function rcReportDay(report){
+  const time=rcReportTime(report);
+  if(!time) return '';
+  const day=new Date(time);
+  return day.getUTCFullYear()+'-'+String(day.getUTCMonth()+1).padStart(2,'0')+'-'+String(day.getUTCDate()).padStart(2,'0');
+}
+function rcItemDay(item){
+  return itemStartKey(item);
+}
+function rcDayDistance(leftKey, rightKey){
+  const left=String(leftKey||'').split('-').map(Number);
+  const right=String(rightKey||'').split('-').map(Number);
+  if(left.length!==3||right.length!==3||left.some(Number.isNaN)||right.some(Number.isNaN)) return 99;
+  return Math.abs(Math.round((Date.UTC(left[0], left[1]-1, left[2])-Date.UTC(right[0], right[1]-1, right[2]))/86400000));
+}
+function rcUnfinished(item){
+  const status=String(item&&item.status||'').toLowerCase();
+  return status!=='complete'&&status!=='cancelled';
+}
+function rcBlocked(report){
+  return ['possible_duplicate','conflicting_report','review_required'].includes(String(report&&report.duplicate_status||''));
+}
+function rcSchedulePatch(report){
+  const result=String(report&&report.parsed&&report.parsed.result||'');
+  if(result!=='passed'&&result!=='failed') return null;
+  return {
+    inspection_status:result,
+    status:result==='passed'?'complete':'delayed'
+  };
+}
+function rcFollowsFailed(item, kind, scheduleItems){
+  const day=rcItemDay(item);
+  if(!day) return false;
+  return (scheduleItems||[]).some(other=>{
+    if(!other||String(other.id)===String(item.id)) return false;
+    if(String(other.lot_id)!==String(item.lot_id)) return false;
+    if(rcScheduleKind(other)!==kind) return false;
+    if(String(other.inspection_status||'').toLowerCase()!=='failed') return false;
+    const earlier=rcItemDay(other);
+    return !!earlier&&earlier<day;
+  });
+}
+function rcLotSchedule(lot, scheduleItems){
+  return (Array.isArray(scheduleItems)?scheduleItems:[]).filter(item=>String(item.lot_id)===String(lot)&&rcIsRightChoice(item));
+}
+function rcMatchSchedule(report, scheduleItems){
+  const list=Array.isArray(scheduleItems)?scheduleItems:[];
+  const lot=report&&report.lot_id;
+  const choices=rcLotSchedule(lot, list);
+  const kind=rcReportType(report);
+  const day=rcReportDay(report);
+  if(!kind||!day||!lot) return {status:'none', item:null, choices:choices};
+  const pool=list.filter(item=>{
+    if(String(item.lot_id)!==String(lot)) return false;
+    const itemDay=rcItemDay(item);
+    if(!itemDay) return false;
+    const itemKind=rcScheduleKind(item);
+    const typed=itemKind===kind;
+    const generic=itemKind==='reinspection'&&rcReportIsReinspection(report)&&rcFollowsFailed(item, kind, list);
+    if(!typed&&!generic) return false;
+    return rcDayDistance(day, itemDay)<=rcWindowDays();
+  });
+  if(!pool.length) return {status:'none', item:null, choices:choices};
+  const unfinished=pool.filter(rcUnfinished);
+  const group=unfinished.length?unfinished:pool;
+  let best=null;
+  group.forEach(item=>{
+    const distance=rcDayDistance(day, rcItemDay(item));
+    if(!best||distance<best.distance) best={distance:distance, items:[item]};
+    else if(distance===best.distance) best.items.push(item);
+  });
+  if(best&&best.items.length===1) return {status:'unique', item:best.items[0], choices:choices};
+  return {status:'ambiguous', item:null, choices:choices};
+}
+function rcCompareReports(a, b){
+  return rcReportTime(b)-rcReportTime(a)||String(b.received_at||'').localeCompare(String(a.received_at||''))||String(b.email_id||'').localeCompare(String(a.email_id||''));
+}
+function rcTypeStatus(reports, type){
+  const rows=(Array.isArray(reports)?reports:[]).filter(report=>rcReportType(report)===type);
+  if(rows.some(report=>report.review_status==='pending')) return 'Waiting for review';
+  const approved=rows.filter(report=>report.review_status==='approved'&&!rcBlocked(report));
+  approved.sort(rcCompareReports);
+  const latest=approved[0];
+  if(!latest) return 'No report';
+  if(latest.parsed&&latest.parsed.result==='passed') return 'Passed (GO)';
+  if(latest.parsed&&latest.parsed.result==='failed') return 'Needs reinspection';
+  return 'No report';
+}
+function rcSummarize(reportLists){
+  const keys=['Passed (GO)','Needs reinspection','Waiting for review','No report'];
+  const totals={};
+  const byType={'pre-insulation':{}, final:{}};
+  keys.forEach(key=>{
+    totals[key]=0;
+    byType['pre-insulation'][key]=0;
+    byType.final[key]=0;
+  });
+  (Array.isArray(reportLists)?reportLists:[]).forEach(list=>{
+    [['pre-insulation','Pre-Insulation'],['final','Final']].forEach(entry=>{
+      const status=rcTypeStatus(list, entry[0]);
+      totals[status]+=1;
+      byType[entry[0]][status]+=1;
+    });
+  });
+  return {totals:totals, byType:byType};
+}
+function rcSummaryText(lotCount, summary){
+  const lotsLabel=lotCount===1?'1 lot':String(lotCount)+' lots';
+  function part(label, counts){
+    return label+': '+counts['Passed (GO)']+' passed, '+counts['Needs reinspection']+' need reinspection, '+counts['Waiting for review']+' waiting for review, '+counts['No report']+' no report';
+  }
+  return lotsLabel+' · '+part('Pre-Insulation', summary.byType['pre-insulation'])+' · '+part('Final', summary.byType.final);
+}
+function rcLotVisible(list, filterValue){
+  if(!filterValue||filterValue==='All') return true;
+  return ['pre-insulation','final'].some(type=>rcTypeStatus(list, type)===filterValue);
+}
+function rcPlanResync(reports, scheduleItems, choices){
+  const picked=choices||{};
+  const ordered=(Array.isArray(reports)?reports:[]).filter(report=>{
+    return report&&report.review_status==='approved'&&report.lot_id&&rcSchedulePatch(report)&&!rcBlocked(report);
+  }).slice().sort((a, b)=>rcReportTime(a)-rcReportTime(b)||String(a.received_at||'').localeCompare(String(b.received_at||''))||String(a.email_id||'').localeCompare(String(b.email_id||'')));
+  let working=(Array.isArray(scheduleItems)?scheduleItems:[]).map(item=>({...item}));
+  const steps=[];
+  ordered.forEach(report=>{
+    const match=rcMatchSchedule(report, working);
+    let chosen=null;
+    if(Object.prototype.hasOwnProperty.call(picked, report.email_id)){
+      const id=picked[report.email_id];
+      const found=id?working.find(item=>String(item.id)===String(id)):null;
+      chosen=found?{...found}:null;
+    }else if(match.status==='unique'&&match.item){
+      chosen={...match.item};
+    }
+    steps.push({report:report, match:match, chosen:chosen});
+    if(chosen){
+      const patch=rcSchedulePatch(report);
+      working=working.map(item=>String(item.id)===String(chosen.id)?{...item, ...patch}:item);
+    }
+  });
+  return steps;
+}
+function rcReportLabel(report){
+  const parsed=report&&report.parsed||{};
+  const type=parsed.inspection_type||'Inspection';
+  const reins=parsed.reinspection?' reinspection':'';
+  const when=parsed.report_date||'Unknown date';
+  const outcome=parsed.result==='passed'?'GO':parsed.result==='failed'?'NO GO':'Unknown';
+  return type+reins+' · '+when+' · '+outcome+' · '+(report&&report.review_status||'');
+}
+function rcItemLabel(item){
+  const day=rcItemDay(item)||'No date';
+  return (item&&item.name||'Inspection')+' · '+day+' · '+(item&&item.inspection_status||'not_linked')+' · '+(item&&item.status||'scheduled');
+}
+function rcSortItems(list){
+  return list.slice().sort((a, b)=>String(rcItemDay(a)).localeCompare(String(rcItemDay(b)))||String(a.name||'').localeCompare(String(b.name||'')));
 }
 
-let generation=0;
-const dialog=el('dialog');dialog.style.cssText='width:min(720px,94vw);max-height:85vh;overflow:auto;padding:16px';document.body.append(dialog);
-async function open(sid,lotId){if(!allowed(sid))return;const token=++generation;dialog.replaceChildren(el('h2','RightChoice Inspections'),button('Close',()=>{generation++;dialog.close();dialog.replaceChildren()}),el('p','Loading…'));if(!dialog.open)dialog.showModal();
-const ids=lots.filter(l=>String(l.subdivision_id)===String(sid)&&(!lotId||String(l.id)===String(lotId)));try{const {data,error}=await db.from('rightchoice_imports').select('*').in('lot_id',ids.map(l=>l.id));if(error)throw error;if(token!==generation||!dialog.open||!allowed(sid))return;dialog.lastChild.remove();const counts=ids.map(l=>data.filter(r=>r.lot_id===l.id&&r.review_status==='approved'&&/pre[ -]*insulation/i.test(r.parsed?.inspection_type||'')).sort((a,b)=>date(b)-date(a))[0]);dialog.append(el('p',`${ids.length} lots · ${counts.filter(r=>r?.parsed?.result==='passed').length} approved GO · ${counts.filter(r=>r?.parsed?.result==='failed').length} approved NO GO · ${data.filter(r=>r.review_status==='pending').length} pending reports`));const filter=el('select');for(const x of ['All','GO','NO GO','Pending review','No report'])filter.append(el('option',x));dialog.append(filter);const root=el('div');dialog.append(root);const render=()=>{root.replaceChildren();for(const l of ids){const reports=data.filter(r=>r.lot_id===l.id).sort((a,b)=>date(b)-date(a));const approved=reports.filter(r=>r.review_status==='approved'&&!['possible_duplicate','conflicting_report','review_required'].includes(r.duplicate_status));const latest=approved.find(r=>/pre[ -]*insulation/i.test(r.parsed?.inspection_type||''));const pending=reports.some(r=>r.review_status==='pending');const label=latest?result(latest):pending?'Pending review':'No report';if(filter.value!=='All'&&filter.value!==label&&!(filter.value==='Pending review'&&pending))continue;const card=el('section',null,'card');card.style.margin='12px 0';card.append(el('h3',l.lot_name+' · '+label),el('p',l.address||'','muted'));for(const r of reports){const d=el('details');d.append(el('summary',`${r.parsed?.inspection_type||'Inspection'} · ${r.parsed?.report_date||'Unknown date'} · ${result(r)} · ${r.review_status}`));d.append(el('p','Reference: '+(r.parsed?.reference||'Unknown')+' · '+r.duplicate_status));for(const c of r.corrections||[]){d.append(el('h4',c.trade+': '+c.item),el('p',c.notes));}const raw=el('details');raw.append(el('summary','Original report'),el('pre',r.report_text));raw.lastChild.style.whiteSpace='pre-wrap';d.append(raw);for(const p of r.photo_files||[]){d.append(button(p.filename||'Inspection photo',async()=>{const {data,error}=await db.storage.from('rightchoice-photos').createSignedUrl(p.path,60);if(error){alert(error.message);return}const img=el('img');img.src=data.signedUrl;img.alt=p.filename||'Inspection photo';img.style.maxWidth='100%';d.append(img)}));}if(r.review_status==='pending'){for(const status of ['approved','rejected']){if(status==='approved'&&['possible_duplicate','conflicting_report','review_required'].includes(r.duplicate_status))continue;d.append(button(status==='approved'?'Approve report':'Reject report',async()=>{if(!confirm('Confirm '+status+'?'))return;const {data:updated,error}=await db.from('rightchoice_imports').update({review_status:status}).eq('email_id',r.email_id).eq('review_status','pending').select('email_id');if(error||!updated?.length){alert(error?.message||'Report was not updated');return}if(status==='approved'){try{alert(await syncSchedule(r,reports))}catch(e){alert('Report approved, but schedule sync failed: '+e.message)}}open(sid,lotId)}));}}card.append(d);}root.append(card);}};filter.onchange=render;render();}catch(e){if(token===generation)dialog.append(el('p','Unable to load reports: '+e.message));}}
-function refresh(){for(const [id,sid,lid] of [['rc-sub-button',currentSubdivision,null],['rc-lot-button',lots.find(l=>l.id===currentLot)?.subdivision_id,currentLot]]){const b=document.getElementById(id);if(!b)continue;const visible=allowed(sid);b.classList.toggle('hidden',!visible);b.onclick=visible?()=>open(sid,lid):null;}}
-window.bbRightChoiceRefresh=()=>{try{refresh()}catch(error){console.warn("RightChoice refresh failed",error)}};
-db.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){generation++;if(dialog.open)dialog.close();dialog.replaceChildren();for(const id of ['rc-sub-button','rc-lot-button'])document.getElementById(id)?.classList.add('hidden');}else setTimeout(window.bbRightChoiceRefresh,0);});dialog.addEventListener('close',()=>{generation++;dialog.replaceChildren()});window.bbRightChoiceRefresh();
+let rcGeneration=0;
+let rcFilter='All';
+let rcNotice='';
+const rcDialog=rcEl('dialog');
+rcDialog.id='rcDialog';
+rcDialog.setAttribute('aria-label','RightChoice Inspections');
+rcDialog.className='rc-panel';
+document.body.append(rcDialog);
 
+function rcClose(){
+  rcGeneration+=1;
+  rcCloseLightbox();
+  if(rcDialog.open) rcDialog.close();
+}
+function rcStillOpen(token, sid){
+  return token===rcGeneration&&rcDialog.open&&rcAllowed(sid);
+}
+function rcShowNote(parent, message, cls){
+  parent.querySelectorAll('[data-rc-note]').forEach(node=>node.remove());
+  const note=rcEl('p', message, cls||'muted');
+  note.dataset.rcNote='1';
+  parent.append(note);
+  return note;
+}
+function rcAsk(parent, message, yesLabel, onYes){
+  const prior=parent.querySelector('.rc-confirm');
+  if(prior) prior.remove();
+  const box=rcEl('div', null, 'rc-confirm');
+  box.append(rcEl('p', message));
+  const row=rcEl('div', null, 'actions');
+  const yes=rcButton(yesLabel, async ()=>{
+    yes.disabled=true;
+    try{ await onYes(); }
+    finally { box.remove(); }
+  }, 'primary');
+  row.append(yes, rcButton('Cancel', ()=>box.remove()));
+  box.append(row);
+  parent.append(box);
+}
+async function rcFetchReports(ids){
+  const rows=[];
+  if(ids.length){
+    const linked=await db.from('rightchoice_imports').select(RC_REPORT_COLUMNS).in('lot_id', ids).limit(2000);
+    if(linked.error) throw linked.error;
+    (linked.data||[]).forEach(row=>rows.push(row));
+  }
+  if(!isBowenBuilderAdmin()){ await rcFillInspectors(rows); return rows; }
+  const unmatched=await db.from('rightchoice_imports').select(RC_REPORT_COLUMNS).is('lot_id', null).limit(2000);
+  if(unmatched.error) throw unmatched.error;
+  (unmatched.data||[]).forEach(row=>rows.push(row));
+  await rcFillInspectors(rows);
+  return rows;
+}
+async function rcFetchSchedule(ids){
+  if(!ids.length) return [];
+  const result=await db.from('schedule_items').select(RC_ITEM_COLUMNS).in('lot_id', ids).ilike('name', '%right%choice%').limit(2000);
+  if(result.error) throw result.error;
+  return result.data||[];
+}
+async function rcApplyMatch(report, item){
+  const patch=rcSchedulePatch(report);
+  if(!patch) return {ok:false, message:'Schedule unchanged: the report has no GO or NO GO result.'};
+  const result=await db.from('schedule_items').update(patch).eq('id', item.id).eq('status', item.status).select(RC_ITEM_COLUMNS).maybeSingle();
+  if(result.error) throw result.error;
+  if(!result.data) return {ok:false, message:'Schedule unchanged: '+(item.name||'that item')+' was updated by someone else.'};
+  const pos=items.findIndex(row=>String(row.id)===String(item.id));
+  if(pos>=0) items[pos]={...items[pos], ...result.data};
+  return {ok:true, message:'Schedule updated: '+(result.data.name||item.name||'inspection')+' is '+result.data.inspection_status+'.', item:result.data};
+}
+function rcMountPicker(parent, report, scheduleItems, onDone){
+  const match=rcMatchSchedule(report, scheduleItems);
+  const box=rcEl('div', null, 'rc-picker');
+  box.append(rcEl('p', match.status==='ambiguous'
+    ? 'More than one schedule item matches. Choose one or skip.'
+    : 'No unique schedule match. Choose a RightChoice item or skip.'));
+  const choices=rcSortItems(match.choices||[]);
+  if(!choices.length) box.append(rcEl('p','This lot has no RightChoice schedule items.','muted'));
+  const select=rcEl('select');
+  select.setAttribute('aria-label','RightChoice schedule item');
+  const placeholder=rcEl('option','Choose an inspection');
+  placeholder.value='';
+  select.append(placeholder);
+  choices.forEach(item=>{
+    const option=rcEl('option', rcItemLabel(item));
+    option.value=String(item.id);
+    select.append(option);
+  });
+  const row=rcEl('div', null, 'actions');
+  const addLabel=rcEl('label', null, 'rc-add-calendar');
+  const checkbox=document.createElement('input');
+  checkbox.type='checkbox';
+  checkbox.checked=true;
+  addLabel.append(checkbox, rcEl('span', 'Add to calendar'));
+  box.append(addLabel);
+  row.append(rcButton('Use this inspection', ()=>{
+    const item=choices.find(entry=>String(entry.id)===select.value);
+    if(!item){
+      rcShowNote(box, 'Choose an inspection first.', 'rc-error');
+      return;
+    }
+    onDone(item);
+  }, 'primary'));
+  row.append(rcButton('Add new calendar item', ()=>{
+    if(!checkbox.checked){
+      rcShowNote(box, 'Add to calendar is unchecked.', 'rc-error');
+      return;
+    }
+    onDone('add');
+  }));
+  row.append(rcButton('Skip', ()=>onDone(null)));
+  box.append(select, row);
+  parent.append(box);
+}
+async function rcFinishCalendarChoice(report, choice, host, ctx){
+  if(choice==='add'){
+    try{
+      await rcInsertCalendarItem(report, rcReportDay(report), 'result');
+      rcNotice='Report approved. Added '+rcCalendarName(report)+' to the calendar.';
+    }catch(error){
+      rcShowNote(host, 'Report approved, but the calendar item was not added: '+(error&&error.message?error.message:'unknown error'), 'rc-error');
+      return;
+    }
+  }else if(choice){
+    try{
+      const result=await rcApplyMatch(report, choice);
+      await refreshScheduleAfterWrite(report.lot_id);
+      rcNotice='Report approved. '+result.message;
+    }catch(error){
+      rcShowNote(host, 'Report approved, but schedule sync failed: '+(error&&error.message?error.message:'unknown error'), 'rc-error');
+      return;
+    }
+  }else{
+    rcNotice='Report approved. Schedule was not changed.';
+  }
+  if(report.parsed&&report.parsed.result==='failed'){
+    rcMountReinspection(host, report, ctx);
+    return;
+  }
+  rcOpen(ctx.sid, ctx.lotId);
+}
+async function rcAfterApprove(report, scheduleItems, host, ctx){
+  const match=rcMatchSchedule(report, scheduleItems);
+  if(match.status==='unique'){
+    await rcFinishCalendarChoice(report, match.item, host, ctx);
+    return;
+  }
+  rcMountPicker(host, report, scheduleItems, choice=>rcFinishCalendarChoice(report, choice, host, ctx));
+}
+function rcTogglePhoto(host, photo){
+  const existing=host.querySelector('img.rc-photo');
+  if(existing&&existing.dataset.path===String(photo.path||'')){
+    existing.remove();
+    return;
+  }
+  if(existing) existing.remove();
+  const hold=rcEl('p','Loading photo…','muted');
+  host.append(hold);
+  db.storage.from('rightchoice-photos').createSignedUrl(photo.path, 3600).then(result=>{
+    hold.remove();
+    if(!host.isConnected) return;
+    const error=result&&result.error;
+    const signed=result&&result.data&&result.data.signedUrl;
+    if(error||!signed){
+      host.append(rcEl('p','Photo could not be loaded: '+((error&&error.message)||'No link'),'rc-error'));
+      return;
+    }
+    const img=rcEl('img');
+    img.className='rc-photo';
+    img.dataset.path=String(photo.path||'');
+    img.alt=photo.filename||'Inspection photo';
+    img.src=signed;
+    host.append(img);
+  }).catch(error=>{
+    hold.remove();
+    host.append(rcEl('p','Photo could not be loaded: '+(error&&error.message?error.message:'unknown error'),'rc-error'));
+  });
+}
+function rcMountOriginal(parent, report){
+  const raw=rcEl('details');
+  raw.append(rcEl('summary','Original report'));
+  raw.addEventListener('toggle', async ()=>{
+    if(!raw.open||raw.dataset.loaded==='1') return;
+    raw.dataset.loaded='1';
+    const note=rcEl('p','Loading report…','muted');
+    raw.append(note);
+    try{
+      const result=await db.from('rightchoice_imports').select('report_text').eq('email_id', report.email_id).maybeSingle();
+      note.remove();
+      if(result.error) throw result.error;
+      const pre=rcEl('pre', result.data&&result.data.report_text||'');
+      pre.style.whiteSpace='pre-wrap';
+      raw.append(pre);
+    }catch(error){
+      note.remove();
+      raw.append(rcEl('p','Report could not be loaded: '+(error&&error.message?error.message:'unknown error'),'rc-error'));
+    }
+  });
+  parent.append(raw);
+}
+function rcReviewButtons(parent, report, scheduleItems, ctx){
+  if(report.review_status!=='pending') return;
+  ['approved','rejected'].forEach(status=>{
+    if(status==='approved'&&rcBlocked(report)){
+      parent.append(rcEl('p','Approve is unavailable until the duplicate flag is resolved.','muted'));
+      return;
+    }
+    const label=status==='approved'?'Approve report':'Reject report';
+    parent.append(rcButton(label, ()=>{
+      const match=status==='approved'?rcMatchSchedule(report, scheduleItems):null;
+      let message='Reject this report?';
+      if(status==='approved'&&match&&match.status==='unique') message='Approve this report and update '+rcItemLabel(match.item)+'?';
+      else if(status==='approved') message='Approve this report? If it does not match one schedule item, you can choose one or skip.';
+      rcAsk(parent, message, label, async ()=>{
+        const updated=await db.from('rightchoice_imports').update({review_status:status}).eq('email_id', report.email_id).eq('review_status','pending').select('email_id');
+        if(updated.error||!updated.data||!updated.data.length){
+          rcShowNote(parent, (updated.error&&updated.error.message)||'Report was not updated.', 'rc-error');
+          return;
+        }
+        if(status!=='approved'){
+          rcNotice='Report rejected.';
+          rcOpen(ctx.sid, ctx.lotId);
+          return;
+        }
+        await rcAfterApprove(report, scheduleItems, parent, ctx);
+      });
+    }, status==='approved'?'primary':'secondary'));
+  });
+}
+function rcMountResync(parent, reports, scheduleItems, ctx){
+  if(!isBowenBuilderAdmin()) return;
+  const choices={};
+  const panel=rcEl('section', null, 'card');
+  panel.append(rcEl('h3','Re-sync approved reports'));
+  panel.append(rcEl('p','Nothing is written until you apply. Ambiguous reports need a choice.','muted'));
+  const list=rcEl('div');
+  panel.append(list);
+  function draw(){
+    list.replaceChildren();
+    const steps=rcPlanResync(reports, scheduleItems, choices);
+    if(!steps.length){
+      list.append(rcEl('p','No approved reports to match.','muted'));
+      return;
+    }
+    steps.forEach(step=>{
+      const block=rcEl('div');
+      block.style.margin='10px 0';
+      block.append(rcEl('p', rcReportLabel(step.report)));
+      const manual=Object.prototype.hasOwnProperty.call(choices, step.report.email_id);
+      if(!manual&&step.match.status==='unique'&&step.chosen) block.append(rcEl('p','Closest match: '+rcItemLabel(step.chosen),'muted'));
+      else block.append(rcEl('p','No unique match. Choose a RightChoice item or skip.','muted'));
+      const select=rcEl('select');
+      select.setAttribute('aria-label','Schedule item for '+rcReportLabel(step.report));
+      const skip=rcEl('option','Skip');
+      skip.value='';
+      select.append(skip);
+      const addOption=rcEl('option','Add new calendar item');
+      addOption.value='__add__';
+      select.append(addOption);
+      rcSortItems(rcLotSchedule(step.report.lot_id, scheduleItems)).forEach(item=>{
+        const option=rcEl('option', rcItemLabel(item));
+        option.value=String(item.id);
+        select.append(option);
+      });
+      select.value=manual?String(choices[step.report.email_id]||''):(step.chosen?String(step.chosen.id):(step.match.status==='none'?'__add__':''));
+      select.onchange=()=>{
+        choices[step.report.email_id]=select.value;
+        draw();
+      };
+      block.append(select);
+      list.append(block);
+    });
+  }
+  draw();
+  const actions=rcEl('div', null, 'actions');
+  actions.append(rcButton('Apply updates', ()=>{
+    const steps=rcPlanResync(reports, scheduleItems, choices);
+    const writing=steps.filter(step=>{ const manual=Object.prototype.hasOwnProperty.call(choices, step.report.email_id); const value=manual?choices[step.report.email_id]:(step.chosen?String(step.chosen.id):(step.match.status==='none'?'__add__':'')); return !!value; });
+    if(!writing.length){
+      rcShowNote(panel, 'Nothing to write. Choose a schedule item or cancel.', 'rc-error');
+      return;
+    }
+    const countLabel=writing.length===1?'1 schedule update':String(writing.length)+' schedule updates';
+    rcAsk(panel, 'Apply '+countLabel+'? Nothing has been written yet.', 'Apply updates', async ()=>{
+      const notes=[];
+      for(let index=0; index<steps.length; index+=1){
+        const step=steps[index];
+        const manual=Object.prototype.hasOwnProperty.call(choices, step.report.email_id);
+        const value=manual?choices[step.report.email_id]:(step.chosen?String(step.chosen.id):(step.match.status==='none'?'__add__':''));
+        if(!value) continue;
+        try{
+          if(value==='__add__'){
+            await rcInsertCalendarItem(step.report, rcReportDay(step.report), 'result');
+            notes.push('Added '+rcCalendarName(step.report)+' to the calendar.');
+          }else{
+            const item=step.chosen&&String(step.chosen.id)===String(value)?step.chosen:(scheduleItems||[]).find(row=>String(row.id)===String(value));
+            if(!item) throw new Error('Choose a schedule item.');
+            const result=await rcApplyMatch(step.report, item);
+            notes.push(result.message);
+            if(!result.ok) break;
+          }
+        }catch(error){
+          notes.push('Schedule sync failed: '+(error&&error.message?error.message:'unknown error'));
+          break;
+        }
+      }
+      rcNotice=notes.join(' ')||'No schedule items were changed.';
+      rcOpen(ctx.sid, ctx.lotId);
+    });
+  }, 'primary'));
+  actions.append(rcButton('Cancel', ()=>panel.remove()));
+  panel.append(actions);
+  parent.append(panel);
+}
+function rcMountUnmatched(parent, reports, ctx){
+  if(!isBowenBuilderAdmin()) return;
+  const unmatched=(reports||[]).filter(report=>!report.lot_id);
+  const section=rcEl('section', null, 'card');
+  section.append(rcEl('h3','Unmatched reports'));
+  if(!unmatched.length){
+    section.append(rcEl('p','No unmatched reports.','muted'));
+    parent.append(section);
+    return;
+  }
+  section.append(rcEl('p','These reports have no lot, so they cannot be approved yet. Assign one Goldfinch Farms lot.','muted'));
+  const goldfinch=subdivisions.find(row=>String(row.name||'').trim().toLowerCase()==='goldfinch farms');
+  const goldfinchLots=lots.filter(lot=>goldfinch&&String(lot.subdivision_id)===String(goldfinch.id)).slice().sort((a, b)=>String(a.lot_name||'').localeCompare(String(b.lot_name||''), undefined, {numeric:true}));
+  unmatched.forEach(report=>{
+    const block=rcEl('div');
+    block.style.margin='10px 0';
+    block.append(rcEl('p', (report.subject||'Report')+' · '+rcReportLabel(report)));
+    const select=rcEl('select');
+    select.setAttribute('aria-label','Goldfinch lot');
+    const placeholder=rcEl('option','Choose a Goldfinch lot');
+    placeholder.value='';
+    select.append(placeholder);
+    goldfinchLots.forEach(lot=>{
+      const option=rcEl('option', (lot.lot_name||'Lot')+(lot.address?' · '+lot.address:''));
+      option.value=String(lot.id);
+      select.append(option);
+    });
+    block.append(select);
+    block.append(rcButton('Assign lot', ()=>{
+      if(!select.value){
+        rcShowNote(block, 'Choose a Goldfinch lot.', 'rc-error');
+        return;
+      }
+      rcAsk(block, 'Assign this report to the selected Goldfinch lot?', 'Assign lot', async ()=>{
+        const result=await db.rpc('rightchoice_assign_lot', {p_email_id:report.email_id, p_lot_id:select.value});
+        if(result.error){
+          rcShowNote(block, result.error.message||'Report was not assigned.', 'rc-error');
+          return;
+        }
+        rcNotice='Report assigned. It stays pending until you approve it.';
+        rcOpen(ctx.sid, ctx.lotId);
+      });
+    }, 'primary'));
+    section.append(block);
+  });
+  parent.append(section);
+}
+
+function rcInspectorFromText(text){
+  const match=String(text||'').match(/Technician\s+\*\s+([^\r\n]+)/i);
+  if(!match) return '';
+  const raw=match[1].trim();
+  const parts=raw.match(/^([A-Za-z][A-Za-z' .-]*),\s*([A-Za-z][A-Za-z' .-]*)$/);
+  if(!parts) return '';
+  return (parts[2].trim()+' '+parts[1].trim()).replace(/\s+/g,' ');
+}
+function rcKnownInspector(report){
+  const saved=report&&report.parsed&&report.parsed.inspector;
+  if(typeof saved==='string'&&saved.trim()) return saved.trim();
+  if(report&&typeof report.rcInspector==='string') return report.rcInspector.trim();
+  return '';
+}
+async function rcFillInspectors(rows){
+  const missing=(rows||[]).filter(report=>!rcKnownInspector(report));
+  if(!missing.length) return;
+  const result=await db.from('rightchoice_imports').select('email_id,report_text').in('email_id', missing.map(report=>report.email_id));
+  if(result.error||!result.data) return;
+  const names={};
+  result.data.forEach(row=>{ names[row.email_id]=rcInspectorFromText(row.report_text); });
+  missing.forEach(report=>{ if(names[report.email_id]) report.rcInspector=names[report.email_id]; });
+}
+function rcReportDateLabel(report){
+  const time=rcReportTime(report);
+  if(!time) return 'Unknown date';
+  const day=new Date(time);
+  const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  return months[day.getUTCMonth()]+' '+day.getUTCDate()+', '+day.getUTCFullYear();
+}
+function rcReportKindLabel(report){
+  if(rcReportIsReinspection(report)) return 'Reinspection';
+  if(rcReportType(report)==='final') return 'Final';
+  if(rcReportType(report)==='pre-insulation') return 'Pre-Insulation';
+  return 'Inspection';
+}
+function rcReportPill(report){
+  if(report&&report.review_status==='pending') return {text:'Pending review', className:'rc-pill rc-pill-pending'};
+  if(report&&report.review_status==='approved'&&report.parsed&&report.parsed.result==='passed') return {text:'GO', className:'rc-pill rc-pill-go'};
+  if(report&&report.review_status==='approved'&&report.parsed&&report.parsed.result==='failed') return {text:'NO GO', className:'rc-pill rc-pill-nogo'};
+  return {text:'No report', className:'rc-pill rc-pill-none'};
+}
+function rcStatusPill(status){
+  if(status==='Passed (GO)') return {text:'GO', className:'rc-pill rc-pill-go'};
+  if(status==='Needs reinspection') return {text:'NO GO', className:'rc-pill rc-pill-nogo'};
+  if(status==='Waiting for review') return {text:'Pending review', className:'rc-pill rc-pill-pending'};
+  return {text:'No report', className:'rc-pill rc-pill-none'};
+}
+function rcLotTitle(lot){
+  const sub=subdivisions.find(row=>String(row.id)===String(lot&&lot.subdivision_id));
+  const name=lot&&lot.lot_name||'Lot';
+  return sub&&sub.name?name+' — '+sub.name:name;
+}
+function rcLotRank(list){
+  return ['pre-insulation','final'].some(type=>rcTypeStatus(list, type)==='Needs reinspection')?0:1;
+}
+function rcLaterApprovedGo(report, reports){
+  if(!report||!report.parsed||report.parsed.result!=='failed') return false;
+  const type=rcReportType(report);
+  const time=rcReportTime(report);
+  if(!type||!time) return false;
+  return (reports||[]).some(other=>{
+    if(!other||other.email_id===report.email_id) return false;
+    if(String(other.lot_id)!==String(report.lot_id)) return false;
+    if(other.review_status!=='approved'||rcBlocked(other)) return false;
+    if(rcReportType(other)!==type) return false;
+    if(!other.parsed||other.parsed.result!=='passed') return false;
+    return rcReportTime(other)>time;
+  });
+}
+function rcCalendarName(report){
+  const type=rcReportType(report);
+  const reins=rcReportIsReinspection(report);
+  if(type==='final') return reins?'RightChoice Final Inspection - Reinspection':'RightChoice Final Inspection';
+  if(type==='pre-insulation') return reins?'RightChoice Pre-Insulation Inspection - Reinspection':'RightChoice Pre-Insulation Inspection';
+  return '';
+}
+function rcReinspectionName(report){
+  if(rcReportType(report)==='final') return 'RightChoice Final Inspection - Reinspection';
+  if(rcReportType(report)==='pre-insulation') return 'RightChoice Pre-Insulation Inspection - Reinspection';
+  return '';
+}
+function rcNextBusinessDay(dateKey){
+  const parts=String(dateKey||'').split('-').map(Number);
+  if(parts.length!==3||parts.some(Number.isNaN)) return '';
+  const day=new Date(Date.UTC(parts[0], parts[1]-1, parts[2]));
+  day.setUTCDate(day.getUTCDate()+1);
+  while(day.getUTCDay()===0||day.getUTCDay()===6) day.setUTCDate(day.getUTCDate()+1);
+  return day.getUTCFullYear()+'-'+String(day.getUTCMonth()+1).padStart(2,'0')+'-'+String(day.getUTCDate()).padStart(2,'0');
+}
+function rcDateIsPast(dateKey){
+  const today=todayInput();
+  return !!dateKey&&!!today&&dateKey<today;
+}
+function rcCalendarKind(item){
+  const kind=rcScheduleKind(item);
+  if(kind==='pre-insulation'||kind==='final') return kind;
+  return '';
+}
+function rcLaterScheduleGo(item, scheduleItems){
+  const kind=rcCalendarKind(item);
+  const day=rcItemDay(item);
+  if(!kind||!day) return false;
+  return (scheduleItems||[]).some(other=>{
+    if(!other||String(other.id)===String(item.id)) return false;
+    if(String(other.lot_id)!==String(item.lot_id)) return false;
+    if(String(other.inspection_status||'').toLowerCase()!=='passed') return false;
+    if(rcCalendarKind(other)!==kind) return false;
+    const otherDay=rcItemDay(other);
+    return !!otherDay&&otherDay>day;
+  });
+}
+function rcCalendarBadge(item, scheduleItems){
+  if(!rcIsRightChoice(item)) return null;
+  const status=String(item.inspection_status||'').toLowerCase();
+  if(status==='passed') return {text:'GO', className:'passed'};
+  if(status!=='failed') return null;
+  if(rcLaterScheduleGo(item, scheduleItems)) return {text:'NO GO, reinspected and passed', className:'passed'};
+  return {text:'NO GO · Needs reinspection', className:'failed'};
+}
+function rcPhotoCountLabel(count){
+  return count===1?'1 stored inspection photo':String(count)+' stored inspection photos';
+}
+async function rcInsertCalendarItem(report, dateKey, mode){
+  const name=mode==='reinspection'?rcReinspectionName(report):rcCalendarName(report);
+  if(!name||!dateKey||!report.lot_id) throw new Error('This report has no calendar name or date.');
+  const times=scheduleWriteTimes(dateKey, dateKey, '');
+  const patch=mode==='reinspection'?null:rcSchedulePatch(report);
+  const payload={
+    lot_id:report.lot_id,
+    item_type:'Inspection',
+    name:name,
+    status:patch?patch.status:'scheduled',
+    crew:'',
+    starts_at:times.starts_at,
+    ends_at:times.ends_at,
+    appointment_time:times.appointment_time,
+    location:'',
+    inspection_status:patch?patch.inspection_status:'not_linked',
+    notes:''
+  };
+  const result=await insertScheduleItem(payload, {quiet:true, skipVendorAlerts:rcDateIsPast(dateKey)});
+  if(result.error||!result.data) throw new Error((result.error&&result.error.message)||'The calendar item was not added.');
+  await refreshScheduleAfterWrite(report.lot_id);
+  return result.data;
+}
+function rcMountReinspection(parent, report, ctx){
+  const box=rcEl('div', null, 'rc-reinspect');
+  box.append(rcEl('p', 'Schedule reinspection'));
+  const input=document.createElement('input');
+  input.type='date';
+  input.value=rcNextBusinessDay(todayInput());
+  box.append(input);
+  const row=rcEl('div', null, 'actions');
+  row.append(rcButton('Add', async ()=>{
+    if(!input.value){ rcShowNote(box, 'Choose a date.', 'rc-error'); return; }
+    try{
+      await rcInsertCalendarItem(report, input.value, 'reinspection');
+      rcOpenMailto(rcRescheduleMailto(report, rcLotForReport(report, null), input.value));
+      rcNotice=(rcNotice?rcNotice+' ':'')+'Reinspection added to the calendar. The RightChoice email draft is open.';
+      rcOpen(ctx.sid, ctx.lotId);
+    }catch(error){
+      rcShowNote(box, error.message||'The reinspection was not added.', 'rc-error');
+    }
+  }, 'primary'));
+  row.append(rcButton('Skip', ()=>rcOpen(ctx.sid, ctx.lotId)));
+  box.append(row);
+  parent.append(box);
+}
+
+function rcRenderBoard(ctx){
+  const reports=ctx.reports||[];
+  const schedule=ctx.schedule||[];
+  const viewLots=ctx.viewLots||[];
+  const lists=viewLots.map(lot=>reports.filter(report=>String(report.lot_id)===String(lot.id)));
+  const summary=rcSummarize(lists);
+  rcDialog.append(rcEl('p', rcSummaryText(viewLots.length, summary), 'muted'));
+  const counts=rcEl('div', null, 'rc-chips');
+  [
+    [summary.totals['Passed (GO)']+' GO', 'rc-pill rc-pill-go'],
+    [summary.totals['Needs reinspection']+' need reinspection', 'rc-pill rc-pill-nogo'],
+    [summary.totals['Waiting for review']+' pending', 'rc-pill rc-pill-pending'],
+    [summary.totals['No report']+' no report', 'rc-pill rc-pill-none']
+  ].forEach(entry=>{
+    const pill=rcEl('span', entry[0], entry[1]);
+    counts.append(pill);
+  });
+  rcDialog.append(counts);
+  const filters=rcEl('div', null, 'rc-chips');
+  RC_FILTERS.forEach(label=>{
+    const chip=rcEl('button', label, 'rc-chip');
+    chip.type='button';
+    chip.setAttribute('aria-pressed', rcFilter===label?'true':'false');
+    chip.onclick=()=>{ rcFilter=label; rcOpen(ctx.sid, ctx.lotId); };
+    filters.append(chip);
+  });
+  if(isBowenBuilderAdmin()){
+    const resync=rcEl('button', 'Re-sync', 'rc-chip');
+    resync.type='button';
+    resync.onclick=()=>rcMountResync(rcDialog, reports, schedule, ctx);
+    filters.append(resync);
+  }
+  rcDialog.append(filters);
+  const root=rcEl('div');
+  rcDialog.append(root);
+  const ranked=viewLots.map((lot, index)=>({lot:lot, list:lists[index]})).sort((a, b)=>{
+    const rank=rcLotRank(a.list)-rcLotRank(b.list);
+    if(rank) return rank;
+    return String(a.lot.lot_name||'').localeCompare(String(b.lot.lot_name||''), undefined, {numeric:true});
+  });
+  ranked.forEach(entry=>{
+    if(!rcLotVisible(entry.list, rcFilter)) return;
+    const group=rcEl('section', null, 'rc-lot');
+    const head=rcEl('div', null, 'rc-lot-head');
+    head.append(rcEl('h3', entry.lot.lot_name||'Lot'));
+    const pills=rcEl('div', null, 'rc-lot-pills');
+    RC_TYPES.forEach(type=>{
+      const status=rcTypeStatus(entry.list, type[0]);
+      const pill=rcStatusPill(status);
+      const node=rcEl('span', type[1]+' '+pill.text, pill.className);
+      pills.append(node);
+    });
+    head.append(pills);
+    group.append(head);
+    entry.list.slice().sort(rcCompareReports).forEach(report=>{
+      group.append(rcReportCard(report, entry.lot, entry.list, schedule, ctx));
+    });
+    root.append(group);
+  });
+  rcMountUnmatched(rcDialog, reports, ctx);
+}
+function rcFindLinkedItem(report, schedule){
+  const match=rcMatchSchedule(report, schedule);
+  if(match.status==='unique'&&match.item) return match.item;
+  const name=rcCalendarName(report);
+  const day=rcReportDay(report);
+  const rows=(schedule||[]).filter(item=>String(item.lot_id)===String(report.lot_id)&&item.name===name);
+  return rows.find(item=>rcItemDay(item)===day)||rows[0]||null;
+}
+function rcFindReinspectionItem(report, schedule){
+  const name=rcReinspectionName(report);
+  if(!name) return null;
+  const rows=(schedule||[]).filter(item=>String(item.lot_id)===String(report.lot_id)&&String(item.name||'')===name);
+  const open=rows.filter(item=>String(item.inspection_status||'').toLowerCase()!=='passed');
+  const list=(open.length?open:rows).slice().sort((a,b)=>String(rcItemDay(b)).localeCompare(String(rcItemDay(a))));
+  return list[0]||null;
+}
+function rcLotNumber(lot){
+  const name=String(lot&&lot.lot_name||'');
+  const match=name.match(/\d+/);
+  return match?match[0]:(name||'');
+}
+function rcCommunityName(lot){
+  if(lot&&lot.community) return String(lot.community);
+  const rows=typeof subdivisions==='undefined'||!subdivisions?[]:subdivisions;
+  const sub=rows.find(row=>String(row.id)===String(lot&&lot.subdivision_id));
+  return sub&&sub.name?String(sub.name):'Goldfinch Farms';
+}
+function rcLotForReport(report, fallback){
+  if(fallback&&(fallback.lot_name||fallback.address||fallback.community||fallback.subdivision_id)) return fallback;
+  const rows=typeof lots==='undefined'||!lots?[]:lots;
+  return rows.find(row=>String(row.id)===String(report&&report.lot_id))||fallback||{lot_name:'', address:''};
+}
+function rcMailType(report){
+  if(rcReportType(report)==='final') return 'Final';
+  if(rcReportType(report)==='pre-insulation') return 'Pre-Insulation';
+  if(rcReportIsReinspection(report)) return 'Reinspection';
+  return 'Inspection';
+}
+function rcMailDateLabel(dateKey){
+  const parts=String(dateKey||'').split('-').map(Number);
+  if(parts.length!==3||parts.some(part=>!part)) return String(dateKey||'');
+  const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  return months[parts[1]-1]+' '+parts[2]+', '+parts[0];
+}
+function rcMailtoHref(email, subject, body){
+  return 'mailto:'+encodeURIComponent(email)+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+}
+function rcRescheduleMailto(report, lot, dateKey){
+  const community=rcCommunityName(lot);
+  const number=rcLotNumber(lot);
+  const type=rcMailType(report);
+  const subject='Reschedule Request - '+community+' Lot '+number+' - '+type+' (Reinspection)';
+  const address=String(lot&&lot.address||'').trim();
+  const when=rcMailDateLabel(dateKey);
+  const lines=['Community: '+community, 'Lot: '+number];
+  if(address) lines.push('Address: '+address);
+  lines.push('Inspection type: '+type);
+  lines.push('Lot '+number+' at '+community+' is ready for reinspection ('+type+'). Requested date: '+when+'.');
+  lines.push('');
+  lines.push('Thanks,');
+  lines.push('Nick');
+  const email='rightchoice@vallus.com';
+  const prefix='mailto:'+encodeURIComponent(email)+'?subject='+encodeURIComponent(subject)+'&body=';
+  let body=lines.join('\r\n');
+  while(prefix.length+encodeURIComponent(body).length>1800&&body.length>8){
+    body=body.slice(0, Math.max(8, body.length-40)).replace(/\s+$/, '');
+    if(!body.endsWith('...')) body+='...';
+  }
+  return rcMailtoHref(email, subject, body);
+}
+function rcOpenMailto(href){
+  const link=document.createElement('a');
+  link.href=href;
+  link.style.display='none';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+}
+function rcRequestedDate(report, schedule, card){
+  const follow=rcFindReinspectionItem(report, schedule);
+  const saved=follow&&rcItemDay(follow);
+  if(saved) return saved;
+  const editor=card&&card.querySelector&&card.querySelector('.rc-date-editor input');
+  if(editor&&editor.value) return editor.value;
+  return rcNextBusinessDay(typeof todayInput==='function'?todayInput():'')||rcReportDay(report);
+}
+async function rcUpdateScheduleDate(item, dateKey){
+  const times=scheduleWriteTimes(dateKey, dateKey, '');
+  const payload={
+    lot_id:item.lot_id,
+    item_type:item.item_type||'Inspection',
+    name:item.name,
+    status:item.status||'scheduled',
+    crew:item.crew||'',
+    starts_at:times.starts_at,
+    ends_at:times.ends_at,
+    appointment_time:item.appointment_time||null,
+    location:item.location||'',
+    inspection_status:item.inspection_status||'not_linked',
+    notes:item.notes||''
+  };
+  let result=await db.rpc('bowenbuilder_update_schedule_item', {p_item_id:item.id, p_payload:payload});
+  if(result.error){
+    result=await db.from('schedule_items').update({starts_at:times.starts_at, ends_at:times.ends_at}).eq('id', item.id).select(RC_ITEM_COLUMNS).maybeSingle();
+  }
+  if(result.error||!result.data) throw new Error((result.error&&result.error.message)||'The date was not saved.');
+  const pos=items.findIndex(row=>String(row.id)===String(item.id));
+  if(pos>=0) items[pos]={...items[pos], ...result.data};
+  else items.push(result.data);
+  await refreshScheduleAfterWrite(item.lot_id);
+  return result.data;
+}
+function rcMountDateEditor(card, report, item, mode, ctx, lot){
+  const prior=card.querySelector('.rc-date-editor');
+  if(prior) prior.remove();
+  const box=rcEl('div', null, 'rc-date-editor');
+  box.append(rcEl('p', mode==='reinspection'?(item?'Reschedule reinspection':'Schedule reinspection'):'Edit calendar date', 'rc-kicker'));
+  const input=document.createElement('input');
+  input.type='date';
+  input.value=(item&&rcItemDay(item))||rcNextBusinessDay(todayInput())||rcReportDay(report);
+  box.append(input);
+  if(mode==='reinspection') box.append(rcEl('p', 'Saving opens a draft to RightChoice. Nothing is sent until you send it.', 'muted'));
+  const row=rcEl('div', null, 'rc-card-actions');
+  row.append(rcButton('Save date', async ()=>{
+    if(!input.value){ rcShowNote(box, 'Choose a date.', 'rc-error'); return; }
+    try{
+      if(item) await rcUpdateScheduleDate(item, input.value);
+      else await rcInsertCalendarItem(report, input.value, mode==='reinspection'?'reinspection':'result');
+      if(mode==='reinspection') rcOpenMailto(rcRescheduleMailto(report, rcLotForReport(report, lot), input.value));
+      rcNotice=mode==='reinspection'?'Calendar date saved. The RightChoice email draft is open.':'Calendar date saved.';
+      rcOpen(ctx.sid, ctx.lotId);
+    }catch(error){
+      rcShowNote(box, error.message||'The date was not saved.', 'rc-error');
+    }
+  }, 'primary'));
+  row.append(rcButton('Cancel', ()=>box.remove()));
+  box.append(row);
+  card.append(box);
+}
+function rcScheduleActions(report, lot, schedule, ctx, card){
+  const actions=rcEl('div', null, 'rc-card-actions');
+  const failed=report&&report.parsed&&report.parsed.result==='failed';
+  const passed=report&&report.parsed&&report.parsed.result==='passed';
+  if(failed){
+    const follow=rcFindReinspectionItem(report, schedule);
+    const button=rcButton(follow?'Reschedule':'Schedule reinspection', ()=>rcMountDateEditor(card, report, follow, 'reinspection', ctx, lot), 'primary rc-reschedule');
+    button.type='button';
+    actions.append(button);
+    const mail=rcButton('Email RightChoice', ()=>{
+      rcOpenMailto(rcRescheduleMailto(report, lot, rcRequestedDate(report, schedule, card)));
+    }, 'secondary rc-email');
+    mail.type='button';
+    actions.append(mail);
+  }else if(passed){
+    const linked=rcFindLinkedItem(report, schedule);
+    const button=rcButton('Edit date', ()=>rcMountDateEditor(card, report, linked, 'linked', ctx, lot), 'secondary rc-edit-date');
+    button.type='button';
+    actions.append(button);
+  }
+  return actions;
+}
+function rcReportCard(report, lot, lotReports, schedule, ctx){
+  const card=rcEl('article', null, 'rc-report');
+  const head=rcEl('div', null, 'rc-report-head');
+  const titles=rcEl('div');
+  titles.append(rcEl('strong', rcLotTitle(lot)));
+  titles.append(rcEl('p', rcReportDateLabel(report)+' · '+rcReportKindLabel(report), 'rc-subline'));
+  const inspector=rcKnownInspector(report);
+  if(inspector) titles.append(rcEl('p', 'Inspector: '+inspector, 'rc-inspector'));
+  head.append(titles);
+  const pill=rcReportPill(report);
+  head.append(rcEl('span', pill.text, pill.className));
+  card.append(head);
+  const corrections=Array.isArray(report.corrections)?report.corrections:[];
+  const passed=report.parsed&&report.parsed.result==='passed';
+  if(passed&&!corrections.length){
+    const ok=rcEl('div', null, 'rc-ok');
+    ok.append(rcEl('span', '✓', 'rc-icon'), rcEl('span', 'No corrections required'));
+    card.append(ok);
+  }
+  corrections.forEach(item=>card.append(rcCorrectionCard(item)));
+  const photos=Array.isArray(report.photo_files)?report.photo_files:[];
+  if(photos.length) card.append(rcPhotoGrid(photos));
+  if(report.parsed&&report.parsed.result==='failed'&&report.review_status==='approved'){
+    const cleared=rcLaterApprovedGo(report, lotReports);
+    const foot=rcEl('div', null, cleared?'rc-foot rc-foot-ok':'rc-foot rc-foot-bad');
+    foot.append(rcEl('span', cleared?'✓':'!', cleared?'rc-icon':'rc-icon rc-icon-alert'));
+    foot.append(rcEl('span', cleared?'Reinspected and passed':'Needs reinspection'));
+    card.append(foot);
+  }
+  card.append(rcScheduleActions(report, lot, schedule, ctx, card));
+  const more=rcEl('details', null, 'rc-more');
+  more.append(rcEl('summary', 'More'));
+  rcMountOriginal(more, report);
+  rcReviewButtons(more, report, schedule, ctx);
+  more.append(rcEl('p', 'Calendar: '+ (rcCalendarName(report)||'No dated inspection'), 'muted'));
+  card.append(more);
+  return card;
+}
+function rcCorrectionCard(item){
+  const card=rcEl('div', null, 'rc-correction');
+  card.append(rcEl('p', 'Inspector correction', 'rc-kicker'));
+  const trade=rcEl('p');
+  trade.append(rcEl('strong', 'Trade: '), document.createTextNode(item.trade||'Uncategorized'));
+  card.append(trade);
+  const issue=rcEl('p');
+  issue.append(rcEl('strong', 'Issue: '), document.createTextNode(item.item||''));
+  card.append(issue);
+  card.append(rcEl('p', null));
+  const notesHead=rcEl('p');
+  notesHead.append(rcEl('strong', 'Original inspector notes:'));
+  card.append(notesHead);
+  card.append(rcEl('p', item.notes||''));
+  return card;
+}
+function rcSignedUrl(row){
+  return row&&(row.signedUrl||row.signedURL)||'';
+}
+function rcPhotoGrid(photos){
+  const list=photos.filter(photo=>photo&&photo.path);
+  const wrap=rcEl('div');
+  wrap.append(rcEl('p', rcPhotoCountLabel(list.length), 'rc-kicker'));
+  const grid=rcEl('div', null, 'rc-photo-grid');
+  const buttons=list.map(photo=>{
+    const button=rcEl('button');
+    button.type='button';
+    button.className='rc-photo-open';
+    button.dataset.path=photo.path;
+    button.dataset.signedUrl='';
+    button.dataset.expires='0';
+    button.setAttribute('aria-label', 'Open '+(photo.filename||'inspection photo'));
+    button.append(rcEl('span', 'Loading photo…', 'rc-photo-placeholder'));
+    button.onclick=event=>{
+      event.preventDefault();
+      event.stopPropagation();
+      rcOpenPhoto(button, list);
+    };
+    grid.append(button);
+    return button;
+  });
+  wrap.append(grid);
+  rcFillPhotoGrid(buttons);
+  return wrap;
+}
+async function rcSignPhotoPaths(paths){
+  const result=await db.storage.from('rightchoice-photos').createSignedUrls(paths, 3600);
+  if(result.error) throw result.error;
+  const byPath={};
+  (result.data||[]).forEach(row=>{ if(row&&row.path) byPath[row.path]=row; });
+  return byPath;
+}
+function rcApplySignedPhoto(button, row){
+  const url=rcSignedUrl(row);
+  const failed=!url||(row&&row.error);
+  const placeholder=button.querySelector('.rc-photo-placeholder');
+  const errorNode=button.querySelector('.rc-error');
+  if(placeholder) placeholder.remove();
+  if(errorNode) errorNode.remove();
+  if(failed){
+    button.dataset.signedUrl='';
+    button.dataset.expires='0';
+    button.append(rcEl('p', 'Photo could not be loaded', 'rc-error'));
+    return '';
+  }
+  button.dataset.signedUrl=url;
+  button.dataset.expires=String(Date.now()+3600*1000);
+  let img=button.querySelector('img');
+  if(!img){
+    img=rcEl('img');
+    img.className='rc-photo';
+    img.alt=button.getAttribute('aria-label')||'Inspection photo';
+    img.loading='lazy';
+    button.append(img);
+  }
+  img.src=url;
+  return url;
+}
+async function rcFillPhotoGrid(buttons){
+  if(!buttons.length) return;
+  try{
+    const byPath=await rcSignPhotoPaths(buttons.map(button=>button.dataset.path));
+    buttons.forEach(button=>rcApplySignedPhoto(button, byPath[button.dataset.path]));
+  }catch(error){
+    buttons.forEach(button=>rcApplySignedPhoto(button, {error:error}));
+  }
+}
+async function rcOpenPhoto(button, photos){
+  const expires=Number(button.dataset.expires||0);
+  let url=button.dataset.signedUrl||'';
+  if(!url||Date.now()>expires-60000){
+    try{
+      const byPath=await rcSignPhotoPaths([button.dataset.path]);
+      url=rcApplySignedPhoto(button, byPath[button.dataset.path]);
+    }catch(error){
+      rcApplySignedPhoto(button, {error:error});
+      return;
+    }
+  }
+  if(!url) return;
+  const list=photos.map(photo=>{
+    const match=button.parentElement&&Array.from(button.parentElement.querySelectorAll('button.rc-photo-open')).find(node=>node.dataset.path===photo.path);
+    return {path:photo.path, url:match&&match.dataset.signedUrl||'', alt:photo.filename||'Inspection photo', button:match||null};
+  });
+  const index=Math.max(0, list.findIndex(item=>item.path===button.dataset.path));
+  list[index].url=url;
+  rcOpenLightbox(url, button.querySelector('img')&&button.querySelector('img').alt||'Inspection photo', list, index);
+}
+function rcCloseLightbox(){
+  const box=document.getElementById('rcLightbox');
+  document.body.classList.remove('rc-lightbox-open');
+  if(!box) return;
+  if(box._rcKey) document.removeEventListener('keydown', box._rcKey);
+  if(box.open&&typeof box.close==='function') box.close();
+  box.remove();
+}
+function rcLightboxStep(delta){
+  const box=document.getElementById('rcLightbox');
+  const state=box&&box._rcPhotos;
+  if(!state) return;
+  const next=state.index+delta;
+  if(next<0||next>=state.list.length) return;
+  state.index=next;
+  const item=state.list[next];
+  const show=url=>{
+    const img=box.querySelector('img');
+    if(img){ img.src=url; img.alt=item.alt; }
+  };
+  if(item.url&&item.button){
+    const expires=Number(item.button.dataset.expires||0);
+    if(Date.now()<expires-60000){ show(item.url); return; }
+  }
+  rcSignPhotoPaths([item.path]).then(byPath=>{
+    const url=item.button?rcApplySignedPhoto(item.button, byPath[item.path]):rcSignedUrl(byPath[item.path]);
+    if(url){ item.url=url; show(url); }
+  }).catch(()=>{});
+}
+function rcOpenLightbox(src, alt, list, index){
+  rcCloseLightbox();
+  const box=rcEl('dialog', null, 'rc-lightbox');
+  box.id='rcLightbox';
+  box.setAttribute('aria-label', 'Inspection photo');
+  const img=rcEl('img');
+  img.src=src;
+  img.alt=alt||'Inspection photo';
+  const close=rcEl('button', '×', 'secondary rc-lightbox-close');
+  close.type='button';
+  close.setAttribute('aria-label', 'Close photo');
+  close.onclick=event=>{ event.preventDefault(); event.stopPropagation(); rcCloseLightbox(); };
+  box.addEventListener('click', event=>{ if(event.target===box) rcCloseLightbox(); });
+  box.addEventListener('cancel', event=>{ event.preventDefault(); rcCloseLightbox(); });
+  const onKey=event=>{
+    if(event.key==='Escape'){ event.preventDefault(); rcCloseLightbox(); }
+    else if(event.key==='ArrowRight') rcLightboxStep(1);
+    else if(event.key==='ArrowLeft') rcLightboxStep(-1);
+  };
+  box._rcKey=onKey;
+  box._rcPhotos={list:list||[{url:src, alt:alt||'Inspection photo', path:''}], index:index||0};
+  let touchX=0;
+  box.addEventListener('touchstart', event=>{ if(event.touches.length===1) touchX=event.touches[0].clientX; }, {passive:true});
+  box.addEventListener('touchend', event=>{
+    const endX=event.changedTouches&&event.changedTouches[0]&&event.changedTouches[0].clientX;
+    if(typeof endX!=='number') return;
+    const delta=endX-touchX;
+    if(Math.abs(delta)>50) rcLightboxStep(delta<0?1:-1);
+  }, {passive:true});
+  box.append(img, close);
+  document.body.append(box);
+  document.body.classList.add('rc-lightbox-open');
+  document.addEventListener('keydown', onKey);
+  if(typeof box.showModal==='function') box.showModal();
+}
+
+async function rcOpen(sid, lotId){
+  if(!rcAllowed(sid)) return;
+  const token=++rcGeneration;
+  rcDialog.replaceChildren();
+  const head=rcEl('div', null, 'dialog-head');
+  head.append(rcEl('h2','RightChoice Inspections'));
+  const close=rcEl('button','×','xbtn');
+  close.type='button';
+  close.setAttribute('aria-label','Close');
+  close.onclick=rcClose;
+  head.append(close);
+  rcDialog.append(head);
+  if(rcNotice){
+    rcDialog.append(rcEl('p', rcNotice, 'notice'));
+    rcNotice='';
+  }
+  const loading=rcEl('p','Loading…','muted');
+  rcDialog.append(loading);
+  if(!rcDialog.open) rcDialog.showModal();
+  try{
+    const viewLots=lots.filter(lot=>String(lot.subdivision_id)===String(sid)&&(!lotId||String(lot.id)===String(lotId)));
+    const ids=viewLots.map(lot=>lot.id);
+    const reports=await rcFetchReports(ids);
+    if(!rcStillOpen(token, sid)) return;
+    const schedule=await rcFetchSchedule(ids);
+    if(!rcStillOpen(token, sid)) return;
+    loading.remove();
+    rcRenderBoard({sid:sid, lotId:lotId, viewLots:viewLots, reports:reports, schedule:schedule});
+  }catch(error){
+    if(!rcStillOpen(token, sid)) return;
+    loading.remove();
+    rcDialog.append(rcEl('p','Unable to load reports: '+(error&&error.message?error.message:'unknown error'),'rc-error'));
+  }
+}
+function rcRefresh(){
+  [['rc-sub-button', currentSubdivision, null], ['rc-lot-button', lots.find(lot=>lot.id===currentLot)?.subdivision_id, currentLot]].forEach(entry=>{
+    const node=document.getElementById(entry[0]);
+    if(!node) return;
+    const visible=rcAllowed(entry[1]);
+    node.classList.toggle('hidden', !visible);
+    node.onclick=visible?()=>rcOpen(entry[1], entry[2]):null;
+  });
+}
+window.rcCalendarBadge=rcCalendarBadge;
+window.bbRightChoiceRefresh=()=>{
+  try{ rcRefresh(); }
+  catch(error){ console.warn('RightChoice refresh failed', error); }
+};
+db.auth.onAuthStateChange(event=>{
+  if(event==='SIGNED_OUT'){
+    rcGeneration+=1;
+    if(rcDialog.open) rcDialog.close();
+    rcDialog.replaceChildren();
+    ['rc-sub-button','rc-lot-button'].forEach(id=>{
+      const node=document.getElementById(id);
+      if(node) node.classList.add('hidden');
+    });
+    return;
+  }
+  setTimeout(window.bbRightChoiceRefresh, 0);
+});
+rcDialog.addEventListener('close', ()=>{
+  rcGeneration+=1;
+  rcCloseLightbox();
+  rcDialog.replaceChildren();
+});
+window.bbRightChoiceRefresh();
 })();
-
-
+/* RIGHTCHOICE_MODULE_END */
 } catch(error) { console.warn("RightChoice initialization failed",error); }
 })();
 
@@ -21920,7 +23353,7 @@ db.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){generation++;if(dia
 </script>
 
 <div id="bbBuildVersion" class="bb-build-version">
-  BowenBuilder 6.9.2</div>
+  BowenBuilder 7.0</div>
 
 
 
