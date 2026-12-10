@@ -25,7 +25,17 @@ function load(names) {
   return new Function(`${source}\nreturn { ${names.join(', ')} };`)();
 }
 
+const shared = [
+  'inspectionTypeOrders',
+  'inspectionTypeMatchKey',
+  'inspectionTypePretty',
+  'inspectionTypeTab',
+  'compareInspectionTabs',
+  'sortInspectionTypeGroups'
+];
+
 const rc = load([
+  ...shared,
   'rcBlocked',
   'rcReportTime',
   'rcSerial',
@@ -38,6 +48,7 @@ const rc = load([
 ]);
 
 const bc = load([
+  ...shared,
   'bcBlocked',
   'bcReportTime',
   'bcSerial',
@@ -86,7 +97,7 @@ test('inspection type tabs normalize reinspections into the original type', () =
   assert.equal(rc.rcNormalizeInspectionType('Pre-Insulation Reinspect').key, 'pre-insulation');
   assert.equal(rc.rcNormalizeInspectionType('Pre-Insulation Inspect').label, 'Pre-Insulation');
   assert.equal(rc.rcNormalizeInspectionType('').key, 'other');
-  assert.equal(bc.bcNormalizeInspectionType('Rough HVAC Inspection').key, 'rough hvac');
+  assert.equal(bc.bcNormalizeInspectionType('Rough HVAC Inspection').key, 'rough-hvac');
   assert.equal(bc.bcNormalizeInspectionType('Rough HVAC Reinspection').label, 'Rough HVAC');
   assert.equal(bc.bcNormalizeInspectionType('  ').label, 'Other');
 
@@ -105,19 +116,19 @@ test('a later pass clears only its own type, and the open type is the default ta
   const rows = [
     bcReport({ email_id: 'hvac-fail', number: 'INSP-010762-2026', type: 'Rough HVAC', date: '11/19/2026', result: 'failed', received_at: '2026-12-10T19:27:00Z' }),
     bcReport({ email_id: 'hvac-pass', number: 'INSP-011361-2026', type: 'Rough HVAC', date: '12/10/2026', result: 'passed', received_at: '2026-12-10T17:24:00Z' }),
-    bcReport({ email_id: 'frame-fail', number: 'INSP-011500-2026', type: 'Rough Framing', date: '12/11/2026', result: 'failed', received_at: '2026-12-09T12:00:00Z' })
+    bcReport({ email_id: 'frame-fail', number: 'INSP-011500-2026', type: 'Framing', date: '12/11/2026', result: 'failed', received_at: '2026-12-09T12:00:00Z' })
   ];
   const groups = bc.bcTypeGroups(rows);
-  assert.equal(groups.find(group => group.key === 'rough hvac').status, 'passed');
-  assert.equal(groups.find(group => group.key === 'rough framing').status, 'open');
-  assert.deepEqual(groups.find(group => group.key === 'rough hvac').reports.map(report => report.email_id), ['hvac-pass', 'hvac-fail']);
-  assert.equal(bc.bcDefaultTypeGroup(groups).key, 'rough framing');
+  assert.equal(groups.find(group => group.key === 'rough-hvac').status, 'passed');
+  assert.equal(groups.find(group => group.key === 'framing').status, 'open');
+  assert.deepEqual(groups.find(group => group.key === 'rough-hvac').reports.map(report => report.email_id), ['hvac-pass', 'hvac-fail']);
+  assert.equal(bc.bcDefaultTypeGroup(groups).key, 'framing');
 
   const bothPassed = bc.bcTypeGroups([
     bcReport({ email_id: 'old', number: 'INSP-1', type: 'Rough HVAC', date: '11/01/2026', result: 'passed', received_at: '2026-12-01T00:00:00Z' }),
     bcReport({ email_id: 'new', number: 'INSP-2', type: 'Rough Plumbing', date: '12/10/2026', result: 'passed', received_at: '2026-11-01T00:00:00Z' })
   ]);
-  assert.equal(bc.bcDefaultTypeGroup(bothPassed).key, 'rough plumbing');
+  assert.equal(bc.bcDefaultTypeGroup(bothPassed).key, 'rough-plumbing');
 });
 
 test('type tabs are an accessible tablist and do not lock the page scroll', () => {

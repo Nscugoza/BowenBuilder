@@ -22301,6 +22301,105 @@ if(navigator.serviceWorker){
   });
 }
 
+function inspectionTypeOrders(){
+  return {
+    barrow:[
+      {key:'plumbing-under-slab', label:'Plumbing Under Slab'},
+      {key:'slab', label:'Slab'},
+      {key:'temp-pole', label:'Temp Pole'},
+      {key:'framing', label:'Framing'},
+      {key:'rough-electric', label:'Rough Electric'},
+      {key:'rough-hvac', label:'Rough HVAC'},
+      {key:'rough-plumbing', label:'Rough Plumbing'},
+      {key:'drywall', label:'Drywall'},
+      {key:'insulation', label:'Insulation'},
+      {key:'final-electrical', label:'Final Electrical'},
+      {key:'final-co', label:'Final CO'}
+    ],
+    rightchoice:[
+      {key:'pre-insulation', label:'Pre-Insulation'},
+      {key:'final', label:'Final'}
+    ],
+    barrowAliases:{
+      'plumbing under slab':'plumbing-under-slab',
+      'under slab plumbing':'plumbing-under-slab',
+      'slab':'slab',
+      'temp pole':'temp-pole',
+      'temporary pole':'temp-pole',
+      'temp power':'temp-pole',
+      'framing':'framing',
+      'rough electric':'rough-electric',
+      'electrical rough':'rough-electric',
+      'rough electrical':'rough-electric',
+      'rough hvac':'rough-hvac',
+      'mechanical rough':'rough-hvac',
+      'rough mechanical':'rough-hvac',
+      'rough plumbing':'rough-plumbing',
+      'drywall':'drywall',
+      'insulation':'insulation',
+      'final electrical':'final-electrical',
+      'final electric':'final-electrical',
+      'final co':'final-co',
+      'co':'final-co',
+      'certificate of occupancy':'final-co',
+      'final building':'final-co',
+      'final certificate occupancy':'final-co',
+      'final certificate of occupancy':'final-co'
+    },
+    rightchoiceAliases:{
+      'pre insulation':'pre-insulation',
+      'final':'final'
+    }
+  };
+}
+function inspectionTypeMatchKey(raw){
+  let text=String(raw||'').replace(/\s+/g,' ').trim();
+  let previous='';
+  while(text&&text!==previous){
+    previous=text;
+    text=text.replace(/\s+(?:re[\s-]*inspections?|re[\s-]*inspects?|inspections?|inspects?)\s*$/i,'').trim();
+    if(/^(?:re[\s-]*inspections?|re[\s-]*inspects?|inspections?|inspects?)$/i.test(text)) text='';
+  }
+  text=text.replace(/^[\s-]+|[\s-]+$/g,'');
+  const key=text.toLowerCase().replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim();
+  return {key:key, display:text};
+}
+function inspectionTypePretty(text){
+  return String(text||'').split(/\s+/).filter(Boolean).map(word=>word.split('-').map(part=>{
+    if(part===part.toUpperCase()&&part.length<=4&&/[A-Z]/.test(part)) return part;
+    const lower=part.toLowerCase();
+    return lower?lower.charAt(0).toUpperCase()+lower.slice(1):part;
+  }).join('-')).join(' ');
+}
+function inspectionTypeTab(raw, tracker){
+  const orders=inspectionTypeOrders();
+  const list=tracker==='rightchoice'?orders.rightchoice:orders.barrow;
+  const aliases=tracker==='rightchoice'?orders.rightchoiceAliases:orders.barrowAliases;
+  const match=inspectionTypeMatchKey(raw);
+  if(!match.key) return {key:'other', label:'Other', order:100000};
+  const canonical=aliases[match.key];
+  if(canonical){
+    const index=list.findIndex(item=>item.key===canonical);
+    const item=index>=0?list[index]:null;
+    if(item) return {key:item.key, label:item.label, order:index};
+  }
+  return {key:'unknown:'+match.key, label:inspectionTypePretty(match.display), order:1000};
+}
+function compareInspectionTabs(a, b){
+  if((a&&a.key)==='other') return 1;
+  if((b&&b.key)==='other') return -1;
+  const ao=Number.isFinite(a&&a.order)?a.order:1000;
+  const bo=Number.isFinite(b&&b.order)?b.order:1000;
+  if(ao!==bo) return ao-bo;
+  const ae=Number.isFinite(a&&a.earliest)?a.earliest:Number.MAX_SAFE_INTEGER;
+  const be=Number.isFinite(b&&b.earliest)?b.earliest:Number.MAX_SAFE_INTEGER;
+  if(ae!==be) return ae-be;
+  return String(a&&a.label||'').localeCompare(String(b&&b.label||''));
+}
+function sortInspectionTypeGroups(groups){
+  return (Array.isArray(groups)?groups:[]).slice().sort(compareInspectionTabs);
+}
+
 try {
 /* RIGHTCHOICE_MODULE_START */
 /* BowenBuilder 7.0 RightChoice inspections.
@@ -22913,27 +23012,13 @@ function rcLatestLine(report){
   return rcReportKindLabel(report)+' · '+(pill&&pill.text||'No report')+' · '+rcReportDateLabel(report);
 }
 function rcNormalizeInspectionType(raw){
-  const text=String(raw||'')
-    .replace(/\bre[\s-]*inspections?\b/gi,' ')
-    .replace(/\bre[\s-]*inspects?\b/gi,' ')
-    .replace(/\binspections?\b/gi,' ')
-    .replace(/\binspects?\b/gi,' ')
-    .replace(/\s+/g,' ')
-    .trim()
-    .replace(/^[\s-]+|[\s-]+$/g,'');
-  if(!text) return {key:'other', label:'Other'};
-  const label=text.split(' ').map(word=>word.split('-').map(part=>{
-    if(part===part.toUpperCase()&&part.length<=4&&/[A-Z]/.test(part)) return part;
-    const lower=part.toLowerCase();
-    return lower.charAt(0).toUpperCase()+lower.slice(1);
-  }).join('-')).join(' ');
-  return {key:text.toLowerCase(), label:label};
+  return inspectionTypeTab(raw, 'rightchoice');
 }
 function rcTypeGroups(list){
   const map=new Map();
   (Array.isArray(list)?list:[]).forEach(report=>{
     const type=rcNormalizeInspectionType(report&&report.parsed&&report.parsed.inspection_type);
-    if(!map.has(type.key)) map.set(type.key,{key:type.key, label:type.label, reports:[]});
+    if(!map.has(type.key)) map.set(type.key,{key:type.key, label:type.label, order:type.order, reports:[]});
     map.get(type.key).reports.push(report);
   });
   return [...map.values()].map(group=>{
@@ -22941,7 +23026,12 @@ function rcTypeGroups(list){
     const counted=reports.filter(report=>report&&rcCounts(report)&&report.parsed&&(report.parsed.result==='passed'||report.parsed.result==='failed'));
     const latest=reports[0]||null;
     const status=!counted.length?'none':(counted[0].parsed.result==='passed'?'passed':'open');
-    return {key:group.key, label:group.label, reports:reports, status:status, latest:latest};
+    let earliest=Number.MAX_SAFE_INTEGER;
+    reports.forEach(report=>{
+      const time=rcReportTime(report)||0;
+      if(time&&time<earliest) earliest=time;
+    });
+    return {key:group.key, label:group.label, order:group.order, reports:reports, status:status, latest:latest, earliest:earliest};
   });
 }
 function rcDefaultTypeGroup(groups){
@@ -22960,10 +23050,7 @@ function rcSelectTypeTab(tabs, key, lotId){
   });
 }
 function rcFillLotHistory(body, lot, list, schedule, ctx){
-  const groups=rcTypeGroups(list).slice().sort((a,b)=>{
-    if((a.status==='open')!==(b.status==='open')) return a.status==='open'?-1:1;
-    return rcCompareReports(a.latest, b.latest);
-  });
+  const groups=sortInspectionTypeGroups(rcTypeGroups(list));
   const cards=(parent, reports)=>{
     reports.forEach(report=>parent.append(rcReportCard(report, lot, list, schedule, ctx)));
   };
@@ -24658,27 +24745,13 @@ function bcLatestLine(report, list){
   return type+' · '+(pill&&pill.text||'Needs review')+' · '+bcDateLabel(report);
 }
 function bcNormalizeInspectionType(raw){
-  const text=String(raw||'')
-    .replace(/\bre[\s-]*inspections?\b/gi,' ')
-    .replace(/\bre[\s-]*inspects?\b/gi,' ')
-    .replace(/\binspections?\b/gi,' ')
-    .replace(/\binspects?\b/gi,' ')
-    .replace(/\s+/g,' ')
-    .trim()
-    .replace(/^[\s-]+|[\s-]+$/g,'');
-  if(!text) return {key:'other', label:'Other'};
-  const label=text.split(' ').map(word=>word.split('-').map(part=>{
-    if(part===part.toUpperCase()&&part.length<=4&&/[A-Z]/.test(part)) return part;
-    const lower=part.toLowerCase();
-    return lower.charAt(0).toUpperCase()+lower.slice(1);
-  }).join('-')).join(' ');
-  return {key:text.toLowerCase(), label:label};
+  return inspectionTypeTab(raw, 'barrow');
 }
 function bcTypeGroups(list){
   const map=new Map();
   (Array.isArray(list)?list:[]).forEach(report=>{
     const type=bcNormalizeInspectionType(report&&report.parsed&&report.parsed.inspection_type);
-    if(!map.has(type.key)) map.set(type.key,{key:type.key, label:type.label, reports:[]});
+    if(!map.has(type.key)) map.set(type.key,{key:type.key, label:type.label, order:type.order, reports:[]});
     map.get(type.key).reports.push(report);
   });
   return [...map.values()].map(group=>{
@@ -24686,7 +24759,12 @@ function bcTypeGroups(list){
     const counted=reports.filter(report=>report&&bcCounts(report)&&report.parsed&&(report.parsed.result==='passed'||report.parsed.result==='failed'));
     const latest=reports[0]||null;
     const status=!counted.length?'none':(counted[0].parsed.result==='passed'?'passed':'open');
-    return {key:group.key, label:group.label, reports:reports, status:status, latest:latest};
+    let earliest=Number.MAX_SAFE_INTEGER;
+    reports.forEach(report=>{
+      const time=bcReportTime(report)||0;
+      if(time&&time<earliest) earliest=time;
+    });
+    return {key:group.key, label:group.label, order:group.order, reports:reports, status:status, latest:latest, earliest:earliest};
   });
 }
 function bcDefaultTypeGroup(groups){
@@ -24705,10 +24783,7 @@ function bcSelectTypeTab(tabs, key, lotId){
   });
 }
 function bcFillLotHistory(body, lot, list, schedule, ctx){
-  const groups=bcTypeGroups(list).slice().sort((a,b)=>{
-    if((a.status==='open')!==(b.status==='open')) return a.status==='open'?-1:1;
-    return bcCompareReports(a.latest, b.latest);
-  });
+  const groups=sortInspectionTypeGroups(bcTypeGroups(list));
   const cards=(parent, reports)=>{
     reports.forEach(report=>parent.append(bcReportCard(report, lot, list, schedule, ctx)));
   };
