@@ -384,7 +384,9 @@ test('calendar badges say Passed or Failed and the reinspection button uses the 
   assert.match(actions, /target='_blank'/);
   assert.match(actions, /No county page is saved on this lot/);
   assert.match(actions, /Schedule reinspection/);
-  assert.match(actions, /Edit date/);
+  assert.doesNotMatch(actions, /Edit date/);
+  assert.doesNotMatch(actions, /bc-edit-date/);
+  assert.doesNotMatch(source, /bc-edit-date/);
   assert.match(source, /bc-deficiency/);
   assert.match(source, /bc-comment/);
   assert.match(extractFunction(source, 'bcIsDeficiency'), /fail/);

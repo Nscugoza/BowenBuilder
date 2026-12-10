@@ -642,7 +642,7 @@ dialog::backdrop{background:rgba(7,21,39,.7);backdrop-filter:blur(4px)}
 }
 body.rc-lightbox-open{overflow:hidden}
 #rcDialog .rc-card-actions,#bcDialog .rc-card-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-#rcDialog .rc-card-actions .rc-reschedule,#bcDialog .rc-card-actions .rc-reschedule,#rcDialog .rc-card-actions .rc-edit-date,#bcDialog .rc-card-actions .rc-edit-date,#rcDialog .rc-card-actions .rc-email,#bcDialog .rc-card-actions .rc-email{width:auto;min-height:44px;flex:0 0 auto;touch-action:manipulation}
+#rcDialog .rc-card-actions .rc-reschedule,#bcDialog .rc-card-actions .rc-reschedule,#rcDialog .rc-card-actions .rc-email,#bcDialog .rc-card-actions .rc-email{width:auto;min-height:44px;flex:0 0 auto;touch-action:manipulation}
 #rcDialog .rc-date-editor,#bcDialog .rc-date-editor{display:grid;gap:8px;margin-top:10px}
 @media(max-width:700px){
   #rcDialog .rc-photo-grid,#bcDialog .rc-photo-grid{grid-template-columns:repeat(3, minmax(0, 1fr))}
@@ -23231,14 +23231,6 @@ function rcRenderBoard(ctx){
   });
   if(!shown) root.append(rcEl('p','No RightChoice reports match this filter.','muted'));
 }
-function rcFindLinkedItem(report, schedule){
-  const match=rcMatchSchedule(report, schedule);
-  if(match.status==='unique'&&match.item) return match.item;
-  const name=rcCalendarName(report);
-  const day=rcReportDay(report);
-  const rows=(schedule||[]).filter(item=>String(item.lot_id)===String(report.lot_id)&&item.name===name);
-  return rows.find(item=>rcItemDay(item)===day)||rows[0]||null;
-}
 function rcFindReinspectionItem(report, schedule){
   const name=rcReinspectionName(report);
   if(!name) return null;
@@ -23347,7 +23339,7 @@ function rcMountDateEditor(card, report, item, mode, ctx, lot){
   const prior=card.querySelector('.rc-date-editor');
   if(prior) prior.remove();
   const box=rcEl('div', null, 'rc-date-editor');
-  box.append(rcEl('p', mode==='reinspection'?(item?'Reschedule reinspection':'Schedule reinspection'):'Edit calendar date', 'rc-kicker'));
+  box.append(rcEl('p', item?'Reschedule reinspection':'Schedule reinspection', 'rc-kicker'));
   const input=document.createElement('input');
   input.type='date';
   input.value=(item&&rcItemDay(item))||rcNextBusinessDay(todayInput())||rcReportDay(report);
@@ -23358,7 +23350,7 @@ function rcMountDateEditor(card, report, item, mode, ctx, lot){
     if(!input.value){ rcShowNote(box, 'Choose a date.', 'rc-error'); return; }
     try{
       if(item) await rcUpdateScheduleDate(item, input.value);
-      else await rcInsertCalendarItem(report, input.value, mode==='reinspection'?'reinspection':'result');
+      else await rcInsertCalendarItem(report, input.value, 'reinspection');
       if(mode==='reinspection') rcOpenMailto(rcRescheduleMailto(report, rcLotForReport(report, lot), input.value));
       rcNotice=mode==='reinspection'?'Calendar date saved. The RightChoice email draft is open.':'Calendar date saved.';
       rcOpen(ctx.sid, ctx.lotId);
@@ -23373,23 +23365,16 @@ function rcMountDateEditor(card, report, item, mode, ctx, lot){
 function rcScheduleActions(report, lot, schedule, ctx, card){
   const actions=rcEl('div', null, 'rc-card-actions');
   const failed=report&&report.parsed&&report.parsed.result==='failed';
-  const passed=report&&report.parsed&&report.parsed.result==='passed';
-  if(failed){
-    const follow=rcFindReinspectionItem(report, schedule);
-    const button=rcButton(follow?'Reschedule':'Schedule reinspection', ()=>rcMountDateEditor(card, report, follow, 'reinspection', ctx, lot), 'primary rc-reschedule');
-    button.type='button';
-    actions.append(button);
-    const mail=rcButton('Email RightChoice', ()=>{
-      rcOpenMailto(rcRescheduleMailto(report, lot, rcRequestedDate(report, schedule, card)));
-    }, 'secondary rc-email');
-    mail.type='button';
-    actions.append(mail);
-  }else if(passed){
-    const linked=rcFindLinkedItem(report, schedule);
-    const button=rcButton('Edit date', ()=>rcMountDateEditor(card, report, linked, 'linked', ctx, lot), 'secondary rc-edit-date');
-    button.type='button';
-    actions.append(button);
-  }
+  if(!failed) return null;
+  const follow=rcFindReinspectionItem(report, schedule);
+  const button=rcButton(follow?'Reschedule':'Schedule reinspection', ()=>rcMountDateEditor(card, report, follow, 'reinspection', ctx, lot), 'primary rc-reschedule');
+  button.type='button';
+  actions.append(button);
+  const mail=rcButton('Email RightChoice', ()=>{
+    rcOpenMailto(rcRescheduleMailto(report, lot, rcRequestedDate(report, schedule, card)));
+  }, 'secondary rc-email');
+  mail.type='button';
+  actions.append(mail);
   return actions;
 }
 function rcReportCard(report, lot, lotReports, schedule, ctx){
@@ -23422,7 +23407,8 @@ function rcReportCard(report, lot, lotReports, schedule, ctx){
     foot.append(rcEl('span', cleared?'Reinspected and passed':'Needs reinspection'));
     card.append(foot);
   }
-  card.append(rcScheduleActions(report, lot, schedule, ctx, card));
+  const rcActions=rcScheduleActions(report, lot, schedule, ctx, card);
+  if(rcActions) card.append(rcActions);
   const more=rcEl('details', null, 'rc-more');
   more.append(rcEl('summary', 'More'));
   rcMountOriginal(more, report);
@@ -24296,14 +24282,6 @@ function bcFindReinspectionItem(report, schedule){
   const list=(open.length?open:rows).slice().sort((a,b)=>String(bcItemDay(b)).localeCompare(String(bcItemDay(a))));
   return list[0]||null;
 }
-function bcFindLinkedItem(report, schedule){
-  const match=bcMatchSchedule(report, schedule);
-  if(match.status==='unique'&&match.item) return match.item;
-  const name=bcCalendarName(report);
-  const day=bcReportDay(report);
-  const rows=(schedule||[]).filter(item=>String(item.lot_id)===String(report.lot_id)&&item.name===name);
-  return rows.find(item=>bcItemDay(item)===day)||rows[0]||null;
-}
 async function bcUpdateScheduleDate(item, dateKey){
   const times=scheduleWriteTimes(dateKey, dateKey, '');
   const payload={
@@ -24334,7 +24312,7 @@ function bcMountDateEditor(card, report, item, mode, ctx){
   const prior=card.querySelector('.rc-date-editor');
   if(prior) prior.remove();
   const box=bcEl('div', null, 'rc-date-editor');
-  box.append(bcEl('p', mode==='reinspection'?(item?'Reschedule reinspection':'Schedule reinspection'):'Edit calendar date', 'rc-kicker'));
+  box.append(bcEl('p', item?'Reschedule reinspection':'Schedule reinspection', 'rc-kicker'));
   const input=document.createElement('input');
   input.type='date';
   input.value=(item&&bcItemDay(item))||bcNextBusinessDay(todayInput())||bcReportDay(report);
@@ -24344,7 +24322,7 @@ function bcMountDateEditor(card, report, item, mode, ctx){
     if(!input.value){ bcShowNote(box, 'Choose a date.', 'rc-error'); return; }
     try{
       if(item) await bcUpdateScheduleDate(item, input.value);
-      else await bcInsertCalendarItem(report, input.value, mode==='reinspection'?'reinspection':'result');
+      else await bcInsertCalendarItem(report, input.value, 'reinspection');
       bcNotice='Calendar date saved.';
       bcOpen(ctx.sid, ctx.lotId);
     }catch(error){
@@ -24358,30 +24336,25 @@ function bcMountDateEditor(card, report, item, mode, ctx){
 function bcScheduleActions(report, lot, schedule, ctx, card){
   const actions=bcEl('div', null, 'rc-card-actions');
   const failed=report&&report.parsed&&report.parsed.result==='failed';
-  const passed=report&&report.parsed&&report.parsed.result==='passed';
-  if(failed){
-    const url=bcCountyLink(lot);
-    if(url){
-      const link=document.createElement('a');
-      link.className='primary bc-reinspect';
-      link.href=url;
-      link.target='_blank';
-      link.rel='noopener noreferrer';
-      link.textContent='Request reinspection';
-      actions.append(link);
-    }else{
-      const button=bcButton('Request reinspection', null, 'primary bc-reinspect');
-      button.disabled=true;
-      actions.append(button);
-      actions.append(bcEl('p', 'No county page is saved on this lot. Add the Schedule Inspection link under Edit Lot.', 'muted'));
-    }
-    const follow=bcFindReinspectionItem(report, schedule);
-    const button=bcButton(follow?'Reschedule':'Schedule reinspection', ()=>bcMountDateEditor(card, report, follow, 'reinspection', ctx), 'secondary bc-reschedule');
+  if(!failed) return null;
+  const url=bcCountyLink(lot);
+  if(url){
+    const link=document.createElement('a');
+    link.className='primary bc-reinspect';
+    link.href=url;
+    link.target='_blank';
+    link.rel='noopener noreferrer';
+    link.textContent='Request reinspection';
+    actions.append(link);
+  }else{
+    const button=bcButton('Request reinspection', null, 'primary bc-reinspect');
+    button.disabled=true;
     actions.append(button);
-  }else if(passed){
-    const linked=bcFindLinkedItem(report, schedule);
-    actions.append(bcButton('Edit date', ()=>bcMountDateEditor(card, report, linked, 'linked', ctx), 'secondary bc-edit-date'));
+    actions.append(bcEl('p', 'No county page is saved on this lot. Add the Schedule Inspection link under Edit Lot.', 'muted'));
   }
+  const follow=bcFindReinspectionItem(report, schedule);
+  const button=bcButton(follow?'Reschedule':'Schedule reinspection', ()=>bcMountDateEditor(card, report, follow, 'reinspection', ctx), 'secondary bc-reschedule');
+  actions.append(button);
   return actions;
 }
 function bcMountChecklist(card, report){
@@ -24432,7 +24405,8 @@ function bcReportCard(report, lot, lotReports, schedule, ctx){
     card.append(foot);
   }
   bcMountWorksheet(card, report);
-  card.append(bcScheduleActions(report, lot, schedule, ctx, card));
+  const bcActions=bcScheduleActions(report, lot, schedule, ctx, card);
+  if(bcActions) card.append(bcActions);
   const more=bcEl('details', null, 'rc-more');
   more.append(bcEl('summary', 'More'));
   bcMountOriginal(more, report);

@@ -446,7 +446,9 @@ test('the photo lightbox is fixed on the page body and a NO GO card can reschedu
   const actions = extractFunction(source, 'rcScheduleActions');
   assert.match(actions, /'Reschedule'/);
   assert.match(actions, /'Schedule reinspection'/);
-  assert.match(actions, /'Edit date'/);
+  assert.doesNotMatch(actions, /Edit date/);
+  assert.doesNotMatch(actions, /rc-edit-date/);
+  assert.doesNotMatch(source, /rc-edit-date/);
   assert.match(actions, /result==='failed'/);
   assert.doesNotMatch(actions, /review_status/);
   const card = extractFunction(source, 'rcReportCard');
