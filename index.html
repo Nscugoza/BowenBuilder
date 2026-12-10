@@ -22874,11 +22874,56 @@ function rcMountOriginal(parent, report){
   });
   parent.append(raw);
 }
-function rcReviewButtons(parent, report, scheduleItems, ctx){
+function rcDuplicateFlagNote(report, reports){
+  const status=String(report&&report.duplicate_status||'');
+  const other=(reports||[]).find(row=>row&&row.email_id===report.duplicate_of);
+  const verb=status==='possible_duplicate'?'may be a duplicate of':status==='conflicting_report'?'may conflict with':'needs review against';
+  if(!other){
+    return report&&report.duplicate_of
+      ? 'Flagged: '+verb+' report '+report.duplicate_of+'.'
+      : 'Flagged: this report needs review before it can be approved.';
+  }
+  const parsed=other.parsed||{};
+  const type=String(parsed.inspection_type||'Inspection').replace(/^right choice\s+/i,'').trim()||'Inspection';
+  const action=parsed.reinspection?'Reinspect':'Inspect';
+  const raw=String(parsed.report_date||'');
+  const match=raw.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);
+  const day=match?match[1]+'/'+match[2]:(raw||'unknown date');
+  const result=parsed.result==='passed'?'passed':parsed.result==='failed'?'failed':(parsed.result||'unknown');
+  return 'Flagged: '+verb+' the '+day+' '+type+' '+action+' ('+result+').';
+}
+function rcReviewButtons(parent, report, scheduleItems, ctx, reports){
   if(report.review_status!=='pending') return;
+  if(rcBlocked(report)&&report.lot_id){
+    parent.append(rcEl('p', rcDuplicateFlagNote(report, reports), 'muted'));
+    parent.append(rcButton('Keep & approve', ()=>{
+      rcAsk(parent, 'Keep this as a separate report and approve it?', 'Keep & approve', async ()=>{
+        const updated=await db.from('rightchoice_imports').update({duplicate_status:'unique', review_status:'approved'}).eq('email_id', report.email_id).eq('review_status','pending').select('email_id');
+        if(updated.error||!updated.data||!updated.data.length){
+          rcShowNote(parent, (updated.error&&updated.error.message)||'Report was not updated.', 'rc-error');
+          return;
+        }
+        report.duplicate_status='unique';
+        report.review_status='approved';
+        await rcAfterApprove(report, scheduleItems, parent, ctx);
+      });
+    }, 'primary'));
+    parent.append(rcButton('Reject as duplicate', ()=>{
+      rcAsk(parent, 'Reject this report as a duplicate?', 'Reject as duplicate', async ()=>{
+        const updated=await db.from('rightchoice_imports').update({review_status:'rejected'}).eq('email_id', report.email_id).eq('review_status','pending').select('email_id');
+        if(updated.error||!updated.data||!updated.data.length){
+          rcShowNote(parent, (updated.error&&updated.error.message)||'Report was not updated.', 'rc-error');
+          return;
+        }
+        rcNotice='Report rejected.';
+        rcOpen(ctx.sid, ctx.lotId);
+      });
+    }, 'secondary'));
+    return;
+  }
   ['approved','rejected'].forEach(status=>{
     if(status==='approved'&&rcBlocked(report)){
-      parent.append(rcEl('p','Approve is unavailable until the duplicate flag is resolved.','muted'));
+      parent.append(rcEl('p','Assign this report to a lot before approving.','muted'));
       return;
     }
     const label=status==='approved'?'Approve report':'Reject report';
@@ -23635,10 +23680,11 @@ function rcReportCard(report, lot, lotReports, schedule, ctx){
   }
   const rcActions=rcScheduleActions(report, lot, schedule, ctx, card);
   if(rcActions) card.append(rcActions);
+  if(rcBlocked(report)&&report.lot_id) rcReviewButtons(card, report, schedule, ctx, lotReports);
   const more=rcEl('details', null, 'rc-more');
   more.append(rcEl('summary', 'More'));
   rcMountOriginal(more, report);
-  rcReviewButtons(more, report, schedule, ctx);
+  if(!(rcBlocked(report)&&report.lot_id)) rcReviewButtons(more, report, schedule, ctx, lotReports);
   more.append(rcEl('p', 'Calendar: '+ (rcCalendarName(report)||'No dated inspection'), 'muted'));
   card.append(more);
   return card;
@@ -23896,10 +23942,11 @@ if(new URLSearchParams(location.search).get('rightchoiceSample')==='1'){
   const lot79={id:'lot-79', lot_name:'Lot 79', address:'1044 Goldfinch Trl', subdivision_id:'sample', community:'Goldfinch Farms'};
   const lot100={id:'lot-100', lot_name:'Lot 100', address:'1200 Goldfinch Trl', subdivision_id:'sample', community:'Goldfinch Farms'};
   const passed={email_id:'rc-pass', lot_id:'lot-79', review_status:'pending', duplicate_status:'unique', received_at:'2026-12-07T18:00:00Z', photo_files:[], corrections:[], parsed:{inspection_type:'Right Choice Pre-Insulation Inspect', reinspection:false, report_date:'12/07/26', result:'passed', inspector:'Kheng Xiong'}};
-  const failed={email_id:'rc-fail', lot_id:'lot-79', review_status:'pending', duplicate_status:'unique', received_at:'2026-12-01T18:00:00Z', photo_files:[], corrections:[{trade:'Air Sealing', item:'Attic knee walls', notes:'Sheathing is open at the knee wall.'}], parsed:{inspection_type:'Final Reinspect', reinspection:true, report_date:'12/01/26', result:'failed', inspector:'Patrick Joyner'}};
+  const priorFail={email_id:'e6bf6076-11-11-fail', lot_id:'lot-79', review_status:'pending', duplicate_status:'unique', received_at:'2026-11-11T18:00:00Z', photo_files:[], corrections:[], parsed:{inspection_type:'Final', reinspection:true, report_date:'11/11/26', result:'failed', inspector:'Patrick Joyner'}};
+  const conflictPass={email_id:'f50392c6-11-30-pass', lot_id:'lot-79', review_status:'pending', duplicate_status:'conflicting_report', duplicate_of:'e6bf6076-11-11-fail', received_at:'2026-11-30T18:00:00Z', photo_files:[], corrections:[], parsed:{inspection_type:'Final', reinspection:true, report_date:'11/30/26', result:'passed', inspector:'Patrick Joyner'}};
   const early={email_id:'rc-8', lot_id:'lot-8', review_status:'approved', duplicate_status:'unique', received_at:'2026-12-02T18:00:00Z', photo_files:[], corrections:[], parsed:{inspection_type:'Pre-Insulation Reinspect', reinspection:true, report_date:'12/02/26', result:'passed', inspector:'Kheng Xiong'}};
   const pending={email_id:'rc-100', lot_id:'lot-100', review_status:'pending', duplicate_status:'unique', received_at:'2026-12-09T18:00:00Z', photo_files:[], corrections:[], parsed:{inspection_type:'Final Inspect', reinspection:false, report_date:'12/09/26', result:'passed'}};
-  rcRenderBoard({sid:'sample', lotId:'lot-79', viewLots:[lot100, lot79, lot8], reports:[passed, failed, early, pending], schedule:[]});
+  rcRenderBoard({sid:'sample', lotId:'lot-79', viewLots:[lot100, lot79, lot8], reports:[passed, priorFail, conflictPass, early, pending], schedule:[]});
 }
 })();
 /* RIGHTCHOICE_MODULE_END */
@@ -24470,11 +24517,55 @@ function bcMountOriginal(parent, report){
   });
   parent.append(raw);
 }
-function bcReviewButtons(parent, report, scheduleItems, ctx){
+function bcDuplicateFlagNote(report, reports){
+  const status=String(report&&report.duplicate_status||'');
+  const other=(reports||[]).find(row=>row&&row.email_id===report.duplicate_of);
+  const verb=status==='possible_duplicate'?'may be a duplicate of':status==='conflicting_report'?'may conflict with':'needs review against';
+  if(!other){
+    return report&&report.duplicate_of
+      ? 'Flagged: '+verb+' report '+report.duplicate_of+'.'
+      : 'Flagged: this inspection needs review before it can be approved.';
+  }
+  const parsed=other.parsed||{};
+  const type=String(parsed.inspection_type||'Inspection').trim()||'Inspection';
+  const raw=String(parsed.inspection_date||'');
+  const match=raw.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);
+  const day=match?match[1]+'/'+match[2]:(raw||'unknown date');
+  const result=parsed.result==='passed'?'passed':parsed.result==='failed'?'failed':parsed.result==='cancelled'?'cancelled':(parsed.result||'unknown');
+  return 'Flagged: '+verb+' the '+day+' '+type+' ('+result+').';
+}
+function bcReviewButtons(parent, report, scheduleItems, ctx, reports){
   if(report.review_status!=='pending') return;
+  if(bcBlocked(report)&&report.lot_id){
+    parent.append(bcEl('p', bcDuplicateFlagNote(report, reports), 'muted'));
+    parent.append(bcButton('Keep & approve', ()=>{
+      bcAsk(parent, 'Keep this as a separate inspection and approve it?', 'Keep & approve', async ()=>{
+        const updated=await db.from('barrow_imports').update({duplicate_status:'unique', review_status:'approved'}).eq('email_id', report.email_id).eq('review_status','pending').select('email_id');
+        if(updated.error||!updated.data||!updated.data.length){
+          bcShowNote(parent, (updated.error&&updated.error.message)||'Inspection was not updated.', 'rc-error');
+          return;
+        }
+        report.duplicate_status='unique';
+        report.review_status='approved';
+        await bcAfterApprove(report, scheduleItems, parent, ctx);
+      });
+    }, 'primary'));
+    parent.append(bcButton('Reject as duplicate', ()=>{
+      bcAsk(parent, 'Reject this inspection as a duplicate?', 'Reject as duplicate', async ()=>{
+        const updated=await db.from('barrow_imports').update({review_status:'rejected'}).eq('email_id', report.email_id).eq('review_status','pending').select('email_id');
+        if(updated.error||!updated.data||!updated.data.length){
+          bcShowNote(parent, (updated.error&&updated.error.message)||'Inspection was not updated.', 'rc-error');
+          return;
+        }
+        bcNotice='Inspection rejected.';
+        bcOpen(ctx.sid, ctx.lotId);
+      });
+    }, 'secondary'));
+    return;
+  }
   ['approved','rejected'].forEach(status=>{
     if(status==='approved'&&bcBlocked(report)){
-      parent.append(bcEl('p','Approve is unavailable until the duplicate flag is resolved.','muted'));
+      parent.append(bcEl('p','Assign this inspection to a lot before approving.','muted'));
       return;
     }
     if(status==='approved'&&!(report.parsed&&['passed','failed','cancelled'].includes(report.parsed.result))){
@@ -24636,10 +24727,11 @@ function bcReportCard(report, lot, lotReports, schedule, ctx){
   bcMountWorksheet(card, report);
   const bcActions=bcScheduleActions(report, lot, schedule, ctx, card);
   if(bcActions) card.append(bcActions);
+  if(bcBlocked(report)&&report.lot_id) bcReviewButtons(card, report, schedule, ctx, lotReports);
   const more=bcEl('details', null, 'rc-more');
   more.append(bcEl('summary', 'More'));
   bcMountOriginal(more, report);
-  bcReviewButtons(more, report, schedule, ctx);
+  if(!(bcBlocked(report)&&report.lot_id)) bcReviewButtons(more, report, schedule, ctx, lotReports);
   const people=Array.isArray(report.parsed&&report.parsed.contacts)?report.parsed.contacts:[];
   people.forEach(person=>{
     more.append(bcEl('p', (person.role||'Contact')+': '+(person.name||''), 'muted'));
