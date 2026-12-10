@@ -1,9 +1,9 @@
 // BowenBuilder service worker. Keep VERSION identical to BOWENBUILDER_VERSION,
 // the bowenbuilder-version meta tag, and the bbBuildVersion footer.
-// 7.3 reads Barrow worksheet text when the value comes before the label.
+// 7.4 puts RightChoice and Barrow County in the page instead of a popup.
 // The on-hold AI assistant PR #10 was labeled 6.7 and will rebump this
 // VERSION (and the three labels in index.html) when it merges.
-const VERSION = '7.3';
+const VERSION = '7.4';
 const CACHE = `bowenbuilder-${VERSION}`;
 
 self.addEventListener('install', (event) => {

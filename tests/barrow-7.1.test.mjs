@@ -152,11 +152,11 @@ function report(fields) {
 const passed = parseBarrowEmail({ subject: SUBJECT, body: PASSED_BODY, worksheet: PASSED_SHEET });
 const failed = parseBarrowEmail({ subject: SUBJECT, body: FAILED_BODY, worksheet: FAILED_SHEET });
 
-test('version labels are 7.3', () => {
-  assert.match(html, /<meta name="bowenbuilder-version" content="7\.3">/);
-  assert.match(html, /const BOWENBUILDER_VERSION='7\.3'/);
-  assert.match(html, /id="bbBuildVersion"[^>]*>\s*BowenBuilder 7\.3\s*</);
-  assert.match(worker, /const VERSION = '7\.3'/);
+test('version labels are 7.4', () => {
+  assert.match(html, /<meta name="bowenbuilder-version" content="7\.4">/);
+  assert.match(html, /const BOWENBUILDER_VERSION='7\.4'/);
+  assert.match(html, /id="bbBuildVersion"[^>]*>\s*BowenBuilder 7\.4\s*</);
+  assert.match(worker, /const VERSION = '7\.4'/);
   assert.match(worker, /bowenbuilder-\$\{VERSION\}/);
 });
 

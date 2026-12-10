@@ -5,7 +5,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="bowenbuilder-version" content="7.3">
+<meta name="bowenbuilder-version" content="7.4">
 <meta name="theme-color" content="#0b2f57">
 <script>
 (function(){
@@ -484,12 +484,15 @@ dialog{
   color:var(--text);
 }
 dialog::backdrop{background:rgba(7,21,39,.7);backdrop-filter:blur(4px)}
+.tracker-view{padding-bottom:calc(28px + env(safe-area-inset-bottom, 0px))}
 #rcDialog.rc-panel,#bcDialog.rc-panel{
-  width:min(760px,94vw);
-  max-height:85vh;
-  overflow:auto;
-  padding:16px 16px 24px;
-  background:var(--bg);
+  width:auto;
+  max-width:none;
+  height:auto;
+  max-height:none;
+  overflow:visible;
+  padding:0 0 8px;
+  background:transparent;
   color:var(--text);
 }
 #rcDialog .rc-head,#bcDialog .rc-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
@@ -636,8 +639,9 @@ body.rc-lightbox-open{overflow:hidden}
 html[data-theme="dark"] #rcDialog .rc-pill-pending,html[data-theme="dark"] #bcDialog .rc-pill-pending{color:#f5c16c}
 @media(max-width:700px){
   #rcDialog.rc-panel,#bcDialog.rc-panel{
-    width:100vw;max-width:100vw;height:100vh;max-height:100vh;
-    margin:0;border-radius:0;padding:14px 14px 32px;
+    width:auto;max-width:none;height:auto;max-height:none;
+    margin:0;border-radius:0;padding:0 0 calc(32px + env(safe-area-inset-bottom, 0px));
+    overflow:visible;
   }
   #rcDialog .rc-report-head,#bcDialog .rc-report-head{align-items:flex-start}
   #rcDialog .rc-lot-head,#bcDialog .rc-lot-head{align-items:flex-start}
@@ -4903,6 +4907,16 @@ html[data-theme="dark"] .settings-toggle input:checked{background:#2f6fbc}
       </div>
     </section>
 
+    <section id="rightchoiceView" class="tracker-view hidden">
+      <button id="rcBack" class="secondary back" type="button">← Back</button>
+      <div id="rcHost"></div>
+    </section>
+
+    <section id="barrowView" class="tracker-view hidden">
+      <button id="bcBack" class="secondary back" type="button">← Back</button>
+      <div id="bcHost"></div>
+    </section>
+
     <section id="lotView" class="hidden">
       <button id="backToLots" class="secondary back" type="button">← Lots</button>
       <div class="lot-header">
@@ -6215,9 +6229,9 @@ const $=id=>document.getElementById(id);
 // labels identical: this constant, the bowenbuilder-version meta tag, and
 // the bbBuildVersion footer. Open tabs compare this constant with the
 // deployed meta tag.
-// 7.3 reads Barrow worksheet text when the value comes before the label.
+// 7.4 puts RightChoice and Barrow County in the page instead of a popup.
 // The on-hold AI assistant PR #10 was labeled 6.7 and will rebump these labels when it merges.
-const BOWENBUILDER_VERSION='7.3';
+const BOWENBUILDER_VERSION='7.4';
 installBowenThemeControls();
 
 function outstandingItemStatus(item){
@@ -11361,8 +11375,9 @@ function renderMyOutstanding(){
  installMyItemActionListeners();
 }
 function showMyOutstanding(){
+ bbNoteLeftTracker();
  document.querySelectorAll('.tab').forEach(tab=>tab.classList.toggle('active',tab.dataset.view==='myitems'));
- ['subdivisionsView','lotsView','lotView','scheduleView','adminView','settingsView'].forEach(id=>$(id)&&$(id).classList.add('hidden'));
+ ['subdivisionsView','lotsView','lotView','scheduleView','adminView','settingsView','rightchoiceView','barrowView'].forEach(id=>$(id)&&$(id).classList.add('hidden'));
  $('myOutstandingView').classList.remove('hidden');
  $('heroTitle').textContent='My Outstanding Items';
  $('heroSub').textContent='Open items in your subdivisions, and items waiting for verification.';
@@ -12137,6 +12152,8 @@ function getIncludedOptionsEditorValue(){
   return uniqueIncludedOptions([...checked,...typed]).join('\n');
 }
 function currentScreen(){
+  if($('rightchoiceView') && !$('rightchoiceView').classList.contains('hidden')) return 'rightchoice';
+  if($('barrowView') && !$('barrowView').classList.contains('hidden')) return 'barrow';
   if(!$('lotView').classList.contains('hidden')) return 'lot';
   if(!$('lotsView').classList.contains('hidden')) return 'lots';
   if(!$('scheduleView').classList.contains('hidden')) return 'schedule';
@@ -12148,6 +12165,8 @@ function currentScreen(){
 
 function rerenderCurrentScreen(){
   const screen=currentScreen();
+  if(screen==='rightchoice' && window.bbOpenRightChoice){ window.bbOpenRightChoice(currentSubdivision, window.bbTrackerLot||null); return; }
+  if(screen==='barrow' && window.bbOpenBarrow){ window.bbOpenBarrow(currentSubdivision, window.bbTrackerLot||null); return; }
   if(screen==='lot' && currentLot && lots.some(l=>l.id===currentLot)) showLot(true);
   else if(screen==='lots' && currentSubdivision) showLots();
   else if(screen==='schedule' && currentLot && lots.some(l=>l.id===currentLot)) showScheduleView(scheduleViewMode,true);
@@ -12191,7 +12210,11 @@ function scheduleRealtimeReload(){
     currentLot=keepLot;
     await loadOutstandingItems();
 
-    if(screen==='lot' && currentLot && lots.some(x=>x.id===currentLot)){
+    if(screen==='rightchoice' && window.bbOpenRightChoice){
+      window.bbOpenRightChoice(keepSub, window.bbTrackerLot||null);
+    }else if(screen==='barrow' && window.bbOpenBarrow){
+      window.bbOpenBarrow(keepSub, window.bbTrackerLot||null);
+    }else if(screen==='lot' && currentLot && lots.some(x=>x.id===currentLot)){
       showLot(true);
     }else if(screen==='lots' && currentSubdivision){
       showLots();
@@ -12663,6 +12686,7 @@ async function load(){
    }else showSubs();
  }
  refreshPushPrompt();
+ bbOpenTrackerFromHash();
 }
 function appOn(){ $('login').classList.add('hidden');$('app').classList.remove('hidden');scheduleAlertsKick();}
 
@@ -12896,11 +12920,12 @@ function startAdminActivityLogTimer(){
 function stopAdminActivityLogTimer(){if(adminActivityLogTimer){clearInterval(adminActivityLogTimer);adminActivityLogTimer=null;}}
 
 function showSubs(){
+ bbNoteLeftTracker();
  setTimeout(()=>updateAppPresenceLocation(),0);
  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.view==='subdivisions'));
  leaveLotPresence();
  currentSubdivision=null;currentLot=null;
- ['lotsView','lotView','scheduleView','adminView','myOutstandingView','settingsView'].forEach(x=>$(x)&&$(x).classList.add('hidden'));
+ ['lotsView','lotView','scheduleView','adminView','myOutstandingView','settingsView','rightchoiceView','barrowView'].forEach(x=>$(x)&&$(x).classList.add('hidden'));
  $('subdivisionsView').classList.remove('hidden');$('heroTitle').textContent='Subdivisions';$('heroSub').textContent='Choose a subdivision to view its lots.';updateHeroSiteMap(null);
  $('subdivisionGrid').innerHTML=subdivisions.map(s=>{
    const lotIds=lots.filter(l=>l.subdivision_id===s.id).map(l=>l.id);
@@ -14431,6 +14456,117 @@ function showSubdivisionPanel(mode='lots'){
  if(punchoutMode)renderSubdivisionPunchout();
  if(inspectionMode)renderSubdivisionInspectionMenu();
 }
+let trackerReturn=null;
+let trackerOpen='';
+function bbUnlockPageScroll(){
+  document.body.classList.remove('rc-lightbox-open','bc-lightbox-open');
+  document.body.style.overflow='';
+  document.documentElement.style.overflow='';
+  document.body.style.position='';
+  document.body.style.top='';
+  document.body.style.width='';
+  document.body.style.height='';
+}
+function bbHideTrackerSections(){
+  $('rightchoiceView')?.classList.add('hidden');
+  $('barrowView')?.classList.add('hidden');
+}
+function bbNoteLeftTracker(){
+  if(trackerOpen && String(location.hash||'').startsWith('#tracker-')){
+    history.replaceState({}, '', location.pathname+location.search);
+  }
+  trackerOpen='';
+}
+function bbShowTracker(which, sid, lotId){
+  const viewId=which==='barrow'?'barrowView':'rightchoiceView';
+  const hash='#tracker-'+which+(lotId?('-'+encodeURIComponent(lotId)):'');
+  const same=trackerOpen===which && location.hash===hash;
+  if(!trackerOpen){
+    trackerReturn={
+      from:$('lotView')&&!$('lotView').classList.contains('hidden')?'lot':($('lotsView')&&!$('lotsView').classList.contains('hidden')?'lots':'subdivisions'),
+      subdivision:currentSubdivision,
+      lot:currentLot,
+      scrollY:window.scrollY||0
+    };
+  }
+  if(!same && location.hash!==hash){
+    history.pushState({bbTracker:which, sid:sid||null, lotId:lotId||null, from:trackerReturn&&trackerReturn.from}, '', location.pathname+location.search+hash);
+  }
+  ['subdivisionsView','lotsView','lotView','scheduleView','adminView','myOutstandingView','settingsView','rightchoiceView','barrowView'].forEach(id=>{
+    const el=$(id);
+    if(el) el.classList.add('hidden');
+  });
+  $(viewId)?.classList.remove('hidden');
+  trackerOpen=which;
+  window.bbTrackerLot=lotId||null;
+  bbUnlockPageScroll();
+  const back=$(which==='barrow'?'bcBack':'rcBack');
+  if(back){
+    const from=trackerReturn&&trackerReturn.from;
+    back.textContent=from==='lot'?'← Lot':from==='lots'?'← Lots':'← Back';
+  }
+  const sub=subdivisions.find(row=>String(row.id)===String(sid||currentSubdivision));
+  $('heroTitle').textContent=which==='barrow'?'Barrow County':'RightChoice';
+  $('heroSub').textContent=sub&&sub.name?sub.name+' inspections':'Inspection results for this community.';
+  updateHeroSiteMap(sub||null);
+  if(!same) window.scrollTo(0,0);
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active', t.dataset.view==='subdivisions'));
+}
+function bbRestoreTracker(){
+  const back=trackerReturn;
+  trackerReturn=null;
+  trackerOpen='';
+  window.bbTrackerLot=null;
+  bbUnlockPageScroll();
+  bbHideTrackerSections();
+  if(back&&back.from==='lot'&&back.lot&&lots.some(l=>String(l.id)===String(back.lot))){
+    currentLot=back.lot;
+    currentSubdivision=back.subdivision||currentSubdivision;
+    showLot(true);
+    window.scrollTo(0, back.scrollY||0);
+    return;
+  }
+  if((back&&back.subdivision)||currentSubdivision){
+    currentSubdivision=(back&&back.subdivision)||currentSubdivision;
+    showLots();
+    window.scrollTo(0, (back&&back.scrollY)||0);
+    return;
+  }
+  showSubs();
+}
+function bbLeaveTracker(){
+  if(history.state&&history.state.bbTracker){
+    history.back();
+    return;
+  }
+  bbRestoreTracker();
+}
+function bbOpenTrackerFromHash(){
+  const match=String(location.hash||'').match(/^#tracker-(rightchoice|barrow)(?:-(.+))?$/);
+  if(!match||!lots.length) return;
+  const which=match[1];
+  const lotId=match[2]?decodeURIComponent(match[2]):null;
+  if(lotId){
+    const lot=lots.find(row=>String(row.id)===String(lotId));
+    if(lot) currentSubdivision=lot.subdivision_id;
+  }
+  if(!currentSubdivision) return;
+  if(which==='rightchoice'&&window.bbOpenRightChoice) window.bbOpenRightChoice(currentSubdivision, lotId);
+  if(which==='barrow'&&window.bbOpenBarrow) window.bbOpenBarrow(currentSubdivision, lotId);
+}
+window.bbUnlockPageScroll=bbUnlockPageScroll;
+window.bbShowTracker=bbShowTracker;
+window.bbLeaveTracker=bbLeaveTracker;
+window.addEventListener('popstate', ()=>{
+  const hash=location.hash||'';
+  if(hash.startsWith('#tracker-rightchoice')||hash.startsWith('#tracker-barrow')){
+    bbOpenTrackerFromHash();
+    return;
+  }
+  if(trackerOpen) bbRestoreTracker();
+});
+if($('rcBack')) $('rcBack').onclick=()=>bbLeaveTracker();
+if($('bcBack')) $('bcBack').onclick=()=>bbLeaveTracker();
 function refreshInspectionTrackers(){
   try{ window.bbRightChoiceRefresh?.(); }
   catch(error){ console.warn('RightChoice navigation refresh failed', error); }
@@ -14438,11 +14574,12 @@ function refreshInspectionTrackers(){
   catch(error){ console.warn('Barrow County navigation refresh failed', error); }
 }
 function showLots(){
+ bbNoteLeftTracker();
  setTimeout(refreshInspectionTrackers, 0);
  setTimeout(()=>updateAppPresenceLocation(),0);
  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.view==='subdivisions'));
  leaveLotPresence();
- $('subdivisionsView').classList.add('hidden');$('lotView').classList.add('hidden');$('scheduleView').classList.add('hidden');$('adminView').classList.add('hidden');$('myOutstandingView').classList.add('hidden');$('settingsView').classList.add('hidden');$('lotsView').classList.remove('hidden');
+ $('subdivisionsView').classList.add('hidden');$('lotView').classList.add('hidden');$('scheduleView').classList.add('hidden');$('adminView').classList.add('hidden');$('myOutstandingView').classList.add('hidden');$('settingsView').classList.add('hidden');bbHideTrackerSections();$('lotsView').classList.remove('hidden');
  const s=subdivisions.find(x=>x.id===currentSubdivision);
  logBowenActivity('view_subdivision',{label:`Viewed ${s?.name||'subdivision'}`,entityType:'subdivision',entityId:currentSubdivision||'',subdivisionId:currentSubdivision||null});
  $('heroTitle').textContent=s?.name||'Lots';
@@ -15890,6 +16027,7 @@ async function quickCompleteOverviewScheduleItem(id){
 }
 
 function showLot(preserveScroll=false){
+ bbNoteLeftTracker();
  setTimeout(refreshInspectionTrackers, 0);
  const savedWindowY=window.scrollY||0;
  const mainScrollEl=document.querySelector('main');
@@ -15897,7 +16035,7 @@ function showLot(preserveScroll=false){
  ensureLotCalendarVisible();
  setTimeout(ensureLotCalendarVisible,0);
   // Always isolate the lot detail screen from previous navigation views.
-  ['subdivisionsView','subdivisionView','lotsView','scheduleView','adminView','myOutstandingView','settingsView'].forEach(id=>{
+  ['subdivisionsView','subdivisionView','lotsView','scheduleView','adminView','myOutstandingView','settingsView','rightchoiceView','barrowView'].forEach(id=>{
     const el=$(id);
     if(el) el.classList.add('hidden');
   });
@@ -17427,9 +17565,10 @@ async function saveAdminPowerCompany(subdivisionId,clear=false){
 }
 
 function showSettings(){
+  bbNoteLeftTracker();
   leaveLotPresence();
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.view==='settings'));
-  ['subdivisionsView','lotsView','lotView','scheduleView','adminView','myOutstandingView'].forEach(id=>$(id)&&$(id).classList.add('hidden'));
+  ['subdivisionsView','lotsView','lotView','scheduleView','adminView','myOutstandingView','rightchoiceView','barrowView'].forEach(id=>$(id)&&$(id).classList.add('hidden'));
   $('settingsView')?.classList.remove('hidden');
   $('heroTitle').textContent='Settings';
   $('heroSub').textContent='Notifications and appearance for this device.';
@@ -17438,13 +17577,14 @@ function showSettings(){
 }
 
 async function showAdminView(){
+  bbNoteLeftTracker();
   if(!isBowenBuilderAdmin()){
     alert('Administrator access is limited to nick@bowenhomes.com.');
     showSubs();
     return;
   }
   leaveLotPresence();
-  ['subdivisionsView','lotsView','lotView','scheduleView','myOutstandingView','settingsView'].forEach(id=>$(id)&&$(id).classList.add('hidden'));
+  ['subdivisionsView','lotsView','lotView','scheduleView','myOutstandingView','settingsView','rightchoiceView','barrowView'].forEach(id=>$(id)&&$(id).classList.add('hidden'));
   $('adminView').classList.remove('hidden');
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.view==='admin'));
   logBowenActivity('view_admin',{label:'Opened Admin',screen:'Admin'});
@@ -20080,6 +20220,7 @@ function setScheduleViewMode(mode){
  else renderScheduleListView();
 }
 async function showScheduleView(mode=scheduleViewMode,preserveScroll=false){
+ bbNoteLeftTracker();
  const preservedScrollY=preserveScroll?(window.scrollY||0):0;
  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.view==='schedule'));
  if(!currentLot){alert('Open a lot first to view its calendar.');return}
@@ -20094,6 +20235,7 @@ async function showScheduleView(mode=scheduleViewMode,preserveScroll=false){
  $('adminView').classList.add('hidden');
  if($('myOutstandingView')) $('myOutstandingView').classList.add('hidden');
  if($('settingsView')) $('settingsView').classList.add('hidden');
+ bbHideTrackerSections();
  $('scheduleView').classList.remove('hidden');
  const sub=subdivisions.find(s=>s.id===currentSubdivision);
  $('heroTitle').textContent=`${activeLot?.lot_name||'Lot'} Schedule`;
@@ -22339,19 +22481,21 @@ function rcSortItems(list){
 let rcGeneration=0;
 let rcFilter='All';
 let rcNotice='';
-const rcDialog=rcEl('dialog');
+const rcDialog=rcEl('div');
 rcDialog.id='rcDialog';
 rcDialog.setAttribute('aria-label','RightChoice Inspections');
 rcDialog.className='rc-panel';
-document.body.append(rcDialog);
+let rcViewOpen=false;
+($('rcHost')||document.body).append(rcDialog);
 
 function rcClose(){
   rcGeneration+=1;
   rcCloseLightbox();
-  if(rcDialog.open) rcDialog.close();
+  rcViewOpen=false;
+  if(window.bbLeaveTracker) window.bbLeaveTracker();
 }
 function rcStillOpen(token, sid){
-  return token===rcGeneration&&rcDialog.open&&rcAllowed(sid);
+  return token===rcGeneration&&rcViewOpen&&rcAllowed(sid);
 }
 function rcShowNote(parent, message, cls){
   parent.querySelectorAll('[data-rc-note]').forEach(node=>node.remove());
@@ -23237,11 +23381,12 @@ async function rcOpenPhoto(button, photos){
 }
 function rcCloseLightbox(){
   const box=document.getElementById('rcLightbox');
-  document.body.classList.remove('rc-lightbox-open');
-  if(!box) return;
-  if(box._rcKey) document.removeEventListener('keydown', box._rcKey);
-  if(box.open&&typeof box.close==='function') box.close();
-  box.remove();
+  if(box){
+    if(box._rcKey) document.removeEventListener('keydown', box._rcKey);
+    if(box.open&&typeof box.close==='function') box.close();
+    box.remove();
+  }
+  if(window.bbUnlockPageScroll) window.bbUnlockPageScroll();
 }
 function rcLightboxStep(delta){
   const box=document.getElementById('rcLightbox');
@@ -23318,7 +23463,9 @@ async function rcOpen(sid, lotId){
   }
   const loading=rcEl('p','Loading…','muted');
   rcDialog.append(loading);
-  if(!rcDialog.open) rcDialog.showModal();
+  rcViewOpen=true;
+  window.bbTrackerLot=lotId||null;
+  if(window.bbShowTracker) window.bbShowTracker('rightchoice', sid, lotId);
   try{
     const viewLots=lots.filter(lot=>String(lot.subdivision_id)===String(sid)&&(!lotId||String(lot.id)===String(lotId)));
     const ids=viewLots.map(lot=>lot.id);
@@ -23351,8 +23498,9 @@ window.bbRightChoiceRefresh=()=>{
 db.auth.onAuthStateChange(event=>{
   if(event==='SIGNED_OUT'){
     rcGeneration+=1;
-    if(rcDialog.open) rcDialog.close();
+    rcViewOpen=false;
     rcDialog.replaceChildren();
+    $('rightchoiceView')?.classList.add('hidden');
     ['rc-sub-button','rc-lot-button'].forEach(id=>{
       const node=document.getElementById(id);
       if(node) node.classList.add('hidden');
@@ -23361,12 +23509,27 @@ db.auth.onAuthStateChange(event=>{
   }
   setTimeout(refreshInspectionTrackers, 0);
 });
-rcDialog.addEventListener('close', ()=>{
-  rcGeneration+=1;
-  rcCloseLightbox();
-  rcDialog.replaceChildren();
-});
+window.bbOpenRightChoice=(sid, lotId)=>rcOpen(sid, lotId);
 window.bbRightChoiceRefresh();
+if(new URLSearchParams(location.search).get('rightchoiceSample')==='1'){
+  rcViewOpen=true;
+  $('login')?.classList.add('hidden');
+  $('app')?.classList.remove('hidden');
+  if(window.bbShowTracker) window.bbShowTracker('rightchoice', 'sample', null);
+  rcDialog.replaceChildren();
+  const head=rcEl('div', null, 'dialog-head');
+  head.append(rcEl('h2','RightChoice Inspections'));
+  rcDialog.append(head);
+  rcDialog.append(rcEl('p','Goldfinch Farms · sample reports', 'muted'));
+  const sampleLot={id:'sample', lot_name:'Lot 73', address:'1044 Goldfinch Trl', subdivision_id:'sample', community:'Goldfinch Farms'};
+  const passed={email_id:'rc-pass', lot_id:'sample', review_status:'approved', duplicate_status:'unique', received_at:'2026-12-07T18:00:00Z', photo_files:[], corrections:[], parsed:{inspection_type:'Pre-Insulation', reinspection:false, report_date:'12/07/26', result:'passed', inspector:'Kheng Xiong'}};
+  const failed={email_id:'rc-fail', lot_id:'sample', review_status:'approved', duplicate_status:'unique', received_at:'2026-12-01T18:00:00Z', photo_files:[], corrections:[{trade:'Air Sealing', item:'Attic knee walls', notes:'Sheathing is open at the knee wall.'}], parsed:{inspection_type:'Final', reinspection:false, report_date:'12/01/26', result:'failed', inspector:'Patrick Joyner'}};
+  rcDialog.append(rcReportCard(passed, sampleLot, [passed, failed], [], {sid:'sample', lotId:null}));
+  rcDialog.append(rcReportCard(failed, sampleLot, [passed, failed], [], {sid:'sample', lotId:null}));
+  const filler=rcEl('p', 'Scroll check. This block is here so the page can move to the bottom and back on a phone.', 'muted');
+  filler.style.minHeight='70vh';
+  rcDialog.append(filler);
+}
 })();
 /* RIGHTCHOICE_MODULE_END */
 } catch(error) { console.warn("RightChoice initialization failed",error); }
@@ -23617,26 +23780,29 @@ function bcLotVisible(list, filterValue){
 let bcGeneration=0;
 let bcFilter='All';
 let bcNotice='';
-const bcDialog=bcEl('dialog');
+const bcDialog=bcEl('div');
 bcDialog.id='bcDialog';
 bcDialog.setAttribute('aria-label','Barrow County');
 bcDialog.className='rc-panel';
-document.body.append(bcDialog);
+let bcViewOpen=false;
+($('bcHost')||document.body).append(bcDialog);
 
 function bcCloseLightbox(){
   const box=document.getElementById('bcLightbox');
-  document.body.classList.remove('bc-lightbox-open');
-  if(!box) return;
-  if(box.open&&typeof box.close==='function') box.close();
-  box.remove();
+  if(box){
+    if(box.open&&typeof box.close==='function') box.close();
+    box.remove();
+  }
+  if(window.bbUnlockPageScroll) window.bbUnlockPageScroll();
 }
 function bcClose(){
   bcGeneration+=1;
   bcCloseLightbox();
-  if(bcDialog.open) bcDialog.close();
+  bcViewOpen=false;
+  if(window.bbLeaveTracker) window.bbLeaveTracker();
 }
 function bcStillOpen(token, sid){
-  return token===bcGeneration&&bcDialog.open&&bcAllowed(sid);
+  return token===bcGeneration&&bcViewOpen&&bcAllowed(sid);
 }
 function bcShowNote(parent, message, cls){
   parent.querySelectorAll('[data-bc-note]').forEach(node=>node.remove());
@@ -24286,7 +24452,9 @@ async function bcOpen(sid, lotId){
   }
   const loading=bcEl('p','Loading…','muted');
   bcDialog.append(loading);
-  if(!bcDialog.open) bcDialog.showModal();
+  bcViewOpen=true;
+  window.bbTrackerLot=lotId||null;
+  if(window.bbShowTracker) window.bbShowTracker('barrow', sid, lotId);
   try{
     const viewLots=lots.filter(lot=>String(lot.subdivision_id)===String(sid)&&(!lotId||String(lot.id)===String(lotId)));
     const ids=viewLots.map(lot=>lot.id);
@@ -24379,7 +24547,13 @@ function bcRenderSample(){
   bcDialog.append(bcEl('p', 'Lot 73 still needs reinspection. Rough Plumbing Passed. Rough HVAC Failed · Needs reinspection.', 'muted'));
   bcDialog.append(bcReportCard(plumbing, lot, list, [], ctx));
   bcDialog.append(bcReportCard(hvac, lot, list, [], ctx));
-  if(!bcDialog.open) bcDialog.showModal();
+  const filler=bcEl('p', 'Scroll check. This block is here so the page can move to the bottom and back on a phone.', 'muted');
+  filler.style.minHeight='70vh';
+  bcDialog.append(filler);
+  bcViewOpen=true;
+  $('login')?.classList.add('hidden');
+  $('app')?.classList.remove('hidden');
+  if(window.bbShowTracker) window.bbShowTracker('barrow', 'sample-goldfinch', lot.id);
 }
 window.bcCalendarBadge=bcCalendarBadge;
 window.bbBarrowRefresh=()=>{
@@ -24389,8 +24563,9 @@ window.bbBarrowRefresh=()=>{
 db.auth.onAuthStateChange(event=>{
   if(event==='SIGNED_OUT'){
     bcGeneration+=1;
-    if(bcDialog.open) bcDialog.close();
+    bcViewOpen=false;
     bcDialog.replaceChildren();
+    $('barrowView')?.classList.add('hidden');
     ['bc-sub-button','bc-lot-button'].forEach(id=>{
       const node=document.getElementById(id);
       if(node) node.classList.add('hidden');
@@ -24399,11 +24574,7 @@ db.auth.onAuthStateChange(event=>{
   }
   setTimeout(refreshInspectionTrackers, 0);
 });
-bcDialog.addEventListener('close', ()=>{
-  bcGeneration+=1;
-  bcCloseLightbox();
-  bcDialog.replaceChildren();
-});
+window.bbOpenBarrow=(sid, lotId)=>bcOpen(sid, lotId);
 window.bbBarrowRefresh();
 if(new URLSearchParams(location.search).get('barrowSample')==='1') bcRenderSample();
 })();
@@ -24431,7 +24602,7 @@ if(new URLSearchParams(location.search).get('barrowSample')==='1') bcRenderSampl
 </script>
 
 <div id="bbBuildVersion" class="bb-build-version">
-  BowenBuilder 7.3</div>
+  BowenBuilder 7.4</div>
 
 
 
