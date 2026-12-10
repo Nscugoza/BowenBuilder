@@ -618,7 +618,7 @@ dialog::backdrop{background:rgba(7,21,39,.7);backdrop-filter:blur(4px)}
 }
 body.rc-lightbox-open{overflow:hidden}
 #rcDialog .rc-card-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-#rcDialog .rc-card-actions .rc-reschedule,#rcDialog .rc-card-actions .rc-edit-date{width:auto;min-height:44px}
+#rcDialog .rc-card-actions .rc-reschedule,#rcDialog .rc-card-actions .rc-edit-date,#rcDialog .rc-card-actions .rc-email{width:auto;min-height:44px;flex:0 0 auto;touch-action:manipulation}
 #rcDialog .rc-date-editor{display:grid;gap:8px;margin-top:10px}
 @media(max-width:700px){
   #rcDialog .rc-photo-grid{grid-template-columns:repeat(3, minmax(0, 1fr))}
@@ -22816,7 +22816,8 @@ function rcMountReinspection(parent, report, ctx){
     if(!input.value){ rcShowNote(box, 'Choose a date.', 'rc-error'); return; }
     try{
       await rcInsertCalendarItem(report, input.value, 'reinspection');
-      rcNotice=(rcNotice?rcNotice+' ':'')+'Reinspection added to the calendar.';
+      rcOpenMailto(rcRescheduleMailto(report, rcLotForReport(report, null), input.value));
+      rcNotice=(rcNotice?rcNotice+' ':'')+'Reinspection added to the calendar. The RightChoice email draft is open.';
       rcOpen(ctx.sid, ctx.lotId);
     }catch(error){
       rcShowNote(box, error.message||'The reinspection was not added.', 'rc-error');
@@ -22904,6 +22905,108 @@ function rcFindReinspectionItem(report, schedule){
   const list=(open.length?open:rows).slice().sort((a,b)=>String(rcItemDay(b)).localeCompare(String(rcItemDay(a))));
   return list[0]||null;
 }
+function rcLotNumber(lot){
+  const name=String(lot&&lot.lot_name||'');
+  const match=name.match(/\d+/);
+  return match?match[0]:(name||'');
+}
+function rcCommunityName(lot){
+  if(lot&&lot.community) return String(lot.community);
+  const rows=typeof subdivisions==='undefined'||!subdivisions?[]:subdivisions;
+  const sub=rows.find(row=>String(row.id)===String(lot&&lot.subdivision_id));
+  return sub&&sub.name?String(sub.name):'Goldfinch Farms';
+}
+function rcLotForReport(report, fallback){
+  if(fallback&&(fallback.lot_name||fallback.address||fallback.community||fallback.subdivision_id)) return fallback;
+  const rows=typeof lots==='undefined'||!lots?[]:lots;
+  return rows.find(row=>String(row.id)===String(report&&report.lot_id))||fallback||{lot_name:'', address:''};
+}
+function rcMailType(report){
+  if(rcReportType(report)==='final') return 'Final';
+  if(rcReportType(report)==='pre-insulation') return 'Pre-Insulation';
+  if(rcReportIsReinspection(report)) return 'Reinspection';
+  return 'Inspection';
+}
+function rcResultLabel(report){
+  if(report&&report.parsed&&report.parsed.result==='failed') return 'NO GO';
+  if(report&&report.parsed&&report.parsed.result==='passed') return 'GO';
+  return 'Pending';
+}
+function rcIssueLines(report){
+  const corrections=Array.isArray(report&&report.corrections)?report.corrections:[];
+  return corrections.map(item=>{
+    const trade=String(item&&item.trade||'').replace(/\s+/g, ' ').trim();
+    const issue=String(item&&(item.item||item.issue)||'').replace(/\s+/g, ' ').trim();
+    const line=trade&&issue?trade+': '+issue:(trade||issue);
+    return line.length>140?line.slice(0, 137)+'...':line;
+  }).filter(Boolean);
+}
+function rcMailDateLabel(dateKey){
+  const parts=String(dateKey||'').split('-').map(Number);
+  if(parts.length!==3||parts.some(part=>!part)) return String(dateKey||'');
+  const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  return months[parts[1]-1]+' '+parts[2]+', '+parts[0]+' ('+dateKey+')';
+}
+function rcMailtoHref(email, subject, body){
+  return 'mailto:'+encodeURIComponent(email)+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+}
+function rcRescheduleMailto(report, lot, dateKey){
+  const community=rcCommunityName(lot);
+  const number=rcLotNumber(lot);
+  const type=rcMailType(report);
+  const subject='Reschedule Request - '+community+' Lot '+number+' - '+type+' (Reinspection)';
+  const address=String(lot&&lot.address||'').trim();
+  const issues=rcIssueLines(report);
+  const head=['Community: '+community, 'Lot: '+number];
+  if(address) head.push('Address: '+address);
+  head.push('Inspection type: '+type);
+  head.push('Original inspection: '+rcReportDateLabel(report));
+  head.push('Result: '+rcResultLabel(report));
+  const tail=['Requested date: '+rcMailDateLabel(dateKey), '', 'Thanks,', 'Nick'];
+  let kept=issues.slice();
+  let omitted=false;
+  const build=()=>{
+    const lines=head.slice();
+    if(kept.length||omitted){
+      lines.push('Failed items:');
+      kept.forEach(line=>lines.push('- '+line));
+      if(omitted) lines.push('...');
+    }
+    return lines.concat(tail).join('\r\n');
+  };
+  const email='rightchoice@vallus.com';
+  let body=build();
+  let href=rcMailtoHref(email, subject, body);
+  while(href.length>1800&&kept.length){
+    kept.pop();
+    omitted=true;
+    body=build();
+    href=rcMailtoHref(email, subject, body);
+  }
+  const prefix='mailto:'+encodeURIComponent(email)+'?subject='+encodeURIComponent(subject)+'&body=';
+  let cut=body;
+  while(prefix.length+encodeURIComponent(cut).length>1800&&cut.length>8){
+    cut=cut.slice(0, Math.max(8, cut.length-40)).replace(/\s+$/, '');
+    if(!cut.endsWith('...')) cut+='...';
+  }
+  return rcMailtoHref(email, subject, cut);
+}
+function rcOpenMailto(href){
+  const link=document.createElement('a');
+  link.href=href;
+  link.style.display='none';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+}
+function rcRequestedDate(report, schedule, card){
+  const follow=rcFindReinspectionItem(report, schedule);
+  const saved=follow&&rcItemDay(follow);
+  if(saved) return saved;
+  const editor=card&&card.querySelector&&card.querySelector('.rc-date-editor input');
+  if(editor&&editor.value) return editor.value;
+  return rcNextBusinessDay(typeof todayInput==='function'?todayInput():'')||rcReportDay(report);
+}
 async function rcUpdateScheduleDate(item, dateKey){
   const times=scheduleWriteTimes(dateKey, dateKey, '');
   const payload={
@@ -22930,7 +23033,7 @@ async function rcUpdateScheduleDate(item, dateKey){
   await refreshScheduleAfterWrite(item.lot_id);
   return result.data;
 }
-function rcMountDateEditor(card, report, item, mode, ctx){
+function rcMountDateEditor(card, report, item, mode, ctx, lot){
   const prior=card.querySelector('.rc-date-editor');
   if(prior) prior.remove();
   const box=rcEl('div', null, 'rc-date-editor');
@@ -22939,13 +23042,15 @@ function rcMountDateEditor(card, report, item, mode, ctx){
   input.type='date';
   input.value=(item&&rcItemDay(item))||rcNextBusinessDay(todayInput())||rcReportDay(report);
   box.append(input);
+  if(mode==='reinspection') box.append(rcEl('p', 'Saving opens a draft to RightChoice. Nothing is sent until you send it.', 'muted'));
   const row=rcEl('div', null, 'rc-card-actions');
   row.append(rcButton('Save date', async ()=>{
     if(!input.value){ rcShowNote(box, 'Choose a date.', 'rc-error'); return; }
     try{
       if(item) await rcUpdateScheduleDate(item, input.value);
       else await rcInsertCalendarItem(report, input.value, mode==='reinspection'?'reinspection':'result');
-      rcNotice='Calendar date saved.';
+      if(mode==='reinspection') rcOpenMailto(rcRescheduleMailto(report, rcLotForReport(report, lot), input.value));
+      rcNotice=mode==='reinspection'?'Calendar date saved. The RightChoice email draft is open.':'Calendar date saved.';
       rcOpen(ctx.sid, ctx.lotId);
     }catch(error){
       rcShowNote(box, error.message||'The date was not saved.', 'rc-error');
@@ -22955,18 +23060,23 @@ function rcMountDateEditor(card, report, item, mode, ctx){
   box.append(row);
   card.append(box);
 }
-function rcScheduleActions(report, schedule, ctx, card){
+function rcScheduleActions(report, lot, schedule, ctx, card){
   const actions=rcEl('div', null, 'rc-card-actions');
   const failed=report&&report.parsed&&report.parsed.result==='failed';
   const passed=report&&report.parsed&&report.parsed.result==='passed';
   if(failed){
     const follow=rcFindReinspectionItem(report, schedule);
-    const button=rcButton(follow?'Reschedule':'Schedule reinspection', ()=>rcMountDateEditor(card, report, follow, 'reinspection', ctx), 'primary rc-reschedule');
+    const button=rcButton(follow?'Reschedule':'Schedule reinspection', ()=>rcMountDateEditor(card, report, follow, 'reinspection', ctx, lot), 'primary rc-reschedule');
     button.type='button';
     actions.append(button);
+    const mail=rcButton('Email RightChoice', ()=>{
+      rcOpenMailto(rcRescheduleMailto(report, lot, rcRequestedDate(report, schedule, card)));
+    }, 'secondary rc-email');
+    mail.type='button';
+    actions.append(mail);
   }else if(passed){
     const linked=rcFindLinkedItem(report, schedule);
-    const button=rcButton('Edit date', ()=>rcMountDateEditor(card, report, linked, 'linked', ctx), 'secondary rc-edit-date');
+    const button=rcButton('Edit date', ()=>rcMountDateEditor(card, report, linked, 'linked', ctx, lot), 'secondary rc-edit-date');
     button.type='button';
     actions.append(button);
   }
@@ -23001,7 +23111,7 @@ function rcReportCard(report, lot, lotReports, schedule, ctx){
     foot.append(rcEl('span', cleared?'Reinspected and passed':'Needs reinspection'));
     card.append(foot);
   }
-  card.append(rcScheduleActions(report, schedule, ctx, card));
+  card.append(rcScheduleActions(report, lot, schedule, ctx, card));
   const more=rcEl('details', null, 'rc-more');
   more.append(rcEl('summary', 'More'));
   rcMountOriginal(more, report);

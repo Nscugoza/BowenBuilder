@@ -70,7 +70,15 @@ const api = load([
   'rcLaterApprovedGo',
   'rcCalendarKind',
   'rcLaterScheduleGo',
-  'rcCalendarBadge'
+  'rcCalendarBadge',
+  'rcLotNumber',
+  'rcCommunityName',
+  'rcMailType',
+  'rcResultLabel',
+  'rcIssueLines',
+  'rcMailDateLabel',
+  'rcMailtoHref',
+  'rcRescheduleMailto'
 ]);
 
 function item(id, lot, name, day, extra = {}) {
@@ -444,6 +452,48 @@ test('the photo lightbox is fixed on the page body and a NO GO card can reschedu
   assert.match(open, /rcSignPhotoPaths/);
   assert.match(extractFunction(source, 'rcPhotoGrid'), /button\.type='button'/);
   assert.match(extractFunction(source, 'rcPhotoGrid'), /\.onclick=/);
+});
+
+test('a reschedule draft is a mailto to RightChoice under 1800 characters', () => {
+  const lot = { lot_name: 'Lot 73', address: '14 Goldfinch Drive', community: 'Goldfinch Farms' };
+  const failed = report({
+    email_id: 'nogo',
+    lot_id: '73',
+    type: 'Pre-Insulation',
+    date: '09/16/26',
+    result: 'failed'
+  });
+  failed.corrections = [
+    { trade: 'Air Sealing', item: 'Attic knee walls properly sheathed' },
+    { trade: 'Insulation', item: 'Baffles missing at the eaves' }
+  ];
+  const href = api.rcRescheduleMailto(failed, lot, '2026-12-18');
+  const text = decodeURIComponent(href);
+  assert.match(href, /^mailto:/);
+  assert.match(text, /rightchoice@vallus\.com/);
+  assert.match(text, /Reschedule Request - Goldfinch Farms Lot 73 - Pre-Insulation \(Reinspection\)/);
+  assert.match(text, /14 Goldfinch Drive/);
+  assert.match(text, /September 16, 2026/);
+  assert.match(text, /NO GO/);
+  assert.match(text, /Air Sealing: Attic knee walls properly sheathed/);
+  assert.match(text, /2026-12-18/);
+  assert.match(text, /Thanks,\r\nNick/);
+  assert.ok(href.length <= 1800, `mailto length ${href.length}`);
+  assert.match(extractFunction(moduleSource(), 'rcOpenMailto'), /link\.click\(\)/);
+  assert.match(extractFunction(moduleSource(), 'rcScheduleActions'), /Email RightChoice/);
+  assert.match(extractFunction(moduleSource(), 'rcMountDateEditor'), /rcOpenMailto\(rcRescheduleMailto/);
+  const huge = report({ email_id: 'long', lot_id: '73', type: 'Final', date: '12/01/26', result: 'failed' });
+  huge.corrections = Array.from({ length: 40 }, (_, index) => ({
+    trade: 'Trade ' + index,
+    item: 'Failed item '.repeat(12) + index
+  }));
+  const longHref = api.rcRescheduleMailto(huge, lot, '2026-12-18');
+  const longText = decodeURIComponent(longHref);
+  assert.ok(longHref.length <= 1800, `long mailto length ${longHref.length}`);
+  assert.match(longText, /Lot 73/);
+  assert.match(longText, /2026-12-18/);
+  assert.match(longText, /\.\.\./);
+  assert.match(longText, /Thanks,\r\nNick/);
 });
 
 test('the inbound function drops the forward-test subject and still verifies Svix', () => {
