@@ -10,6 +10,8 @@ verify_jwt = false
 
 # rightchoice-inspections is called by Resend, not by a signed-in user.
 # The function verifies the Svix signature itself, so the platform must not
-# require a user JWT. Do not deploy this function until Nick says so.
+# require a user JWT. The same inbound address also receives Barrow County
+# inspection mail. The function dispatches on the message content.
+# Do not deploy this function until Nick says so.
 [functions.rightchoice-inspections]
 verify_jwt = false

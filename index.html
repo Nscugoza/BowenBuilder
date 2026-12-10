@@ -5,7 +5,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="bowenbuilder-version" content="7.0">
+<meta name="bowenbuilder-version" content="7.1">
 <meta name="theme-color" content="#0b2f57">
 <script>
 (function(){
@@ -484,7 +484,7 @@ dialog{
   color:var(--text);
 }
 dialog::backdrop{background:rgba(7,21,39,.7);backdrop-filter:blur(4px)}
-#rcDialog.rc-panel{
+#rcDialog.rc-panel,#bcDialog.rc-panel{
   width:min(760px,94vw);
   max-height:85vh;
   overflow:auto;
@@ -492,10 +492,10 @@ dialog::backdrop{background:rgba(7,21,39,.7);backdrop-filter:blur(4px)}
   background:var(--bg);
   color:var(--text);
 }
-#rcDialog .rc-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
-#rcDialog .rc-head h2{margin:0;color:var(--ink)}
-#rcDialog .rc-chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
-#rcDialog .rc-chip{
+#rcDialog .rc-head,#bcDialog .rc-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
+#rcDialog .rc-head h2,#bcDialog .rc-head h2{margin:0;color:var(--ink)}
+#rcDialog .rc-chips,#bcDialog .rc-chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+#rcDialog .rc-chip,#bcDialog .rc-chip{
   border:1px solid var(--border);
   background:var(--card);
   color:var(--text);
@@ -504,12 +504,12 @@ dialog::backdrop{background:rgba(7,21,39,.7);backdrop-filter:blur(4px)}
   font-size:13px;
   font-weight:750;
 }
-#rcDialog .rc-chip[aria-pressed="true"]{border-color:var(--blue);background:var(--blue-soft);color:var(--ink)}
-#rcDialog .rc-lot{margin:0 0 18px}
-#rcDialog .rc-lot-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 4px 8px}
-#rcDialog .rc-lot-head h3{margin:0;color:var(--ink)}
-#rcDialog .rc-lot-pills{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
-#rcDialog .rc-report{
+#rcDialog .rc-chip[aria-pressed="true"],#bcDialog .rc-chip[aria-pressed="true"]{border-color:var(--blue);background:var(--blue-soft);color:var(--ink)}
+#rcDialog .rc-lot,#bcDialog .rc-lot{margin:0 0 18px}
+#rcDialog .rc-lot-head,#bcDialog .rc-lot-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 4px 8px}
+#rcDialog .rc-lot-head h3,#bcDialog .rc-lot-head h3{margin:0;color:var(--ink)}
+#rcDialog .rc-lot-pills,#bcDialog .rc-lot-pills{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+#rcDialog .rc-report,#bcDialog .rc-report{
   background:var(--card);
   color:var(--text);
   border:1px solid var(--border);
@@ -518,10 +518,10 @@ dialog::backdrop{background:rgba(7,21,39,.7);backdrop-filter:blur(4px)}
   margin:10px 0;
   box-shadow:var(--shadow);
 }
-#rcDialog .rc-report-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-#rcDialog .rc-report-head strong{font-size:16px;color:var(--ink)}
-#rcDialog .rc-subline,#rcDialog .rc-inspector{margin:3px 0 0;color:var(--muted);font-size:14px}
-#rcDialog .rc-pill{
+#rcDialog .rc-report-head,#bcDialog .rc-report-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+#rcDialog .rc-report-head strong,#bcDialog .rc-report-head strong{font-size:16px;color:var(--ink)}
+#rcDialog .rc-subline,#bcDialog .rc-subline,#rcDialog .rc-inspector,#bcDialog .rc-inspector{margin:3px 0 0;color:var(--muted);font-size:14px}
+#rcDialog .rc-pill,#bcDialog .rc-pill{
   display:inline-flex;
   align-items:center;
   align-self:flex-start;
@@ -538,32 +538,32 @@ dialog::backdrop{background:rgba(7,21,39,.7);backdrop-filter:blur(4px)}
   background:color-mix(in srgb, var(--muted) 16%, var(--card));
   color:var(--muted);
 }
-#rcDialog .rc-pill-go{background:color-mix(in srgb, var(--success) 16%, var(--card));color:var(--success)}
-#rcDialog .rc-pill-nogo{background:color-mix(in srgb, var(--danger) 14%, var(--card));color:var(--danger)}
-#rcDialog .rc-pill-pending{background:color-mix(in srgb, #d97706 18%, var(--card));color:#9a6700}
-#rcDialog .rc-pill-none{background:color-mix(in srgb, var(--muted) 14%, var(--card));color:var(--muted)}
-#rcDialog .rc-ok{display:flex;align-items:center;gap:8px;margin-top:12px;color:var(--success);font-weight:750}
-#rcDialog .rc-icon{
+#rcDialog .rc-pill-go,#bcDialog .rc-pill-go{background:color-mix(in srgb, var(--success) 16%, var(--card));color:var(--success)}
+#rcDialog .rc-pill-nogo,#bcDialog .rc-pill-nogo{background:color-mix(in srgb, var(--danger) 14%, var(--card));color:var(--danger)}
+#rcDialog .rc-pill-pending,#bcDialog .rc-pill-pending{background:color-mix(in srgb, #d97706 18%, var(--card));color:#9a6700}
+#rcDialog .rc-pill-none,#bcDialog .rc-pill-none{background:color-mix(in srgb, var(--muted) 14%, var(--card));color:var(--muted)}
+#rcDialog .rc-ok,#bcDialog .rc-ok{display:flex;align-items:center;gap:8px;margin-top:12px;color:var(--success);font-weight:750}
+#rcDialog .rc-icon,#bcDialog .rc-icon{
   width:22px;height:22px;border-radius:50%;
   display:inline-grid;place-items:center;
   border:1.5px solid currentColor;font-size:13px;font-weight:800;flex:0 0 auto;
 }
-#rcDialog .rc-correction{
+#rcDialog .rc-correction,#bcDialog .rc-correction{
   border:1px solid var(--border);
   border-radius:14px;
   padding:12px;
   margin-top:10px;
   background:var(--surface-2);
 }
-#rcDialog .rc-kicker{margin:0 0 8px;color:var(--muted);font-size:12px;font-weight:700}
-#rcDialog .rc-correction p{margin:4px 0}
-#rcDialog .rc-photo-grid{
+#rcDialog .rc-kicker,#bcDialog .rc-kicker{margin:0 0 8px;color:var(--muted);font-size:12px;font-weight:700}
+#rcDialog .rc-correction p,#bcDialog .rc-correction p{margin:4px 0}
+#rcDialog .rc-photo-grid,#bcDialog .rc-photo-grid{
   display:grid;
   grid-template-columns:repeat(3, minmax(0, 1fr));
   gap:8px;
   margin-top:8px;
 }
-#rcDialog .rc-photo-grid button{
+#rcDialog .rc-photo-grid button,#bcDialog .rc-photo-grid button{
   position:relative;
   z-index:1;
   padding:0;
@@ -576,8 +576,8 @@ dialog::backdrop{background:rgba(7,21,39,.7);backdrop-filter:blur(4px)}
   touch-action:manipulation;
   pointer-events:auto;
 }
-#rcDialog .rc-photo-grid img{width:100%;aspect-ratio:4/3;object-fit:cover;height:auto;border-radius:10px;background:var(--surface-2);display:block;pointer-events:none}
-#rcDialog .rc-photo-placeholder{
+#rcDialog .rc-photo-grid img,#bcDialog .rc-photo-grid img{width:100%;aspect-ratio:4/3;object-fit:cover;height:auto;border-radius:10px;background:var(--surface-2);display:block;pointer-events:none}
+#rcDialog .rc-photo-placeholder,#bcDialog .rc-photo-placeholder{
   aspect-ratio:4/3;
   border-radius:10px;
   background:var(--surface-2);
@@ -617,31 +617,57 @@ dialog::backdrop{background:rgba(7,21,39,.7);backdrop-filter:blur(4px)}
   min-height:44px;
 }
 body.rc-lightbox-open{overflow:hidden}
-#rcDialog .rc-card-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-#rcDialog .rc-card-actions .rc-reschedule,#rcDialog .rc-card-actions .rc-edit-date,#rcDialog .rc-card-actions .rc-email{width:auto;min-height:44px;flex:0 0 auto;touch-action:manipulation}
-#rcDialog .rc-date-editor{display:grid;gap:8px;margin-top:10px}
+#rcDialog .rc-card-actions,#bcDialog .rc-card-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#rcDialog .rc-card-actions .rc-reschedule,#bcDialog .rc-card-actions .rc-reschedule,#rcDialog .rc-card-actions .rc-edit-date,#bcDialog .rc-card-actions .rc-edit-date,#rcDialog .rc-card-actions .rc-email,#bcDialog .rc-card-actions .rc-email{width:auto;min-height:44px;flex:0 0 auto;touch-action:manipulation}
+#rcDialog .rc-date-editor,#bcDialog .rc-date-editor{display:grid;gap:8px;margin-top:10px}
 @media(max-width:700px){
-  #rcDialog .rc-photo-grid{grid-template-columns:repeat(3, minmax(0, 1fr))}
+  #rcDialog .rc-photo-grid,#bcDialog .rc-photo-grid{grid-template-columns:repeat(3, minmax(0, 1fr))}
 }
 @media(max-width:380px){
-  #rcDialog .rc-photo-grid{grid-template-columns:repeat(2, minmax(0, 1fr))}
+  #rcDialog .rc-photo-grid,#bcDialog .rc-photo-grid{grid-template-columns:repeat(2, minmax(0, 1fr))}
 }
-#rcDialog .rc-foot{display:flex;align-items:center;gap:8px;margin-top:12px;font-weight:800}
-#rcDialog .rc-foot-ok{color:var(--success)}
-#rcDialog .rc-foot-bad{color:var(--danger)}
-#rcDialog .rc-more{margin-top:8px}
-#rcDialog .rc-more summary{cursor:pointer;color:var(--muted);font-weight:750}
-#rcDialog .rc-add-calendar{display:flex;align-items:center;gap:8px;margin:8px 0;font-weight:750;color:var(--text)}
-#rcDialog .rc-error{padding:11px 13px;border-radius:12px;background:color-mix(in srgb, var(--danger) 12%, var(--card));color:var(--danger);border:1px solid color-mix(in srgb, var(--danger) 35%, var(--border));margin:8px 0}
-html[data-theme="dark"] #rcDialog .rc-pill-pending{color:#f5c16c}
+#rcDialog .rc-foot,#bcDialog .rc-foot{display:flex;align-items:center;gap:8px;margin-top:12px;font-weight:800}
+#rcDialog .rc-foot-ok,#bcDialog .rc-foot-ok{color:var(--success)}
+#rcDialog .rc-foot-bad,#bcDialog .rc-foot-bad{color:var(--danger)}
+#rcDialog .rc-more,#bcDialog .rc-more{margin-top:8px}
+#rcDialog .rc-more summary,#bcDialog .rc-more summary{cursor:pointer;color:var(--muted);font-weight:750}
+#rcDialog .rc-add-calendar,#bcDialog .rc-add-calendar{display:flex;align-items:center;gap:8px;margin:8px 0;font-weight:750;color:var(--text)}
+#rcDialog .rc-error,#bcDialog .rc-error{padding:11px 13px;border-radius:12px;background:color-mix(in srgb, var(--danger) 12%, var(--card));color:var(--danger);border:1px solid color-mix(in srgb, var(--danger) 35%, var(--border));margin:8px 0}
+html[data-theme="dark"] #rcDialog .rc-pill-pending,html[data-theme="dark"] #bcDialog .rc-pill-pending{color:#f5c16c}
 @media(max-width:700px){
-  #rcDialog.rc-panel{
+  #rcDialog.rc-panel,#bcDialog.rc-panel{
     width:100vw;max-width:100vw;height:100vh;max-height:100vh;
     margin:0;border-radius:0;padding:14px 14px 32px;
   }
-  #rcDialog .rc-report-head{align-items:flex-start}
-  #rcDialog .rc-lot-head{align-items:flex-start}
+  #rcDialog .rc-report-head,#bcDialog .rc-report-head{align-items:flex-start}
+  #rcDialog .rc-lot-head,#bcDialog .rc-lot-head{align-items:flex-start}
 }
+
+#bcDialog a.bc-reinspect,#bcDialog button.bc-reinspect{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:44px;text-decoration:none;touch-action:manipulation;
+}
+#bcDialog button.bc-reinspect:disabled{opacity:.55}
+#bcDialog .bc-deficiency{
+  border:1px solid color-mix(in srgb, var(--danger) 45%, var(--border));
+  background:color-mix(in srgb, var(--danger) 12%, var(--card));
+  border-radius:14px;padding:12px;margin-top:12px;
+}
+#bcDialog .bc-deficiency .bc-comment{
+  margin:8px 0 0;font-size:16px;font-weight:800;color:var(--ink);line-height:1.35;
+}
+#bcDialog .bc-pass-line{margin:8px 0 0;color:var(--muted)}
+#bcDialog .bc-followup{margin:8px 0 0;font-weight:800;color:#9a6700}
+.bc-lightbox{
+  position:fixed;inset:0;z-index:1000007;width:100vw;height:100dvh;max-width:none;max-height:none;
+  margin:0;border:0;border-radius:0;padding:16px;display:flex;align-items:center;justify-content:center;
+  background:rgba(8,16,28,.92);overflow:hidden;
+}
+.bc-lightbox::backdrop{background:rgba(8,16,28,.72)}
+.bc-lightbox iframe{width:min(960px,100%);height:78vh;border:0;border-radius:12px;background:#fff}
+.bc-lightbox .bc-open-worksheet{position:absolute;left:16px;bottom:16px;z-index:2;text-decoration:none}
+body.bc-lightbox-open{overflow:hidden}
+
 .sheet{padding:22px;background:var(--card)}
 .dialog-head{
   display:flex;
@@ -4799,6 +4825,7 @@ html[data-theme="dark"] .settings-toggle input:checked{background:#2f6fbc}
       <div class="subdivision-inner-tabs" role="tablist" aria-label="Subdivision views">
         <button id="subdivisionLotsTab" class="subdivision-inner-tab active" type="button">Lots</button>
         <button id="rc-sub-button" class="subdivision-inner-tab hidden" type="button">RightChoice</button>
+        <button id="bc-sub-button" class="subdivision-inner-tab hidden" type="button">Barrow County</button>
         <button id="subdivisionFilesTab" class="subdivision-inner-tab" type="button">Portal</button>
         <button id="subdivisionAgendaTab" class="subdivision-inner-tab" type="button">Today & Tomorrow</button>
         <button id="subdivisionPunchoutTab" class="subdivision-inner-tab" type="button">Outstanding Punchout</button>
@@ -4894,6 +4921,7 @@ html[data-theme="dark"] .settings-toggle input:checked{background:#2f6fbc}
         </div>
       </div>
       <button id="rc-lot-button" class="secondary hidden" type="button">RightChoice Inspections</button>
+      <button id="bc-lot-button" class="secondary hidden" type="button">Barrow County</button>
       <div id="lotInfo"></div>
       <section id="lotMarketing" class="card lot-marketing" aria-labelledby="lotMarketingTitle">
         <div class="lot-marketing-head">
@@ -6186,9 +6214,9 @@ const $=id=>document.getElementById(id);
 // labels identical: this constant, the bowenbuilder-version meta tag, and
 // the bbBuildVersion footer. Open tabs compare this constant with the
 // deployed meta tag.
-// 7.0. The open AI assistant PR #10 is still labeled 6.7 and rebumps
-// this constant, the meta tag, the footer, and sw.js VERSION to 7.1 when it merges.
-const BOWENBUILDER_VERSION='7.0';
+// 7.1 Barrow County inspections. The on-hold AI assistant PR #10 was
+// labeled 6.7 and will rebump these labels when it merges.
+const BOWENBUILDER_VERSION='7.1';
 installBowenThemeControls();
 
 function outstandingItemStatus(item){
@@ -16663,6 +16691,10 @@ function scheduleResultBadge(item, list){
   const badge=window.rcCalendarBadge(item, list||items);
   if(badge&&badge.text) return badge;
  }
+ if(typeof window.bcCalendarBadge==='function'){
+  const badge=window.bcCalendarBadge(item, list||items);
+  if(badge&&badge.text) return badge;
+ }
  const raw=String(item&&item.inspection_status||'').toLowerCase();
  const label=inspectionStatusDisplay(raw);
  if(!label) return null;
@@ -23331,6 +23363,1009 @@ window.bbRightChoiceRefresh();
 })();
 /* RIGHTCHOICE_MODULE_END */
 } catch(error) { console.warn("RightChoice initialization failed",error); }
+
+try {
+/* BARROW_MODULE_START */
+/* BowenBuilder 7.1 Barrow County inspections.
+   Admin and Goldfinch Farms only. Results are labeled Passed and Failed.
+   One case covers many inspection types. A later Passed of the same type
+   on the same lot clears an earlier Failed. The county page is lots.permit_url. */
+(()=>{
+'use strict';
+const BC_REPORT_COLUMNS='email_id,received_at,subject,sender,parsed,review_status,lot_id,worksheet_files,duplicate_of,duplicate_status,reviewed_by,reviewed_at';
+const BC_ITEM_COLUMNS='id,lot_id,name,status,inspection_status,starts_at,ends_at,notes';
+const BC_FILTERS=['All','Passed','Failed','Waiting for review','Needs review'];
+const BC_NOTE='Barrow County inspection';
+
+function bcEl(tag, text, cls){
+  const node=document.createElement(tag);
+  if(text!=null) node.textContent=text;
+  if(cls) node.className=cls;
+  return node;
+}
+function bcButton(text, onClick, cls){
+  const node=bcEl('button', text, cls||'secondary');
+  node.type='button';
+  node.onclick=onClick;
+  return node;
+}
+function bcAllowed(sid){
+  return isBowenBuilderAdmin()&&subdivisions.some(row=>String(row.id)===String(sid)&&String(row.name).trim().toLowerCase()==='goldfinch farms');
+}
+function bcWindowDays(){ return 3; }
+function bcTypeKey(name){
+  return String(name||'')
+    .toLowerCase()
+    .replace(/barrow county\s*:/g, ' ')
+    .replace(/\bre\s*-?\s*inspections?\b/g, ' ')
+    .replace(/\binspections?\b/g, ' ')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .sort()
+    .join(' ');
+}
+function bcTypesMatch(reportType, itemName){
+  const left=bcTypeKey(reportType);
+  const right=bcTypeKey(itemName);
+  return !!left&&left===right;
+}
+function bcReportTime(report){
+  const raw=String(report&&report.parsed&&report.parsed.inspection_date||'');
+  const match=raw.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);
+  if(!match) return 0;
+  const year=Number(match[3])+(match[3].length===2?2000:0);
+  return Date.UTC(year, Number(match[1])-1, Number(match[2]));
+}
+function bcReportDay(report){
+  const time=bcReportTime(report);
+  if(!time) return '';
+  const day=new Date(time);
+  return day.getUTCFullYear()+'-'+String(day.getUTCMonth()+1).padStart(2,'0')+'-'+String(day.getUTCDate()).padStart(2,'0');
+}
+function bcItemDay(item){
+  return itemStartKey(item);
+}
+function bcDayDistance(leftKey, rightKey){
+  const left=String(leftKey||'').split('-').map(Number);
+  const right=String(rightKey||'').split('-').map(Number);
+  if(left.length!==3||right.length!==3||left.some(Number.isNaN)||right.some(Number.isNaN)) return 99;
+  return Math.abs(Math.round((Date.UTC(left[0], left[1]-1, left[2])-Date.UTC(right[0], right[1]-1, right[2]))/86400000));
+}
+function bcUnfinished(item){
+  const status=String(item&&item.status||'').toLowerCase();
+  return status!=='complete'&&status!=='cancelled';
+}
+function bcBlocked(report){
+  return ['possible_duplicate','conflicting_report','review_required'].includes(String(report&&report.duplicate_status||''));
+}
+function bcSchedulePatch(report){
+  const result=String(report&&report.parsed&&report.parsed.result||'');
+  if(result==='passed') return {inspection_status:'passed', status:'complete'};
+  if(result==='failed') return {inspection_status:'failed', status:'delayed'};
+  if(result==='cancelled') return {inspection_status:'cancelled', status:'cancelled'};
+  return null;
+}
+function bcIsRightChoiceItem(item){
+  return /right\s*choice/i.test(String(item&&item.name||''));
+}
+function bcMatchSchedule(report, scheduleItems){
+  const list=Array.isArray(scheduleItems)?scheduleItems:[];
+  const lot=report&&report.lot_id;
+  const type=bcTypeKey(report&&report.parsed&&report.parsed.inspection_type);
+  const day=bcReportDay(report);
+  const choices=list.filter(item=>String(item.lot_id)===String(lot)&&!bcIsRightChoiceItem(item));
+  if(!type||!day||!lot) return {status:'none', item:null, choices:choices};
+  const pool=choices.filter(item=>{
+    const itemDay=bcItemDay(item);
+    if(!itemDay) return false;
+    if(!bcTypesMatch(report.parsed.inspection_type, item.name)) return false;
+    return bcDayDistance(day, itemDay)<=bcWindowDays();
+  });
+  if(!pool.length) return {status:'none', item:null, choices:choices};
+  const unfinished=pool.filter(bcUnfinished);
+  const group=unfinished.length?unfinished:pool;
+  let best=null;
+  group.forEach(item=>{
+    const distance=bcDayDistance(day, bcItemDay(item));
+    if(!best||distance<best.distance) best={distance:distance, items:[item]};
+    else if(distance===best.distance) best.items.push(item);
+  });
+  if(best&&best.items.length===1) return {status:'unique', item:best.items[0], choices:choices};
+  return {status:'ambiguous', item:null, choices:choices};
+}
+function bcCompareReports(a, b){
+  return bcReportTime(b)-bcReportTime(a)||String(b.received_at||'').localeCompare(String(a.received_at||''))||String(b.email_id||'').localeCompare(String(a.email_id||''));
+}
+function bcLaterPassed(report, reports){
+  if(!report||!report.parsed||report.parsed.result!=='failed') return false;
+  const type=bcTypeKey(report.parsed.inspection_type);
+  const time=bcReportTime(report);
+  if(!type||!time) return false;
+  return (reports||[]).some(other=>{
+    if(!other||other.email_id===report.email_id) return false;
+    if(String(other.lot_id)!==String(report.lot_id)) return false;
+    if(other.review_status!=='approved'||bcBlocked(other)) return false;
+    if(!other.parsed||other.parsed.result!=='passed') return false;
+    if(bcTypeKey(other.parsed.inspection_type)!==type) return false;
+    return bcReportTime(other)>time;
+  });
+}
+function bcIsBarrowItem(item){
+  const name=String(item&&item.name||'');
+  const notes=String(item&&item.notes||'');
+  return /^barrow county\b/i.test(name)||/barrow county inspection/i.test(notes);
+}
+function bcCalendarKind(item){
+  if(!bcIsBarrowItem(item)) return '';
+  return bcTypeKey(item&&item.name);
+}
+function bcLaterSchedulePassed(item, scheduleItems){
+  const kind=bcCalendarKind(item);
+  const day=bcItemDay(item);
+  if(!kind||!day) return false;
+  return (scheduleItems||[]).some(other=>{
+    if(!other||String(other.id)===String(item.id)) return false;
+    if(String(other.lot_id)!==String(item.lot_id)) return false;
+    if(String(other.inspection_status||'').toLowerCase()!=='passed') return false;
+    if(bcCalendarKind(other)!==kind) return false;
+    const otherDay=bcItemDay(other);
+    return !!otherDay&&otherDay>day;
+  });
+}
+function bcCalendarBadge(item, scheduleItems){
+  if(!bcIsBarrowItem(item)) return null;
+  const status=String(item&&item.inspection_status||'').toLowerCase();
+  if(status==='passed') return {text:'Passed', className:'passed'};
+  if(status!=='failed') return null;
+  if(bcLaterSchedulePassed(item, scheduleItems)) return {text:'Failed, reinspected and passed', className:'passed'};
+  return {text:'Failed · Needs reinspection', className:'failed'};
+}
+function bcCountyLink(lot){
+  const url=String(lot&&lot.permit_url||'').trim();
+  if(!/^https?:\/\//i.test(url)) return '';
+  return url;
+}
+function bcIsDeficiency(item){
+  const result=String(item&&item.result||'').trim().toLowerCase();
+  return result==='fail'||result==='failed'||result==='no'||result==='not ready'||result==='disapproved';
+}
+function bcMarkedNotes(item, report){
+  const existing=String(item&&item.notes||'');
+  if(/barrow county inspection/i.test(existing)) return existing;
+  const insp=String(report&&report.parsed&&report.parsed.inspection_number||'').trim();
+  const line=insp?BC_NOTE+' '+insp:BC_NOTE;
+  return existing.trim()?existing.trim()+'\n'+line:line;
+}
+function bcDateLabel(report){
+  const time=bcReportTime(report);
+  if(!time) return 'Unknown date';
+  const day=new Date(time);
+  const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  return months[day.getUTCMonth()]+' '+day.getUTCDate()+', '+day.getUTCFullYear();
+}
+function bcNextBusinessDay(dateKey){
+  const parts=String(dateKey||'').split('-').map(Number);
+  if(parts.length!==3||parts.some(Number.isNaN)) return '';
+  const day=new Date(Date.UTC(parts[0], parts[1]-1, parts[2]));
+  day.setUTCDate(day.getUTCDate()+1);
+  while(day.getUTCDay()===0||day.getUTCDay()===6) day.setUTCDate(day.getUTCDate()+1);
+  return day.getUTCFullYear()+'-'+String(day.getUTCMonth()+1).padStart(2,'0')+'-'+String(day.getUTCDate()).padStart(2,'0');
+}
+function bcDateIsPast(dateKey){
+  const today=todayInput();
+  return !!dateKey&&!!today&&dateKey<today;
+}
+function bcCalendarName(report){
+  const type=String(report&&report.parsed&&report.parsed.inspection_type||'').trim();
+  if(!type) return '';
+  return 'Barrow County: '+type;
+}
+function bcReinspectionName(report){
+  const type=String(report&&report.parsed&&report.parsed.inspection_type||'').trim();
+  if(!type) return '';
+  return 'Barrow County: '+type+' - Reinspection';
+}
+function bcOutcome(report, list){
+  const parsed=report&&report.parsed||{};
+  if(report&&report.review_status==='rejected') return 'rejected';
+  if(parsed.result==='cancelled') return 'cancelled';
+  if(parsed.result==='passed') return parsed.follow_up?'passed_followup':'passed';
+  if(parsed.result==='failed') return bcLaterPassed(report, list)?'cleared':'failed';
+  if(report&&report.review_status==='pending') return 'pending';
+  return 'needs_review';
+}
+function bcPill(report, list){
+  const outcome=bcOutcome(report, list);
+  if(outcome==='pending') return {text:'Pending review', className:'rc-pill rc-pill-pending'};
+  if(outcome==='passed'||outcome==='passed_followup') return {text:'Passed', className:'rc-pill rc-pill-go'};
+  if(outcome==='cleared') return {text:'Failed, reinspected and passed', className:'rc-pill rc-pill-go'};
+  if(outcome==='failed') return {text:'Failed · Needs reinspection', className:'rc-pill rc-pill-nogo'};
+  if(outcome==='cancelled') return {text:'Cancelled', className:'rc-pill rc-pill-none'};
+  return {text:'Needs review', className:'rc-pill rc-pill-pending'};
+}
+function bcNeedsReinspection(list){
+  return (list||[]).some(report=>bcOutcome(report, list)==='failed');
+}
+function bcLatestByType(list){
+  const map={};
+  (list||[]).slice().sort(bcCompareReports).forEach(report=>{
+    const key=bcTypeKey(report&&report.parsed&&report.parsed.inspection_type);
+    if(!key||map[key]) return;
+    map[key]=report;
+  });
+  return map;
+}
+function bcLotVisible(list, filterValue){
+  if(!filterValue||filterValue==='All') return true;
+  const rows=list||[];
+  if(filterValue==='Failed') return bcNeedsReinspection(rows);
+  if(filterValue==='Passed') return rows.some(report=>bcOutcome(report, rows)==='passed'||bcOutcome(report, rows)==='passed_followup');
+  if(filterValue==='Waiting for review') return rows.some(report=>report.review_status==='pending');
+  if(filterValue==='Needs review') return rows.some(report=>bcOutcome(report, rows)==='needs_review');
+  return true;
+}
+
+let bcGeneration=0;
+let bcFilter='All';
+let bcNotice='';
+const bcDialog=bcEl('dialog');
+bcDialog.id='bcDialog';
+bcDialog.setAttribute('aria-label','Barrow County');
+bcDialog.className='rc-panel';
+document.body.append(bcDialog);
+
+function bcCloseLightbox(){
+  const box=document.getElementById('bcLightbox');
+  document.body.classList.remove('bc-lightbox-open');
+  if(!box) return;
+  if(box.open&&typeof box.close==='function') box.close();
+  box.remove();
+}
+function bcClose(){
+  bcGeneration+=1;
+  bcCloseLightbox();
+  if(bcDialog.open) bcDialog.close();
+}
+function bcStillOpen(token, sid){
+  return token===bcGeneration&&bcDialog.open&&bcAllowed(sid);
+}
+function bcShowNote(parent, message, cls){
+  parent.querySelectorAll('[data-bc-note]').forEach(node=>node.remove());
+  const note=bcEl('p', message, cls||'muted');
+  note.dataset.bcNote='1';
+  parent.append(note);
+  return note;
+}
+function bcAsk(parent, message, yesLabel, onYes){
+  const prior=parent.querySelector('.rc-confirm');
+  if(prior) prior.remove();
+  const box=bcEl('div', null, 'rc-confirm');
+  box.append(bcEl('p', message));
+  const row=bcEl('div', null, 'actions');
+  const yes=bcButton(yesLabel, async ()=>{
+    yes.disabled=true;
+    try{ await onYes(); }
+    finally { box.remove(); }
+  }, 'primary');
+  row.append(yes, bcButton('Cancel', ()=>box.remove()));
+  box.append(row);
+  parent.append(box);
+}
+async function bcFetchReports(ids){
+  const rows=[];
+  if(ids.length){
+    const linked=await db.from('barrow_imports').select(BC_REPORT_COLUMNS).in('lot_id', ids).limit(2000);
+    if(linked.error) throw linked.error;
+    (linked.data||[]).forEach(row=>rows.push(row));
+  }
+  if(!isBowenBuilderAdmin()) return rows;
+  const unmatched=await db.from('barrow_imports').select(BC_REPORT_COLUMNS).is('lot_id', null).limit(2000);
+  if(unmatched.error) throw unmatched.error;
+  (unmatched.data||[]).forEach(row=>rows.push(row));
+  return rows;
+}
+async function bcFetchSchedule(ids){
+  if(!ids.length) return [];
+  const result=await db.from('schedule_items').select(BC_ITEM_COLUMNS).in('lot_id', ids).limit(2000);
+  if(result.error) throw result.error;
+  return result.data||[];
+}
+async function bcApplyMatch(report, item){
+  const patch=bcSchedulePatch(report);
+  if(!patch) return {ok:false, message:'Schedule unchanged: this inspection is not Passed or Failed.'};
+  const notes=bcMarkedNotes(item, report);
+  const result=await db.from('schedule_items').update({...patch, notes}).eq('id', item.id).eq('status', item.status).select(BC_ITEM_COLUMNS).maybeSingle();
+  if(result.error) throw result.error;
+  if(!result.data) return {ok:false, message:'Schedule unchanged: '+(item.name||'that item')+' was updated by someone else.'};
+  const pos=items.findIndex(row=>String(row.id)===String(item.id));
+  if(pos>=0) items[pos]={...items[pos], ...result.data};
+  return {ok:true, message:'Schedule updated: '+(result.data.name||item.name||'inspection')+' is '+result.data.inspection_status+'.', item:result.data};
+}
+async function bcInsertCalendarItem(report, dateKey, mode){
+  const name=mode==='reinspection'?bcReinspectionName(report):bcCalendarName(report);
+  if(!name||!dateKey||!report.lot_id) throw new Error('This inspection has no calendar name or date.');
+  const times=scheduleWriteTimes(dateKey, dateKey, '');
+  const patch=mode==='reinspection'?null:bcSchedulePatch(report);
+  const payload={
+    lot_id:report.lot_id,
+    item_type:'Inspection',
+    name:name,
+    status:patch?patch.status:'scheduled',
+    crew:'',
+    starts_at:times.starts_at,
+    ends_at:times.ends_at,
+    appointment_time:times.appointment_time,
+    location:'',
+    inspection_status:patch?patch.inspection_status:'not_linked',
+    notes:bcMarkedNotes(null, report)
+  };
+  const result=await insertScheduleItem(payload, {quiet:true, skipVendorAlerts:bcDateIsPast(dateKey)});
+  if(result.error||!result.data) throw new Error((result.error&&result.error.message)||'The calendar item was not added.');
+  await refreshScheduleAfterWrite(report.lot_id);
+  return result.data;
+}
+function bcItemLabel(item){
+  const day=bcItemDay(item)||'No date';
+  return (item&&item.name||'Inspection')+' · '+day+' · '+(item&&item.inspection_status||'not_linked');
+}
+function bcSortItems(list){
+  return list.slice().sort((a, b)=>String(bcItemDay(a)).localeCompare(String(bcItemDay(b)))||String(a.name||'').localeCompare(String(b.name||'')));
+}
+function bcMountPicker(parent, report, scheduleItems, onDone){
+  const match=bcMatchSchedule(report, scheduleItems);
+  const box=bcEl('div', null, 'rc-picker');
+  box.append(bcEl('p', match.status==='ambiguous'
+    ? 'More than one schedule item matches. Choose one or skip.'
+    : 'No unique schedule match. Choose an item or skip.'));
+  const choices=bcSortItems(match.choices||[]);
+  if(!choices.length) box.append(bcEl('p','This lot has no matching schedule items.','muted'));
+  const select=bcEl('select');
+  select.setAttribute('aria-label','Schedule item');
+  const placeholder=bcEl('option','Choose an inspection');
+  placeholder.value='';
+  select.append(placeholder);
+  choices.forEach(item=>{
+    const option=bcEl('option', bcItemLabel(item));
+    option.value=String(item.id);
+    select.append(option);
+  });
+  box.append(select);
+  const row=bcEl('div', null, 'actions');
+  row.append(bcButton('Use this inspection', ()=>{
+    const item=choices.find(entry=>String(entry.id)===select.value);
+    if(!item){
+      bcShowNote(box, 'Choose an inspection first.', 'rc-error');
+      return;
+    }
+    onDone(item);
+  }, 'primary'));
+  row.append(bcButton('Add new calendar item', ()=>onDone('add')));
+  row.append(bcButton('Skip', ()=>onDone(null)));
+  box.append(row);
+  parent.append(box);
+}
+async function bcFinishCalendarChoice(report, choice, host, ctx){
+  if(choice==='add'){
+    try{
+      await bcInsertCalendarItem(report, bcReportDay(report), 'result');
+      bcNotice='Inspection approved. Added '+bcCalendarName(report)+' to the calendar.';
+    }catch(error){
+      bcShowNote(host, 'Inspection approved, but the calendar item was not added: '+(error&&error.message?error.message:'unknown error'), 'rc-error');
+      return;
+    }
+  }else if(choice){
+    try{
+      const result=await bcApplyMatch(report, choice);
+      await refreshScheduleAfterWrite(report.lot_id);
+      bcNotice='Inspection approved. '+result.message;
+    }catch(error){
+      bcShowNote(host, 'Inspection approved, but schedule sync failed: '+(error&&error.message?error.message:'unknown error'), 'rc-error');
+      return;
+    }
+  }else{
+    bcNotice='Inspection approved. Schedule was not changed.';
+  }
+  bcOpen(ctx.sid, ctx.lotId);
+}
+async function bcAfterApprove(report, scheduleItems, host, ctx){
+  const patch=bcSchedulePatch(report);
+  if(!patch){
+    bcNotice='Inspection approved. Schedule was not changed.';
+    bcOpen(ctx.sid, ctx.lotId);
+    return;
+  }
+  const match=bcMatchSchedule(report, scheduleItems);
+  if(match.status==='unique'){
+    await bcFinishCalendarChoice(report, match.item, host, ctx);
+    return;
+  }
+  bcMountPicker(host, report, scheduleItems, choice=>bcFinishCalendarChoice(report, choice, host, ctx));
+}
+function bcShowWorksheet(url, name){
+  bcCloseLightbox();
+  const box=bcEl('dialog', null, 'bc-lightbox');
+  box.id='bcLightbox';
+  box.setAttribute('aria-label', 'Inspection worksheet');
+  const frame=document.createElement('iframe');
+  frame.title=name||'Inspection worksheet';
+  frame.src=url;
+  const open=document.createElement('a');
+  open.href=url;
+  open.target='_blank';
+  open.rel='noopener noreferrer';
+  open.className='primary bc-open-worksheet';
+  open.textContent='Open worksheet';
+  const close=bcEl('button', '×', 'secondary rc-lightbox-close');
+  close.type='button';
+  close.setAttribute('aria-label', 'Close worksheet');
+  close.onclick=event=>{ event.preventDefault(); event.stopPropagation(); bcCloseLightbox(); };
+  box.addEventListener('click', event=>{ if(event.target===box) bcCloseLightbox(); });
+  box.addEventListener('cancel', event=>{ event.preventDefault(); bcCloseLightbox(); });
+  box.append(frame, open, close);
+  document.body.append(box);
+  document.body.classList.add('bc-lightbox-open');
+  if(typeof box.showModal==='function') box.showModal();
+}
+function bcMountWorksheet(parent, report){
+  const files=Array.isArray(report.worksheet_files)?report.worksheet_files.filter(file=>file&&file.path):[];
+  if(!files.length) return;
+  const file=files[0];
+  parent.append(bcButton('Open worksheet', ()=>{
+    const hold=bcEl('p','Loading worksheet…','muted');
+    parent.append(hold);
+    db.storage.from('barrow-inspections').createSignedUrl(file.path, 3600).then(result=>{
+      hold.remove();
+      const signed=result&&result.data&&result.data.signedUrl;
+      if(!signed){
+        parent.append(bcEl('p','Worksheet could not be loaded.','rc-error'));
+        return;
+      }
+      bcShowWorksheet(signed, file.filename||'Inspection worksheet');
+    }).catch(error=>{
+      hold.remove();
+      parent.append(bcEl('p','Worksheet could not be loaded: '+(error&&error.message?error.message:'unknown error'),'rc-error'));
+    });
+  }, 'secondary'));
+}
+function bcMountOriginal(parent, report){
+  const raw=bcEl('details');
+  raw.append(bcEl('summary','Original email'));
+  raw.addEventListener('toggle', async ()=>{
+    if(!raw.open||raw.dataset.loaded==='1') return;
+    raw.dataset.loaded='1';
+    const note=bcEl('p','Loading email…','muted');
+    raw.append(note);
+    try{
+      const result=await db.from('barrow_imports').select('report_text').eq('email_id', report.email_id).maybeSingle();
+      note.remove();
+      if(result.error) throw result.error;
+      const pre=bcEl('pre', result.data&&result.data.report_text||'');
+      pre.style.whiteSpace='pre-wrap';
+      raw.append(pre);
+    }catch(error){
+      note.remove();
+      raw.append(bcEl('p','Email could not be loaded: '+(error&&error.message?error.message:'unknown error'),'rc-error'));
+    }
+  });
+  parent.append(raw);
+}
+function bcReviewButtons(parent, report, scheduleItems, ctx){
+  if(report.review_status!=='pending') return;
+  ['approved','rejected'].forEach(status=>{
+    if(status==='approved'&&bcBlocked(report)){
+      parent.append(bcEl('p','Approve is unavailable until the duplicate flag is resolved.','muted'));
+      return;
+    }
+    if(status==='approved'&&!(report.parsed&&['passed','failed','cancelled'].includes(report.parsed.result))){
+      parent.append(bcEl('p','Approve is unavailable until the county status is Passed, Failed, or Cancelled.','muted'));
+      return;
+    }
+    const label=status==='approved'?'Approve inspection':'Reject inspection';
+    parent.append(bcButton(label, ()=>{
+      const match=status==='approved'?bcMatchSchedule(report, scheduleItems):null;
+      let message='Reject this inspection?';
+      if(status==='approved'&&match&&match.status==='unique') message='Approve this inspection and update '+bcItemLabel(match.item)+'?';
+      else if(status==='approved') message='Approve this inspection? If it does not match one schedule item, you can choose one or skip.';
+      bcAsk(parent, message, label, async ()=>{
+        const updated=await db.from('barrow_imports').update({review_status:status}).eq('email_id', report.email_id).eq('review_status','pending').select('email_id');
+        if(updated.error||!updated.data||!updated.data.length){
+          bcShowNote(parent, (updated.error&&updated.error.message)||'Inspection was not updated.', 'rc-error');
+          return;
+        }
+        if(status!=='approved'){
+          bcNotice='Inspection rejected.';
+          bcOpen(ctx.sid, ctx.lotId);
+          return;
+        }
+        await bcAfterApprove(report, scheduleItems, parent, ctx);
+      });
+    }, status==='approved'?'primary':'secondary'));
+  });
+}
+function bcFindReinspectionItem(report, schedule){
+  const name=bcReinspectionName(report);
+  if(!name) return null;
+  const rows=(schedule||[]).filter(item=>String(item.lot_id)===String(report.lot_id)&&String(item.name||'')===name);
+  const open=rows.filter(item=>String(item.inspection_status||'').toLowerCase()!=='passed');
+  const list=(open.length?open:rows).slice().sort((a,b)=>String(bcItemDay(b)).localeCompare(String(bcItemDay(a))));
+  return list[0]||null;
+}
+function bcFindLinkedItem(report, schedule){
+  const match=bcMatchSchedule(report, schedule);
+  if(match.status==='unique'&&match.item) return match.item;
+  const name=bcCalendarName(report);
+  const day=bcReportDay(report);
+  const rows=(schedule||[]).filter(item=>String(item.lot_id)===String(report.lot_id)&&item.name===name);
+  return rows.find(item=>bcItemDay(item)===day)||rows[0]||null;
+}
+async function bcUpdateScheduleDate(item, dateKey){
+  const times=scheduleWriteTimes(dateKey, dateKey, '');
+  const payload={
+    lot_id:item.lot_id,
+    item_type:item.item_type||'Inspection',
+    name:item.name,
+    status:item.status||'scheduled',
+    crew:item.crew||'',
+    starts_at:times.starts_at,
+    ends_at:times.ends_at,
+    appointment_time:item.appointment_time||null,
+    location:item.location||'',
+    inspection_status:item.inspection_status||'not_linked',
+    notes:item.notes||''
+  };
+  let result=await db.rpc('bowenbuilder_update_schedule_item', {p_item_id:item.id, p_payload:payload});
+  if(result.error){
+    result=await db.from('schedule_items').update({starts_at:times.starts_at, ends_at:times.ends_at}).eq('id', item.id).select(BC_ITEM_COLUMNS).maybeSingle();
+  }
+  if(result.error||!result.data) throw new Error((result.error&&result.error.message)||'The date was not saved.');
+  const pos=items.findIndex(row=>String(row.id)===String(item.id));
+  if(pos>=0) items[pos]={...items[pos], ...result.data};
+  else items.push(result.data);
+  await refreshScheduleAfterWrite(item.lot_id);
+  return result.data;
+}
+function bcMountDateEditor(card, report, item, mode, ctx){
+  const prior=card.querySelector('.rc-date-editor');
+  if(prior) prior.remove();
+  const box=bcEl('div', null, 'rc-date-editor');
+  box.append(bcEl('p', mode==='reinspection'?(item?'Reschedule reinspection':'Schedule reinspection'):'Edit calendar date', 'rc-kicker'));
+  const input=document.createElement('input');
+  input.type='date';
+  input.value=(item&&bcItemDay(item))||bcNextBusinessDay(todayInput())||bcReportDay(report);
+  box.append(input);
+  const row=bcEl('div', null, 'rc-card-actions');
+  row.append(bcButton('Save date', async ()=>{
+    if(!input.value){ bcShowNote(box, 'Choose a date.', 'rc-error'); return; }
+    try{
+      if(item) await bcUpdateScheduleDate(item, input.value);
+      else await bcInsertCalendarItem(report, input.value, mode==='reinspection'?'reinspection':'result');
+      bcNotice='Calendar date saved.';
+      bcOpen(ctx.sid, ctx.lotId);
+    }catch(error){
+      bcShowNote(box, error.message||'The date was not saved.', 'rc-error');
+    }
+  }, 'primary'));
+  row.append(bcButton('Cancel', ()=>box.remove()));
+  box.append(row);
+  card.append(box);
+}
+function bcScheduleActions(report, lot, schedule, ctx, card){
+  const actions=bcEl('div', null, 'rc-card-actions');
+  const failed=report&&report.parsed&&report.parsed.result==='failed';
+  const passed=report&&report.parsed&&report.parsed.result==='passed';
+  if(failed){
+    const url=bcCountyLink(lot);
+    if(url){
+      const link=document.createElement('a');
+      link.className='primary bc-reinspect';
+      link.href=url;
+      link.target='_blank';
+      link.rel='noopener noreferrer';
+      link.textContent='Request reinspection';
+      actions.append(link);
+    }else{
+      const button=bcButton('Request reinspection', null, 'primary bc-reinspect');
+      button.disabled=true;
+      actions.append(button);
+      actions.append(bcEl('p', 'No county page is saved on this lot. Add the Schedule Inspection link under Edit Lot.', 'muted'));
+    }
+    const follow=bcFindReinspectionItem(report, schedule);
+    const button=bcButton(follow?'Reschedule':'Schedule reinspection', ()=>bcMountDateEditor(card, report, follow, 'reinspection', ctx), 'secondary bc-reschedule');
+    actions.append(button);
+  }else if(passed){
+    const linked=bcFindLinkedItem(report, schedule);
+    actions.append(bcButton('Edit date', ()=>bcMountDateEditor(card, report, linked, 'linked', ctx), 'secondary bc-edit-date'));
+  }
+  return actions;
+}
+function bcMountChecklist(card, report){
+  const items=Array.isArray(report&&report.parsed&&report.parsed.checklist)?report.parsed.checklist:[];
+  items.filter(bcIsDeficiency).forEach(item=>{
+    const block=bcEl('div', null, 'bc-deficiency');
+    block.append(bcEl('p', 'Failed checklist item', 'rc-kicker'));
+    block.append(bcEl('p', item.item||'Checklist item'));
+    block.append(bcEl('p', item.comments||'', 'bc-comment'));
+    card.append(block);
+  });
+  items.filter(item=>!bcIsDeficiency(item)&&String(item.result||item.comments||'').trim()).forEach(item=>{
+    const line=bcEl('p', null, 'bc-pass-line');
+    const bits=[item.item, item.result, item.comments].filter(Boolean).join(' · ');
+    line.textContent=bits;
+    card.append(line);
+  });
+}
+function bcLotTitle(lot){
+  const sub=subdivisions.find(row=>String(row.id)===String(lot&&lot.subdivision_id));
+  const name=lot&&lot.lot_name||'Lot';
+  return sub&&sub.name?name+' — '+sub.name:name;
+}
+function bcReportCard(report, lot, lotReports, schedule, ctx){
+  const card=bcEl('article', null, 'rc-report');
+  const head=bcEl('div', null, 'rc-report-head');
+  const titles=bcEl('div');
+  titles.append(bcEl('strong', bcLotTitle(lot)));
+  const type=report.parsed&&report.parsed.inspection_type||'Inspection';
+  titles.append(bcEl('p', bcDateLabel(report)+' · '+type, 'rc-subline'));
+  const numbers=[report.parsed&&report.parsed.inspection_number, report.parsed&&report.parsed.case_number].filter(Boolean).join(' · ');
+  if(numbers) titles.append(bcEl('p', numbers, 'rc-subline'));
+  if(report.parsed&&report.parsed.status) titles.append(bcEl('p', 'County status: '+report.parsed.status, 'rc-subline'));
+  if(report.review_status==='pending') titles.append(bcEl('p', 'Pending review', 'rc-inspector'));
+  if(report.parsed&&report.parsed.inspector) titles.append(bcEl('p', 'Inspector: '+report.parsed.inspector, 'rc-inspector'));
+  if(lot&&lot.address) titles.append(bcEl('p', lot.address, 'rc-subline'));
+  head.append(titles);
+  const pill=bcPill(report, lotReports);
+  head.append(bcEl('span', pill.text, pill.className));
+  card.append(head);
+  if(report.parsed&&report.parsed.follow_up) card.append(bcEl('p', 'Needs follow-up', 'bc-followup'));
+  bcMountChecklist(card, report);
+  if(report.parsed&&report.parsed.result==='failed'){
+    const cleared=bcLaterPassed(report, lotReports);
+    const foot=bcEl('div', null, cleared?'rc-foot rc-foot-ok':'rc-foot rc-foot-bad');
+    foot.append(bcEl('span', cleared?'Failed, reinspected and passed':'Failed · Needs reinspection'));
+    card.append(foot);
+  }
+  bcMountWorksheet(card, report);
+  card.append(bcScheduleActions(report, lot, schedule, ctx, card));
+  const more=bcEl('details', null, 'rc-more');
+  more.append(bcEl('summary', 'More'));
+  bcMountOriginal(more, report);
+  bcReviewButtons(more, report, schedule, ctx);
+  const people=Array.isArray(report.parsed&&report.parsed.contacts)?report.parsed.contacts:[];
+  people.forEach(person=>{
+    more.append(bcEl('p', (person.role||'Contact')+': '+(person.name||''), 'muted'));
+  });
+  if(report.parsed&&report.parsed.match_method==='parcel_fallback'){
+    more.append(bcEl('p', 'Lot match used the parcel number as a fallback. Confirm this lot.', 'muted'));
+  }
+  more.append(bcEl('p', 'Calendar: '+(bcCalendarName(report)||'No dated inspection'), 'muted'));
+  card.append(more);
+  return card;
+}
+function bcMountResync(parent, reports, scheduleItems, ctx){
+  if(!isBowenBuilderAdmin()) return;
+  const choices={};
+  const panel=bcEl('section', null, 'card');
+  panel.append(bcEl('h3','Re-sync approved inspections'));
+  panel.append(bcEl('p','Nothing is written until you apply. Ambiguous inspections need a choice.','muted'));
+  const list=bcEl('div');
+  panel.append(list);
+  const approved=(reports||[]).filter(report=>report.review_status==='approved'&&report.lot_id&&bcSchedulePatch(report)&&!bcBlocked(report));
+  if(!approved.length) list.append(bcEl('p','No approved inspections to match.','muted'));
+  approved.forEach(report=>{
+    const block=bcEl('div');
+    block.style.margin='10px 0';
+    const match=bcMatchSchedule(report, scheduleItems);
+    block.append(bcEl('p', (report.parsed&&report.parsed.inspection_type||'Inspection')+' · '+(report.parsed&&report.parsed.inspection_date||'')));
+    const select=bcEl('select');
+    select.setAttribute('aria-label','Schedule item');
+    const skip=bcEl('option','Skip');
+    skip.value='';
+    select.append(skip);
+    const addOption=bcEl('option','Add new calendar item');
+    addOption.value='__add__';
+    select.append(addOption);
+    bcSortItems((scheduleItems||[]).filter(item=>String(item.lot_id)===String(report.lot_id)&&!bcIsRightChoiceItem(item))).forEach(item=>{
+      const option=bcEl('option', bcItemLabel(item));
+      option.value=String(item.id);
+      select.append(option);
+    });
+    select.value=match.status==='unique'&&match.item?String(match.item.id):(match.status==='none'?'__add__':'');
+    select.onchange=()=>{ choices[report.email_id]=select.value; };
+    choices[report.email_id]=select.value;
+    block.append(select);
+    list.append(block);
+  });
+  const actions=bcEl('div', null, 'actions');
+  actions.append(bcButton('Apply updates', ()=>{
+    const writing=approved.filter(report=>choices[report.email_id]);
+    if(!writing.length){
+      bcShowNote(panel, 'Nothing to write. Choose a schedule item or cancel.', 'rc-error');
+      return;
+    }
+    bcAsk(panel, 'Apply '+writing.length+' schedule update'+(writing.length===1?'':'s')+'? Nothing has been written yet.', 'Apply updates', async ()=>{
+      const notes=[];
+      for(const report of approved){
+        const value=choices[report.email_id];
+        if(!value) continue;
+        try{
+          if(value==='__add__'){
+            await bcInsertCalendarItem(report, bcReportDay(report), 'result');
+            notes.push('Added '+bcCalendarName(report)+' to the calendar.');
+          }else{
+            const item=(scheduleItems||[]).find(row=>String(row.id)===String(value));
+            if(!item) throw new Error('Choose a schedule item.');
+            const result=await bcApplyMatch(report, item);
+            notes.push(result.message);
+            if(!result.ok) break;
+          }
+        }catch(error){
+          notes.push('Schedule sync failed: '+(error&&error.message?error.message:'unknown error'));
+          break;
+        }
+      }
+      bcNotice=notes.join(' ')||'No schedule items were changed.';
+      bcOpen(ctx.sid, ctx.lotId);
+    });
+  }, 'primary'));
+  actions.append(bcButton('Cancel', ()=>panel.remove()));
+  panel.append(actions);
+  parent.append(panel);
+}
+function bcMountUnmatched(parent, reports, ctx){
+  if(!isBowenBuilderAdmin()) return;
+  const unmatched=(reports||[]).filter(report=>!report.lot_id);
+  const section=bcEl('section', null, 'card');
+  section.append(bcEl('h3','Unmatched inspections'));
+  if(!unmatched.length){
+    section.append(bcEl('p','No unmatched inspections.','muted'));
+    parent.append(section);
+    return;
+  }
+  section.append(bcEl('p','These inspections have no lot, so they cannot be approved yet. Assign one Goldfinch Farms lot.','muted'));
+  const goldfinch=subdivisions.find(row=>String(row.name||'').trim().toLowerCase()==='goldfinch farms');
+  const goldfinchLots=lots.filter(lot=>goldfinch&&String(lot.subdivision_id)===String(goldfinch.id)).slice().sort((a, b)=>String(a.lot_name||'').localeCompare(String(b.lot_name||''), undefined, {numeric:true}));
+  unmatched.forEach(report=>{
+    const block=bcEl('div');
+    block.style.margin='10px 0';
+    const label=[report.parsed&&report.parsed.inspection_number, report.parsed&&report.parsed.inspection_type, report.parsed&&report.parsed.status].filter(Boolean).join(' · ');
+    block.append(bcEl('p', label||report.subject||'Inspection'));
+    if(report.parsed&&report.parsed.match_method==='parcel_fallback'){
+      block.append(bcEl('p','Parcel number fallback did not choose a lot.','muted'));
+    }
+    const select=bcEl('select');
+    select.setAttribute('aria-label','Goldfinch lot');
+    const placeholder=bcEl('option','Choose a Goldfinch lot');
+    placeholder.value='';
+    select.append(placeholder);
+    goldfinchLots.forEach(lot=>{
+      const option=bcEl('option', (lot.lot_name||'Lot')+(lot.address?' · '+lot.address:''));
+      option.value=String(lot.id);
+      select.append(option);
+    });
+    block.append(select);
+    block.append(bcButton('Assign lot', ()=>{
+      if(!select.value){
+        bcShowNote(block, 'Choose a Goldfinch lot.', 'rc-error');
+        return;
+      }
+      bcAsk(block, 'Assign this inspection to the selected Goldfinch lot?', 'Assign lot', async ()=>{
+        const result=await db.rpc('barrow_assign_lot', {p_email_id:report.email_id, p_lot_id:select.value});
+        if(result.error){
+          bcShowNote(block, result.error.message||'Inspection was not assigned.', 'rc-error');
+          return;
+        }
+        bcNotice='Inspection assigned. It stays pending until you approve it.';
+        bcOpen(ctx.sid, ctx.lotId);
+      });
+    }, 'primary'));
+    section.append(block);
+  });
+  parent.append(section);
+}
+function bcRenderBoard(ctx){
+  const reports=ctx.reports||[];
+  const schedule=ctx.schedule||[];
+  const viewLots=ctx.viewLots||[];
+  const lists=viewLots.map(lot=>reports.filter(report=>String(report.lot_id)===String(lot.id)));
+  const openCount=lists.filter(bcNeedsReinspection).length;
+  const summary=openCount
+    ? openCount+' '+(openCount===1?'lot still needs reinspection':'lots still need reinspection')
+    : 'No lots currently need reinspection';
+  bcDialog.append(bcEl('p', viewLots.length+' lots · '+summary, 'muted'));
+  const filters=bcEl('div', null, 'rc-chips');
+  BC_FILTERS.forEach(label=>{
+    const chip=bcEl('button', label, 'rc-chip');
+    chip.type='button';
+    chip.setAttribute('aria-pressed', bcFilter===label?'true':'false');
+    chip.onclick=()=>{ bcFilter=label; bcOpen(ctx.sid, ctx.lotId); };
+    filters.append(chip);
+  });
+  if(isBowenBuilderAdmin()){
+    const resync=bcEl('button', 'Re-sync', 'rc-chip');
+    resync.type='button';
+    resync.onclick=()=>bcMountResync(bcDialog, reports, schedule, ctx);
+    filters.append(resync);
+  }
+  bcDialog.append(filters);
+  const root=bcEl('div');
+  bcDialog.append(root);
+  const ranked=viewLots.map((lot, index)=>({lot:lot, list:lists[index]})).sort((a, b)=>{
+    const rank=(bcNeedsReinspection(a.list)?0:1)-(bcNeedsReinspection(b.list)?0:1);
+    if(rank) return rank;
+    return String(a.lot.lot_name||'').localeCompare(String(b.lot.lot_name||''), undefined, {numeric:true});
+  });
+  let shown=0;
+  ranked.forEach(entry=>{
+    if(!bcLotVisible(entry.list, bcFilter)) return;
+    if(!entry.list.length&&bcFilter!=='All') return;
+    shown+=1;
+    const group=bcEl('section', null, 'rc-lot');
+    const head=bcEl('div', null, 'rc-lot-head');
+    head.append(bcEl('h3', entry.lot.lot_name||'Lot'));
+    const pills=bcEl('div', null, 'rc-lot-pills');
+    const latest=bcLatestByType(entry.list);
+    Object.keys(latest).forEach(key=>{
+      const report=latest[key];
+      const pill=bcPill(report, entry.list);
+      const typeName=report.parsed&&report.parsed.inspection_type||'Inspection';
+      pills.append(bcEl('span', typeName+' '+pill.text, pill.className));
+    });
+    if(!Object.keys(latest).length) pills.append(bcEl('span', 'No inspection', 'rc-pill rc-pill-none'));
+    head.append(pills);
+    group.append(head);
+    if(bcNeedsReinspection(entry.list)) group.append(bcEl('p', 'This lot still needs reinspection.', 'rc-foot rc-foot-bad'));
+    entry.list.slice().sort(bcCompareReports).forEach(report=>{
+      group.append(bcReportCard(report, entry.lot, entry.list, schedule, ctx));
+    });
+    if(!entry.list.length) group.append(bcEl('p','No Barrow County inspections for this lot.','muted'));
+    root.append(group);
+  });
+  if(!shown) root.append(bcEl('p','No Barrow County inspections match this filter.','muted'));
+  bcMountUnmatched(bcDialog, reports, ctx);
+}
+async function bcOpen(sid, lotId){
+  if(!bcAllowed(sid)) return;
+  const token=++bcGeneration;
+  bcDialog.replaceChildren();
+  const head=bcEl('div', null, 'dialog-head');
+  head.append(bcEl('h2','Barrow County'));
+  const close=bcEl('button','×','xbtn');
+  close.type='button';
+  close.setAttribute('aria-label','Close');
+  close.onclick=bcClose;
+  head.append(close);
+  bcDialog.append(head);
+  if(bcNotice){
+    bcDialog.append(bcEl('p', bcNotice, 'notice'));
+    bcNotice='';
+  }
+  const loading=bcEl('p','Loading…','muted');
+  bcDialog.append(loading);
+  if(!bcDialog.open) bcDialog.showModal();
+  try{
+    const viewLots=lots.filter(lot=>String(lot.subdivision_id)===String(sid)&&(!lotId||String(lot.id)===String(lotId)));
+    const ids=viewLots.map(lot=>lot.id);
+    const reports=await bcFetchReports(ids);
+    if(!bcStillOpen(token, sid)) return;
+    const schedule=await bcFetchSchedule(ids);
+    if(!bcStillOpen(token, sid)) return;
+    loading.remove();
+    bcRenderBoard({sid:sid, lotId:lotId, viewLots:viewLots, reports:reports, schedule:schedule});
+  }catch(error){
+    if(!bcStillOpen(token, sid)) return;
+    loading.remove();
+    bcDialog.append(bcEl('p','Unable to load inspections: '+(error&&error.message?error.message:'unknown error'),'rc-error'));
+  }
+}
+function bcRefresh(){
+  [['bc-sub-button', currentSubdivision, null], ['bc-lot-button', lots.find(lot=>lot.id===currentLot)?.subdivision_id, currentLot]].forEach(entry=>{
+    const node=document.getElementById(entry[0]);
+    if(!node) return;
+    const visible=bcAllowed(entry[1]);
+    node.classList.toggle('hidden', !visible);
+    node.onclick=visible?()=>bcOpen(entry[1], entry[2]):null;
+  });
+}
+function bcRenderSample(){
+  const lot={
+    id:'sample-1044',
+    lot_name:'Lot 73',
+    address:'1044 Goldfinch Trl, Winder, GA 30680',
+    permit_url:'https://barrowcountyga-energovweb.tylerhost.net/apps/selfservice',
+    subdivision_id:'sample-goldfinch'
+  };
+  const plumbing={
+    email_id:'sample-pass',
+    lot_id:lot.id,
+    review_status:'approved',
+    duplicate_status:'unique',
+    received_at:'2026-12-10T18:00:00Z',
+    worksheet_files:[{path:'sample/passed.pdf', filename:'INSPECTION WORKSHEET (INSP-011362-2026) FOR BARROW COUNTY.pdf'}],
+    parsed:{
+      inspection_number:'INSP-011362-2026',
+      case_number:'RESBLDG0626-00949',
+      inspection_type:'Rough Plumbing',
+      inspection_date:'12/10/2026',
+      status:'Passed',
+      result:'passed',
+      follow_up:false,
+      inspector:'BV Inspector1',
+      job_address:'1044 Goldfinch Trl, Winder, GA 30680',
+      checklist:[{item:'General Comments', result:'Pass', comments:'All prior deficiencies have been corrected / Roof boots installed'}],
+      contacts:[{role:'Applicant', name:'Teresa Miller'}]
+    }
+  };
+  const hvac={
+    email_id:'sample-fail',
+    lot_id:lot.id,
+    review_status:'approved',
+    duplicate_status:'unique',
+    received_at:'2026-11-19T18:00:00Z',
+    worksheet_files:[{path:'sample/failed.pdf', filename:'INSPECTION WORKSHEET (INSP-010762-2026) FOR BARROW COUNTY.pdf'}],
+    parsed:{
+      inspection_number:'INSP-010762-2026',
+      case_number:'RESBLDG0626-00949',
+      inspection_type:'Rough HVAC',
+      inspection_date:'11/19/2026',
+      status:'Re-inspection required',
+      result:'failed',
+      needs_reinspection:true,
+      inspector:'BV Inspector1',
+      job_address:'1044 Goldfinch Trl, Winder, GA 30680',
+      checklist:[{
+        item:'General Comments - Checklist item used to track general comments, not specific to any other checklist item',
+        result:'Fail',
+        comments:'Duct is not connected to the exhaust fan in the secondary full bathroom downstairs'
+      }],
+      contacts:[{role:'Contractor', name:'Bowen & Bowen Home Builders / Nick Scugoza'}]
+    }
+  };
+  const list=[plumbing, hvac];
+  const ctx={sid:'sample-goldfinch', lotId:lot.id};
+  bcDialog.replaceChildren();
+  const head=bcEl('div', null, 'dialog-head');
+  head.append(bcEl('h2','Barrow County'));
+  const close=bcEl('button','×','xbtn');
+  close.type='button';
+  close.setAttribute('aria-label','Close');
+  close.onclick=bcClose;
+  head.append(close);
+  bcDialog.append(head);
+  bcDialog.append(bcEl('p', 'Lot 73 still needs reinspection. Rough Plumbing Passed. Rough HVAC Failed · Needs reinspection.', 'muted'));
+  bcDialog.append(bcReportCard(plumbing, lot, list, [], ctx));
+  bcDialog.append(bcReportCard(hvac, lot, list, [], ctx));
+  if(!bcDialog.open) bcDialog.showModal();
+}
+window.bcCalendarBadge=bcCalendarBadge;
+window.bbBarrowRefresh=()=>{
+  try{ bcRefresh(); }
+  catch(error){ console.warn('Barrow County refresh failed', error); }
+};
+db.auth.onAuthStateChange(event=>{
+  if(event==='SIGNED_OUT'){
+    bcGeneration+=1;
+    if(bcDialog.open) bcDialog.close();
+    bcDialog.replaceChildren();
+    ['bc-sub-button','bc-lot-button'].forEach(id=>{
+      const node=document.getElementById(id);
+      if(node) node.classList.add('hidden');
+    });
+    return;
+  }
+  setTimeout(window.bbBarrowRefresh, 0);
+});
+bcDialog.addEventListener('close', ()=>{
+  bcGeneration+=1;
+  bcCloseLightbox();
+  bcDialog.replaceChildren();
+});
+window.bbBarrowRefresh();
+if(new URLSearchParams(location.search).get('barrowSample')==='1') bcRenderSample();
+})();
+/* BARROW_MODULE_END */
+} catch(error) { console.warn("Barrow County initialization failed", error); }
 })();
 
 
@@ -23353,7 +24388,7 @@ window.bbRightChoiceRefresh();
 </script>
 
 <div id="bbBuildVersion" class="bb-build-version">
-  BowenBuilder 7.0</div>
+  BowenBuilder 7.1</div>
 
 
 
