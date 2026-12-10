@@ -102,6 +102,10 @@ const api = load([
   'bcTypeKey',
   'bcTypesMatch',
   'bcReportTime',
+  'bcSerial',
+  'bcReceived',
+  'bcCounts',
+  'bcOnOrAfter',
   'bcReportDay',
   'bcItemDay',
   'bcDayDistance',
@@ -152,11 +156,11 @@ function report(fields) {
 const passed = parseBarrowEmail({ subject: SUBJECT, body: PASSED_BODY, worksheet: PASSED_SHEET });
 const failed = parseBarrowEmail({ subject: SUBJECT, body: FAILED_BODY, worksheet: FAILED_SHEET });
 
-test('version labels are 7.3', () => {
-  assert.match(html, /<meta name="bowenbuilder-version" content="7\.3">/);
-  assert.match(html, /const BOWENBUILDER_VERSION='7\.3'/);
-  assert.match(html, /id="bbBuildVersion"[^>]*>\s*BowenBuilder 7\.3\s*</);
-  assert.match(worker, /const VERSION = '7\.3'/);
+test('version labels are 7.4', () => {
+  assert.match(html, /<meta name="bowenbuilder-version" content="7\.4">/);
+  assert.match(html, /const BOWENBUILDER_VERSION='7\.4'/);
+  assert.match(html, /id="bbBuildVersion"[^>]*>\s*BowenBuilder 7\.4\s*</);
+  assert.match(worker, /const VERSION = '7\.4'/);
   assert.match(worker, /bowenbuilder-\$\{VERSION\}/);
 });
 
@@ -333,7 +337,7 @@ test('a later Passed clears only the same inspection type on the same lot', () =
   const hvacPass = report({ email_id: 'hvac-pass', lot_id: lot, type: 'Rough HVAC', date: '12/20/2026', result: 'passed', status: 'Passed', received_at: '2026-12-20T18:00:00Z' });
   const pendingPass = report({ email_id: 'hvac-pending', lot_id: lot, type: 'Rough HVAC', date: '12/21/2026', result: 'passed', review_status: 'pending' });
   assert.equal(api.bcLaterPassed(hvacFail, [hvacFail, plumbingPass]), false);
-  assert.equal(api.bcLaterPassed(hvacFail, [hvacFail, plumbingPass, pendingPass]), false);
+  assert.equal(api.bcLaterPassed(hvacFail, [hvacFail, plumbingPass, pendingPass]), true);
   assert.equal(api.bcLaterPassed(hvacFail, [hvacFail, plumbingPass, hvacPass]), true);
   assert.equal(api.bcOutcome(hvacFail, [hvacFail, plumbingPass]), 'failed');
   assert.equal(api.bcOutcome(hvacFail, [hvacFail, hvacPass]), 'cleared');

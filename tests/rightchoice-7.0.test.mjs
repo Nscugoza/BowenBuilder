@@ -46,6 +46,10 @@ const api = load([
   'rcReportType',
   'rcReportIsReinspection',
   'rcReportTime',
+  'rcSerial',
+  'rcReceived',
+  'rcCounts',
+  'rcOnOrAfter',
   'rcReportDay',
   'rcItemDay',
   'rcDayDistance',
@@ -102,21 +106,23 @@ function report(fields) {
       inspection_type: fields.type,
       reinspection: fields.reinspection === true,
       report_date: fields.date,
-      result: fields.result
+      result: fields.result,
+      reference: fields.reference || '',
+      inspection_number: fields.inspection_number || ''
     }
   };
 }
 
-test('release labels, the service worker, and the AI assistant note are 7.3', () => {
-  assert.match(html, /<meta name="bowenbuilder-version" content="7\.3">/);
-  assert.match(html, /const BOWENBUILDER_VERSION='7\.3'/);
-  assert.match(html, /id="bbBuildVersion"[^>]*>\s*BowenBuilder 7\.3\s*</);
-  assert.match(worker, /const VERSION = '7\.3'/);
+test('release labels, the service worker, and the AI assistant note are 7.4', () => {
+  assert.match(html, /<meta name="bowenbuilder-version" content="7\.4">/);
+  assert.match(html, /const BOWENBUILDER_VERSION='7\.4'/);
+  assert.match(html, /id="bbBuildVersion"[^>]*>\s*BowenBuilder 7\.4\s*</);
+  assert.match(worker, /const VERSION = '7\.4'/);
   assert.match(worker, /bowenbuilder-\$\{VERSION\}/);
   assert.match(html, /PR #10/);
-  assert.match(html, /7\.3/);
+  assert.match(html, /7\.4/);
   assert.match(worker, /PR #10/);
-  assert.match(worker, /7\.3/);
+  assert.match(worker, /7\.4/);
   assert.doesNotMatch(html, /bowenbuilder-version" content="6\.9/);
   assert.doesNotMatch(worker, /const VERSION = '6\.9/);
 });
@@ -248,7 +254,7 @@ test('each lot has a Pre-Insulation status and a Final status, and counts ignore
   assert.equal(api.rcTypeStatus([olderFail, newerGo, flagged], 'pre-insulation'), 'Passed (GO)');
   assert.equal(api.rcTypeStatus([olderFail, flagged], 'pre-insulation'), 'Needs reinspection');
   assert.equal(api.rcTypeStatus([finalFail], 'final'), 'Needs reinspection');
-  assert.equal(api.rcTypeStatus([finalFail, pending], 'final'), 'Waiting for review');
+  assert.equal(api.rcTypeStatus([finalFail, pending], 'final'), 'Passed (GO)');
   assert.equal(api.rcTypeStatus([conflict], 'pre-insulation'), 'No report');
   assert.equal(api.rcTypeStatus([newerGo], 'final'), 'No report');
 
