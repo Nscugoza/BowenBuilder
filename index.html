@@ -5,7 +5,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="bowenbuilder-version" content="7.6">
+<meta name="bowenbuilder-version" content="7.7">
 <meta name="theme-color" content="#0b2f57">
 <script>
 (function(){
@@ -34,7 +34,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="BowenBuilder">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
 <link rel="icon" href="/icons/icon-192.png" type="image/png">
 
 <meta charset="utf-8">
@@ -151,6 +151,13 @@ button{cursor:pointer}
   font-size:18px;
   box-shadow:0 10px 24px rgba(13,49,90,.22);
 }
+.brand-logo{
+  display:block;
+  object-fit:cover;
+  padding:0;
+  background:transparent;
+  box-shadow:none;
+}
 .brand h1{margin:0;font-size:29px;color:var(--ink);font-weight:850}
 .brand p{margin:4px 0 0;color:var(--muted);font-size:14px}
 label{
@@ -223,9 +230,26 @@ textarea{resize:vertical}
   flex-wrap:wrap;
   box-shadow:0 7px 26px rgba(9,42,78,.18);
 }
+.topbar-brand{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-width:0;
+  flex:1 1 auto;
+}
+.topbar-logo{
+  width:44px;
+  height:44px;
+  flex:0 0 44px;
+  border-radius:12px;
+  object-fit:cover;
+  display:block;
+}
+.topbar-brand > div{min-width:0}
 .topbar h1{margin:0;font-size:24px;font-weight:850}
-.topbar small{opacity:.78}
-.top-actions{display:flex;gap:8px}
+.topbar small{display:block;opacity:.78;line-height:1.2}
+.top-actions{display:flex;gap:8px;flex:0 0 auto}
+.top-actions button{white-space:nowrap}
 .top-actions button{
   background:var(--topbar-btn-bg);
   color:var(--topbar-fg);
@@ -345,6 +369,28 @@ main{max-width:1240px;margin:0 auto;padding:26px}
   border-radius:24px;
   background:linear-gradient(145deg,#eaf2fb,#f7faff);
   transform:rotate(18deg);
+}
+.sub-card-photo{
+  background-color:#102033;
+  background-size:cover;
+  background-position:center;
+  color:#fff;
+}
+.sub-card-photo > *{position:relative;z-index:1}
+.sub-card-photo .pill{background:rgba(255,255,255,.2);color:#fff}
+.sub-card-photo h3,
+.sub-card-photo .muted,
+.sub-card-photo .outstanding-counts{color:#fff}
+.sub-card-photo:after{opacity:.28}
+.admin-photo-row{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--border)}
+.admin-photo-thumb{width:72px;height:48px;object-fit:cover;border-radius:10px;background:#e7eef6;flex:0 0 auto}
+.admin-photo-empty{border:1px solid var(--border)}
+.admin-photo-name{font-weight:800;flex:1;min-width:0}
+.admin-photo-actions{display:flex;gap:8px;flex-wrap:wrap}
+.admin-photo-upload{position:relative;display:inline-flex;align-items:center;cursor:pointer}
+.admin-photo-upload input{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:700px){
+  .admin-photo-row{align-items:flex-start;flex-wrap:wrap}
 }
 .add-card{
   border:2px dashed #aebdcd;
@@ -747,7 +793,8 @@ body.bc-lightbox-open{overflow:hidden}
 }
 @media(max-width:700px){
   main{padding:17px}
-  .topbar{padding:16px 17px}
+  .topbar{padding:16px 17px;flex-wrap:nowrap;align-items:center}
+  .topbar h1{font-size:20px}
   .tabs{padding:9px 14px;flex-wrap:wrap;overflow:visible}
   .two{grid-template-columns:1fr}
   .schedule-card{grid-template-columns:1fr}
@@ -4727,7 +4774,7 @@ html[data-theme="dark"] .settings-toggle input:checked{background:#2f6fbc}
 
 <section id="login" class="login">
   <form id="loginForm" class="login-card">
-    <div class="brand"><div class="brand-mark">BB</div><div><h1>BowenBuilder</h1><p>Bowen & Bowen Homebuilders</p></div></div>
+    <div class="brand"><img class="brand-mark brand-logo" src="/assets/bowenbuilder-logo-192.png" width="58" height="58" alt="BowenBuilder"><div><h1>BowenBuilder</h1><p>Bowen & Bowen Homebuilders</p></div></div>
     
     
     
@@ -4840,7 +4887,7 @@ html[data-theme="dark"] .settings-toggle input:checked{background:#2f6fbc}
   </div>
 </div>
   <header class="topbar">
-    <div><h1>BowenBuilder</h1><small>Bowen & Bowen Homebuilders</small></div>
+    <div class="topbar-brand"><img class="topbar-logo" src="/assets/bowenbuilder-logo-192.png" width="44" height="44" alt="BowenBuilder"><div><h1>BowenBuilder</h1><small>Bowen & Bowen Homebuilders</small></div></div>
     <div class="top-actions"><button id="logout" type="button">Sign out</button></div>
   </header>
   <nav class="tabs">
@@ -5209,6 +5256,7 @@ html[data-theme="dark"] .settings-toggle input:checked{background:#2f6fbc}
         <button id="adminOnlineTab" class="admin-inner-tab" type="button">Online Now</button>
         <button id="adminGuestFilesTab" class="admin-inner-tab" type="button">Portal Access</button>
         <button id="adminActivityLogTab" class="admin-inner-tab" type="button">Activity Log</button>
+        <button id="adminPhotosTab" class="admin-inner-tab" type="button">Subdivision Photos</button>
       </div>
 
       <div id="adminContactsPanel">
@@ -5550,6 +5598,15 @@ html[data-theme="dark"] .settings-toggle input:checked{background:#2f6fbc}
         </div>
         <div id="adminActivitySummary" class="muted" style="margin:10px 0"></div>
         <div id="adminActivityLogList" class="admin-activity-log-list"></div>
+      </div>
+
+      <div id="adminPhotosPanel" class="hidden">
+        <div class="card admin-note">
+          <strong>Subdivision Photos</strong>
+          <div class="muted" style="margin-top:5px">A photo becomes the cover of that subdivision card. Use the phone camera or the photo library. The picture is resized before it is saved.</div>
+        </div>
+        <div id="adminPhotoNotice" class="notice hidden" style="margin:12px 0"></div>
+        <div id="adminPhotoList"></div>
       </div>
     </section>
 
@@ -6264,9 +6321,9 @@ const $=id=>document.getElementById(id);
 // labels identical: this constant, the bowenbuilder-version meta tag, and
 // the bbBuildVersion footer. Open tabs compare this constant with the
 // deployed meta tag.
-// 7.6 describes outstanding items by count and by the lots they cover.
+// 7.7 adds subdivision card photos from the Admin panel.
 // The on-hold AI assistant PR #10 was labeled 6.7 and will rebump these labels when it merges.
-const BOWENBUILDER_VERSION='7.6';
+const BOWENBUILDER_VERSION='7.7';
 installBowenThemeControls();
 
 function outstandingItemStatus(item){
@@ -12971,6 +13028,87 @@ function startAdminActivityLogTimer(){
 }
 function stopAdminActivityLogTimer(){if(adminActivityLogTimer){clearInterval(adminActivityLogTimer);adminActivityLogTimer=null;}}
 
+const SUBDIVISION_PHOTO_SETUP_NOTE='Photo storage is not set up yet.';
+const subdivisionPhotoUrls=new Map();
+let subdivisionPhotoSigning=false;
+function subdivisionPhotoStorageMissing(error){
+  const message=String(error&&(error.message||error)||'').toLowerCase();
+  if(!message) return false;
+  return message.includes('photo_path')||message.includes('schema cache')||message.includes('subdivision-photos')||message.includes('bucket');
+}
+function subdivisionPhotoObjectName(subdivisionId, fileId){
+  return String(subdivisionId)+'/'+String(fileId)+'.jpg';
+}
+function subdivisionPhotoCss(photoUrl){
+  const safe=String(photoUrl||'').replace(/["'\\\n\r]/g,'');
+  return 'linear-gradient(180deg,rgba(12,24,40,.42),rgba(8,18,32,.78)),url("'+safe+'")';
+}
+function subdivisionCardHtml(subdivision, lotCount, countText, photoUrl){
+  const photo=String(photoUrl||'');
+  const photoClass=photo?' sub-card-photo':'';
+  const style=photo?' style="background-image:'+esc(subdivisionPhotoCss(photo))+'"':'';
+  const counts=countText?`<div class="outstanding-counts">${esc(countText)}</div>`:'';
+  return `<button class="card click-card sub-card${photoClass}" type="button" data-sub="${esc(subdivision&&subdivision.id)}"${style}><div><span class="pill">Subdivision</span><h3>${esc(subdivision&&subdivision.name)}</h3></div><div><div class="muted">${Number(lotCount)||0} lots</div>${counts}</div></button>`;
+}
+function subdivisionPhotoAdminRow(subdivision, thumbUrl){
+  const has=!!(subdivision&&subdivision.photo_path);
+  const thumb=thumbUrl
+    ?`<img class="admin-photo-thumb" src="${esc(thumbUrl)}" alt="">`
+    :'<div class="admin-photo-thumb admin-photo-empty" aria-hidden="true"></div>';
+  const remove=has?`<button type="button" class="secondary" data-subdivision-photo-remove="${esc(subdivision.id)}">Remove</button>`:'';
+  return `<div class="admin-photo-row">${thumb}<div class="admin-photo-name">${esc(subdivision&&subdivision.name)}</div><div class="admin-photo-actions"><label class="secondary admin-photo-upload">${has?'Change':'Upload'}<input type="file" accept="image/*" data-subdivision-photo-file="${esc(subdivision&&subdivision.id)}"></label>${remove}</div></div>`;
+}
+function subdivisionPhotoBlob(file){
+  const maxWidth=1600;
+  return new Promise((resolve,reject)=>{
+    const url=URL.createObjectURL(file);
+    const image=new Image();
+    image.onload=()=>{
+      const width=image.naturalWidth||image.width;
+      const height=image.naturalHeight||image.height;
+      URL.revokeObjectURL(url);
+      if(!width||!height){ reject(new Error('Could not read that photo.')); return; }
+      const targetWidth=Math.min(width, maxWidth);
+      const targetHeight=Math.max(1, Math.round(height*(targetWidth/width)));
+      const canvas=document.createElement('canvas');
+      canvas.width=targetWidth;
+      canvas.height=targetHeight;
+      const ctx=canvas.getContext('2d');
+      if(!ctx){ reject(new Error('Could not prepare that photo.')); return; }
+      ctx.drawImage(image,0,0,targetWidth,targetHeight);
+      canvas.toBlob(blob=>{
+        if(!blob) reject(new Error('Could not prepare that photo.'));
+        else resolve(blob);
+      },'image/jpeg',0.8);
+    };
+    image.onerror=()=>{
+      URL.revokeObjectURL(url);
+      reject(new Error('Could not read that photo. Choose a JPEG or PNG.'));
+    };
+    image.src=url;
+  });
+}
+async function signSubdivisionPhotoUrls(rows){
+  const paths=[...new Set((rows||[]).map(row=>String(row&&row.photo_path||'')).filter(Boolean))];
+  const missing=paths.filter(path=>!subdivisionPhotoUrls.has(path));
+  if(!missing.length||subdivisionPhotoSigning) return false;
+  subdivisionPhotoSigning=true;
+  let changed=false;
+  try{
+    await Promise.all(missing.map(async path=>{
+      try{
+        const {data,error}=await db.storage.from('subdivision-photos').createSignedUrl(path,3600);
+        if(error||!data||!data.signedUrl) subdivisionPhotoUrls.set(path,'');
+        else { subdivisionPhotoUrls.set(path,data.signedUrl); changed=true; }
+      }catch(error){
+        subdivisionPhotoUrls.set(path,'');
+      }
+    }));
+  }finally{
+    subdivisionPhotoSigning=false;
+  }
+  return changed;
+}
 function showSubs(){
  bbNoteLeftTracker();
  setTimeout(()=>updateAppPresenceLocation(),0);
@@ -12984,9 +13122,13 @@ function showSubs(){
    const subItems=outstandingItems.filter(p=>lotIds.includes(p.lot_id));
    const counts=outstandingCounts(subItems);
    const countText=outstandingCountText(counts, outstandingOpenLots(subItems));
-   return `<button class="card click-card sub-card" data-sub="${s.id}"><div><span class="pill">Subdivision</span><h3>${esc(s.name)}</h3></div><div><div class="muted">${lots.filter(l=>l.subdivision_id===s.id).length} lots</div>${countText?`<div class="outstanding-counts">${esc(countText)}</div>`:''}</div></button>`;
+   const photoUrl=s.photo_path?subdivisionPhotoUrls.get(s.photo_path)||'':'';
+   return subdivisionCardHtml(s, lots.filter(l=>l.subdivision_id===s.id).length, countText, photoUrl);
  }).join('');
  document.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>{currentSubdivision=b.dataset.sub;subdivisionViewMode='lots';showLots()});
+ signSubdivisionPhotoUrls(subdivisions).then(changed=>{
+   if(changed && !$('subdivisionsView').classList.contains('hidden')) showSubs();
+ }).catch(()=>{});
 }
 function subdivisionLocalDateKey(date){
  const d=new Date(date);
@@ -17705,7 +17847,7 @@ async function showAdminView(){
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.view==='admin'));
   logBowenActivity('view_admin',{label:'Opened Admin',screen:'Admin'});
   $('heroTitle').textContent='Admin';
-  $('heroSub').textContent='Manage BowenBuilder contacts, permissions, Portal access, and activity.';
+  $('heroSub').textContent='Manage BowenBuilder contacts, permissions, Portal access, activity, and subdivision photos.';
   updateHeroSiteMap(null);
   showAdminPanel(activeAdminPanel);
 }
@@ -18153,6 +18295,126 @@ async function revokeGuestAccess(inviteId){
   await loadAdminGuestAccess();
 }
 
+function bindSubdivisionPhotoAdmin(){
+  const list=$('adminPhotoList');
+  if(!list||list.dataset.bound==='1') return;
+  list.dataset.bound='1';
+  list.addEventListener('change',event=>{
+    const input=event.target;
+    if(!input||!input.dataset||!input.dataset.subdivisionPhotoFile) return;
+    const file=input.files&&input.files[0];
+    input.value='';
+    if(file) uploadSubdivisionPhoto(input.dataset.subdivisionPhotoFile, file);
+  });
+  list.addEventListener('click',event=>{
+    const button=event.target.closest&&event.target.closest('[data-subdivision-photo-remove]');
+    if(!button) return;
+    removeSubdivisionPhoto(button.getAttribute('data-subdivision-photo-remove'));
+  });
+}
+function subdivisionPhotoNotice(message){
+  const notice=$('adminPhotoNotice');
+  if(!notice) return;
+  notice.textContent=message||'';
+  notice.classList.toggle('hidden',!message);
+}
+async function renderSubdivisionPhotoAdmin(){
+  const list=$('adminPhotoList');
+  if(!list) return;
+  bindSubdivisionPhotoAdmin();
+  if(!isBowenBuilderAdmin()){
+    list.innerHTML='';
+    return;
+  }
+  const probe=await db.from('subdivisions').select('id,name,photo_path').order('name');
+  let bucketError=null;
+  if(!probe.error){
+    const bucket=await db.storage.from('subdivision-photos').list('',{limit:1});
+    bucketError=bucket.error||null;
+  }
+  if(subdivisionPhotoStorageMissing(probe.error)||subdivisionPhotoStorageMissing(bucketError)){
+    subdivisionPhotoNotice('');
+    list.innerHTML=`<div class="card">${esc(SUBDIVISION_PHOTO_SETUP_NOTE)}</div>`;
+    return;
+  }
+  if(probe.error||bucketError){
+    list.innerHTML='';
+    subdivisionPhotoNotice((probe.error&&probe.error.message)||(bucketError&&bucketError.message)||'Photos could not be loaded.');
+    return;
+  }
+  const rows=probe.data||[];
+  rows.forEach(row=>{
+    const local=subdivisions.find(item=>String(item.id)===String(row.id));
+    if(local) local.photo_path=row.photo_path||null;
+  });
+  await signSubdivisionPhotoUrls(rows);
+  list.innerHTML=rows.length?rows.map(row=>subdivisionPhotoAdminRow(row, row.photo_path?subdivisionPhotoUrls.get(row.photo_path)||'':'')).join(''):'<div class="card muted">No subdivisions yet.</div>';
+}
+async function uploadSubdivisionPhoto(subdivisionId, file){
+  if(!isBowenBuilderAdmin()||!file) return;
+  subdivisionPhotoNotice('Preparing photo…');
+  const previous=subdivisions.find(item=>String(item.id)===String(subdivisionId));
+  const oldPath=previous&&previous.photo_path;
+  let objectName='';
+  try{
+    const blob=await subdivisionPhotoBlob(file);
+    const fileId=crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2);
+    objectName=subdivisionPhotoObjectName(subdivisionId, fileId);
+    const uploaded=await db.storage.from('subdivision-photos').upload(objectName, blob, {
+      cacheControl:'3600',
+      upsert:false,
+      contentType:'image/jpeg'
+    });
+    if(uploaded.error) throw uploaded.error;
+    const saved=await db.from('subdivisions').update({photo_path:objectName}).eq('id', subdivisionId);
+    if(saved.error){
+      await db.storage.from('subdivision-photos').remove([objectName]);
+      throw saved.error;
+    }
+    if(oldPath&&oldPath!==objectName){
+      await db.storage.from('subdivision-photos').remove([oldPath]);
+      subdivisionPhotoUrls.delete(oldPath);
+    }
+    if(previous) previous.photo_path=objectName;
+    subdivisionPhotoUrls.delete(objectName);
+    subdivisionPhotoNotice('');
+    await renderSubdivisionPhotoAdmin();
+    if(!$('subdivisionsView').classList.contains('hidden')) showSubs();
+  }catch(error){
+    if(subdivisionPhotoStorageMissing(error)){
+      subdivisionPhotoNotice('');
+      const list=$('adminPhotoList');
+      if(list) list.innerHTML=`<div class="card">${esc(SUBDIVISION_PHOTO_SETUP_NOTE)}</div>`;
+      return;
+    }
+    subdivisionPhotoNotice(error&&error.message?error.message:'The photo was not saved.');
+  }
+}
+async function removeSubdivisionPhoto(subdivisionId){
+  if(!isBowenBuilderAdmin()) return;
+  const previous=subdivisions.find(item=>String(item.id)===String(subdivisionId));
+  const oldPath=previous&&previous.photo_path;
+  if(!oldPath) return;
+  if(!confirm('Remove this subdivision photo?')) return;
+  try{
+    const saved=await db.from('subdivisions').update({photo_path:null}).eq('id', subdivisionId);
+    if(saved.error) throw saved.error;
+    await db.storage.from('subdivision-photos').remove([oldPath]);
+    subdivisionPhotoUrls.delete(oldPath);
+    if(previous) previous.photo_path=null;
+    subdivisionPhotoNotice('');
+    await renderSubdivisionPhotoAdmin();
+    if(!$('subdivisionsView').classList.contains('hidden')) showSubs();
+  }catch(error){
+    if(subdivisionPhotoStorageMissing(error)){
+      subdivisionPhotoNotice('');
+      const list=$('adminPhotoList');
+      if(list) list.innerHTML=`<div class="card">${esc(SUBDIVISION_PHOTO_SETUP_NOTE)}</div>`;
+      return;
+    }
+    subdivisionPhotoNotice(error&&error.message?error.message:'The photo was not removed.');
+  }
+}
 function showAdminPanel(panel='contacts'){
  activeAdminPanel=panel;
  const contacts=panel==='contacts',
@@ -18161,7 +18423,8 @@ function showAdminPanel(panel='contacts'){
        permissions=panel==='permissions',
        online=panel==='online',
        portalAccess=panel==='guest_files',
-       activity=panel==='activity';
+       activity=panel==='activity',
+       photos=panel==='photos';
 
  $('adminContactsPanel').classList.toggle('hidden',!contacts);
  $('adminScheduleEmailTemplatesPanel').classList.toggle('hidden',!emailTemplates);
@@ -18170,6 +18433,7 @@ function showAdminPanel(panel='contacts'){
  $('adminOnlinePanel').classList.toggle('hidden',!online);
  $('adminGuestFilesPanel').classList.toggle('hidden',!portalAccess);
  $('adminActivityLogPanel').classList.toggle('hidden',!activity);
+ $('adminPhotosPanel').classList.toggle('hidden',!photos);
 
  $('adminContactsTab').classList.toggle('active',contacts);
  $('adminScheduleEmailTemplatesTab').classList.toggle('active',emailTemplates);
@@ -18178,6 +18442,7 @@ function showAdminPanel(panel='contacts'){
  $('adminOnlineTab').classList.toggle('active',online);
  $('adminGuestFilesTab').classList.toggle('active',portalAccess);
  $('adminActivityLogTab').classList.toggle('active',activity);
+ $('adminPhotosTab').classList.toggle('active',photos);
 
  if(activity){
    loadAdminActivityLog({preservePosition:true,showLoading:true});
@@ -18190,6 +18455,7 @@ function showAdminPanel(panel='contacts'){
    else if(permissions)renderAdminUserPermissions();
    else if(online){syncAppPresenceState();loadAdminPresenceProfiles().then(()=>renderAdminOnlineUsers());}
    else if(portalAccess)showPortalAdminMode(portalAdminMode);
+   else if(photos)renderSubdivisionPhotoAdmin();
  }
  updateAppPresenceLocation();
 }
@@ -21227,6 +21493,7 @@ $('adminPermissionsTab').onclick=()=>showAdminPanel('permissions');
 $('adminOnlineTab').onclick=()=>showAdminPanel('online');
 $('adminGuestFilesTab').onclick=()=>showAdminPanel('guest_files');
 $('adminActivityLogTab').onclick=()=>showAdminPanel('activity');
+$('adminPhotosTab').onclick=()=>showAdminPanel('photos');
 
 $('portalAdminCompaniesBtn').onclick=()=>showPortalAdminMode('companies');
 $('portalAdminGuestLinksBtn').onclick=()=>showPortalAdminMode('guest_links');
@@ -25407,7 +25674,7 @@ if(new URLSearchParams(location.search).get('barrowSample')==='1') bcRenderSampl
 </script>
 
 <div id="bbBuildVersion" class="bb-build-version">
-  BowenBuilder 7.6</div>
+  BowenBuilder 7.7</div>
 
 
 
