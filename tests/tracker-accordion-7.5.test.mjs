@@ -92,11 +92,11 @@ function bcReport(fields) {
   };
 }
 
-test('version labels are 7.8', () => {
-  assert.match(html, /<meta name="bowenbuilder-version" content="7\.8">/);
-  assert.match(html, /const BOWENBUILDER_VERSION='7\.8'/);
-  assert.match(html, /id="bbBuildVersion"[^>]*>\s*BowenBuilder 7\.8\s*</);
-  assert.match(worker, /const VERSION = '7\.8'/);
+test('version labels are 7.9', () => {
+  assert.match(html, /<meta name="bowenbuilder-version" content="7\.9">/);
+  assert.match(html, /const BOWENBUILDER_VERSION='7\.9'/);
+  assert.match(html, /id="bbBuildVersion"[^>]*>\s*BowenBuilder 7\.9\s*</);
+  assert.match(worker, /const VERSION = '7\.9'/);
   assert.match(worker, /bowenbuilder-\$\{VERSION\}/);
 });
 
