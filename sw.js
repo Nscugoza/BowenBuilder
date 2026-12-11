@@ -1,9 +1,9 @@
 // BowenBuilder service worker. Keep VERSION identical to BOWENBUILDER_VERSION,
 // the bowenbuilder-version meta tag, and the bbBuildVersion footer.
-// 7.6 describes outstanding items by count and by the lots they cover.
+// 7.7 adds subdivision card photos from the Admin panel.
 // The on-hold AI assistant PR #10 was labeled 6.7 and will rebump this
 // VERSION (and the three labels in index.html) when it merges.
-const VERSION = '7.6';
+const VERSION = '7.7';
 const CACHE = `bowenbuilder-${VERSION}`;
 
 self.addEventListener('install', (event) => {
