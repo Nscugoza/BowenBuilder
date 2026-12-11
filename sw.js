@@ -1,9 +1,9 @@
 // BowenBuilder service worker. Keep VERSION identical to BOWENBUILDER_VERSION,
 // the bowenbuilder-version meta tag, and the bbBuildVersion footer.
-// 7.7 adds subdivision card photos from the Admin panel.
+// 7.8 puts frosted bubbles behind the text on photo subdivision cards.
 // The on-hold AI assistant PR #10 was labeled 6.7 and will rebump this
 // VERSION (and the three labels in index.html) when it merges.
-const VERSION = '7.7';
+const VERSION = '7.8';
 const CACHE = `bowenbuilder-${VERSION}`;
 
 self.addEventListener('install', (event) => {

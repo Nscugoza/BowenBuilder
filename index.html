@@ -5,7 +5,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="bowenbuilder-version" content="7.7">
+<meta name="bowenbuilder-version" content="7.8">
 <meta name="theme-color" content="#0b2f57">
 <script>
 (function(){
@@ -377,10 +377,31 @@ main{max-width:1240px;margin:0 auto;padding:26px}
   color:#fff;
 }
 .sub-card-photo > *{position:relative;z-index:1}
-.sub-card-photo .pill{background:rgba(255,255,255,.2);color:#fff}
-.sub-card-photo h3,
+.sub-card-stack{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.sub-card-bubble{
+  display:inline-block;
+  max-width:100%;
+  box-sizing:border-box;
+  padding:4px 10px;
+  border-radius:12px;
+  background:rgba(10,18,30,.5);
+  border:1px solid rgba(255,255,255,.28);
+  -webkit-backdrop-filter:blur(7px);
+  backdrop-filter:blur(7px);
+  overflow-wrap:anywhere;
+  vertical-align:top;
+}
+.sub-card-photo .pill{
+  background:rgba(10,18,30,.5);
+  color:#fff;
+  border:1px solid rgba(255,255,255,.28);
+  -webkit-backdrop-filter:blur(7px);
+  backdrop-filter:blur(7px);
+}
+.sub-card-photo h3{margin:0;color:#fff}
 .sub-card-photo .muted,
-.sub-card-photo .outstanding-counts{color:#fff}
+.sub-card-photo .outstanding-counts{margin:0;color:#fff}
+.sub-card-photo .outstanding-counts .sub-card-bubble{white-space:pre-line}
 .sub-card-photo:after{opacity:.28}
 .admin-photo-row{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--border)}
 .admin-photo-thumb{width:72px;height:48px;object-fit:cover;border-radius:10px;background:#e7eef6;flex:0 0 auto}
@@ -6321,9 +6342,9 @@ const $=id=>document.getElementById(id);
 // labels identical: this constant, the bowenbuilder-version meta tag, and
 // the bbBuildVersion footer. Open tabs compare this constant with the
 // deployed meta tag.
-// 7.7 adds subdivision card photos from the Admin panel.
+// 7.8 puts frosted bubbles behind the text on photo subdivision cards.
 // The on-hold AI assistant PR #10 was labeled 6.7 and will rebump these labels when it merges.
-const BOWENBUILDER_VERSION='7.7';
+const BOWENBUILDER_VERSION='7.8';
 installBowenThemeControls();
 
 function outstandingItemStatus(item){
@@ -13041,14 +13062,25 @@ function subdivisionPhotoObjectName(subdivisionId, fileId){
 }
 function subdivisionPhotoCss(photoUrl){
   const safe=String(photoUrl||'').replace(/["'\\\n\r]/g,'');
-  return 'linear-gradient(180deg,rgba(12,24,40,.42),rgba(8,18,32,.78)),url("'+safe+'")';
+  return 'linear-gradient(180deg,rgba(12,24,40,.18),rgba(8,18,32,.36)),url("'+safe+'")';
 }
 function subdivisionCardHtml(subdivision, lotCount, countText, photoUrl){
   const photo=String(photoUrl||'');
   const photoClass=photo?' sub-card-photo':'';
   const style=photo?' style="background-image:'+esc(subdivisionPhotoCss(photo))+'"':'';
-  const counts=countText?`<div class="outstanding-counts">${esc(countText)}</div>`:'';
-  return `<button class="card click-card sub-card${photoClass}" type="button" data-sub="${esc(subdivision&&subdivision.id)}"${style}><div><span class="pill">Subdivision</span><h3>${esc(subdivision&&subdivision.name)}</h3></div><div><div class="muted">${Number(lotCount)||0} lots</div>${counts}</div></button>`;
+  const name=esc(subdivision&&subdivision.name);
+  const lotsLabel=(Number(lotCount)||0)+' lots';
+  let top, bottom;
+  if(photo){
+    const counts=countText?`<div class="outstanding-counts"><span class="sub-card-bubble">${esc(countText)}</span></div>`:'';
+    top=`<div class="sub-card-stack"><span class="pill">Subdivision</span><h3><span class="sub-card-bubble">${name}</span></h3></div>`;
+    bottom=`<div class="sub-card-stack"><div class="muted"><span class="sub-card-bubble">${lotsLabel}</span></div>${counts}</div>`;
+  }else{
+    const counts=countText?`<div class="outstanding-counts">${esc(countText)}</div>`:'';
+    top=`<div><span class="pill">Subdivision</span><h3>${name}</h3></div>`;
+    bottom=`<div><div class="muted">${lotsLabel}</div>${counts}</div>`;
+  }
+  return `<button class="card click-card sub-card${photoClass}" type="button" data-sub="${esc(subdivision&&subdivision.id)}"${style}>${top}${bottom}</button>`;
 }
 function subdivisionPhotoAdminRow(subdivision, thumbUrl){
   const has=!!(subdivision&&subdivision.photo_path);
@@ -25674,7 +25706,7 @@ if(new URLSearchParams(location.search).get('barrowSample')==='1') bcRenderSampl
 </script>
 
 <div id="bbBuildVersion" class="bb-build-version">
-  BowenBuilder 7.7</div>
+  BowenBuilder 7.8</div>
 
 
 
