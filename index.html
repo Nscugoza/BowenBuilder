@@ -34,7 +34,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="BowenBuilder">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
 <link rel="icon" href="/icons/icon-192.png" type="image/png">
 
 <meta charset="utf-8">
@@ -151,6 +151,13 @@ button{cursor:pointer}
   font-size:18px;
   box-shadow:0 10px 24px rgba(13,49,90,.22);
 }
+.brand-logo{
+  display:block;
+  object-fit:cover;
+  padding:0;
+  background:transparent;
+  box-shadow:none;
+}
 .brand h1{margin:0;font-size:29px;color:var(--ink);font-weight:850}
 .brand p{margin:4px 0 0;color:var(--muted);font-size:14px}
 label{
@@ -223,9 +230,26 @@ textarea{resize:vertical}
   flex-wrap:wrap;
   box-shadow:0 7px 26px rgba(9,42,78,.18);
 }
+.topbar-brand{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-width:0;
+  flex:1 1 auto;
+}
+.topbar-logo{
+  width:44px;
+  height:44px;
+  flex:0 0 44px;
+  border-radius:12px;
+  object-fit:cover;
+  display:block;
+}
+.topbar-brand > div{min-width:0}
 .topbar h1{margin:0;font-size:24px;font-weight:850}
-.topbar small{opacity:.78}
-.top-actions{display:flex;gap:8px}
+.topbar small{display:block;opacity:.78;line-height:1.2}
+.top-actions{display:flex;gap:8px;flex:0 0 auto}
+.top-actions button{white-space:nowrap}
 .top-actions button{
   background:var(--topbar-btn-bg);
   color:var(--topbar-fg);
@@ -769,7 +793,8 @@ body.bc-lightbox-open{overflow:hidden}
 }
 @media(max-width:700px){
   main{padding:17px}
-  .topbar{padding:16px 17px}
+  .topbar{padding:16px 17px;flex-wrap:nowrap;align-items:center}
+  .topbar h1{font-size:20px}
   .tabs{padding:9px 14px;flex-wrap:wrap;overflow:visible}
   .two{grid-template-columns:1fr}
   .schedule-card{grid-template-columns:1fr}
@@ -4749,7 +4774,7 @@ html[data-theme="dark"] .settings-toggle input:checked{background:#2f6fbc}
 
 <section id="login" class="login">
   <form id="loginForm" class="login-card">
-    <div class="brand"><div class="brand-mark">BB</div><div><h1>BowenBuilder</h1><p>Bowen & Bowen Homebuilders</p></div></div>
+    <div class="brand"><img class="brand-mark brand-logo" src="/assets/bowenbuilder-logo-192.png" width="58" height="58" alt="BowenBuilder"><div><h1>BowenBuilder</h1><p>Bowen & Bowen Homebuilders</p></div></div>
     
     
     
@@ -4862,7 +4887,7 @@ html[data-theme="dark"] .settings-toggle input:checked{background:#2f6fbc}
   </div>
 </div>
   <header class="topbar">
-    <div><h1>BowenBuilder</h1><small>Bowen & Bowen Homebuilders</small></div>
+    <div class="topbar-brand"><img class="topbar-logo" src="/assets/bowenbuilder-logo-192.png" width="44" height="44" alt="BowenBuilder"><div><h1>BowenBuilder</h1><small>Bowen & Bowen Homebuilders</small></div></div>
     <div class="top-actions"><button id="logout" type="button">Sign out</button></div>
   </header>
   <nav class="tabs">
