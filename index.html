@@ -5,7 +5,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="bowenbuilder-version" content="7.9">
+<meta name="bowenbuilder-version" content="8.0">
 <meta name="theme-color" content="#020C20">
 <script>
 (function(){
@@ -108,7 +108,7 @@ button{cursor:pointer}
   min-height:100vh;
   display:grid;
   place-items:center;
-  padding:28px 18px;
+  padding:calc(28px + env(safe-area-inset-top, 0px)) calc(18px + env(safe-area-inset-right, 0px)) calc(28px + env(safe-area-inset-bottom, 0px)) calc(18px + env(safe-area-inset-left, 0px));
   position:relative;
   overflow:hidden;
   background:
@@ -226,7 +226,7 @@ textarea{resize:vertical}
 .topbar{
   background:var(--topbar-bg);
   color:var(--topbar-fg);
-  padding:18px 28px;
+  padding:calc(18px + env(safe-area-inset-top, 0px)) calc(28px + env(safe-area-inset-right, 0px)) 18px calc(28px + env(safe-area-inset-left, 0px));
   display:flex;
   justify-content:space-between;
   align-items:center;
@@ -266,10 +266,10 @@ textarea{resize:vertical}
   border-bottom:1px solid var(--border);
   display:flex;
   gap:6px;
-  padding:11px 24px;
+  padding:11px calc(24px + env(safe-area-inset-right, 0px)) 11px calc(24px + env(safe-area-inset-left, 0px));
   overflow:auto;
   position:sticky;
-  top:0;
+  top:env(safe-area-inset-top, 0px);
   z-index:5;
   backdrop-filter:blur(12px);
 }
@@ -504,6 +504,9 @@ main{max-width:1240px;margin:0 auto;padding:26px}
   box-shadow:0 7px 22px rgba(24,50,82,.055);
 }
 .schedule-card h4{margin:6px 0 6px;font-size:17px}
+.schedule-subdivision-wrap{display:grid;gap:4px;margin-top:8px;font-size:13px;font-weight:750;color:var(--ink)}
+.schedule-subdivision-wrap select{max-width:100%;width:min(320px,100%)}
+.schedule-open-lot{margin-top:8px}
 .schedule-meta{color:var(--muted);font-size:13px;line-height:1.55}
 .lot-marketing{margin-top:14px}
 .lot-marketing-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
@@ -709,7 +712,7 @@ dialog::backdrop{background:rgba(7,21,39,.7);backdrop-filter:blur(4px)}
   margin:0;
   border:0;
   border-radius:0;
-  padding:16px;
+  padding:calc(16px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px));
   display:flex;
   align-items:center;
   justify-content:center;
@@ -772,7 +775,7 @@ html[data-theme="dark"] #rcDialog .rc-pill-pending,html[data-theme="dark"] #bcDi
 #bcDialog .bc-type{margin:6px 0 0;font-size:18px;font-weight:800;color:var(--ink);line-height:1.25}
 .bc-lightbox{
   position:fixed;inset:0;z-index:1000007;width:100vw;height:100dvh;max-width:none;max-height:none;
-  margin:0;border:0;border-radius:0;padding:16px;display:flex;align-items:center;justify-content:center;
+  margin:0;border:0;border-radius:0;padding:calc(16px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px));display:flex;align-items:center;justify-content:center;
   background:rgba(8,16,28,.92);overflow:hidden;
 }
 .bc-lightbox::backdrop{background:rgba(8,16,28,.72)}
@@ -819,9 +822,9 @@ body.bc-lightbox-open{overflow:hidden}
 }
 @media(max-width:700px){
   main{padding:17px}
-  .topbar{padding:16px 17px;flex-wrap:nowrap;align-items:center}
+  .topbar{padding:calc(16px + env(safe-area-inset-top, 0px)) calc(17px + env(safe-area-inset-right, 0px)) 16px calc(17px + env(safe-area-inset-left, 0px));flex-wrap:nowrap;align-items:center}
   .topbar h1{font-size:20px}
-  .tabs{padding:9px 14px;flex-wrap:wrap;overflow:visible}
+  .tabs{padding:9px calc(14px + env(safe-area-inset-right, 0px)) 9px calc(14px + env(safe-area-inset-left, 0px));flex-wrap:wrap;overflow:visible}
   .two{grid-template-columns:1fr}
   .schedule-card{grid-template-columns:1fr}
   .hero h2{font-size:25px}
@@ -845,6 +848,7 @@ body.bc-lightbox-open{overflow:hidden}
   top:0;
   z-index:3;
   background:var(--card);
+  padding-top:env(safe-area-inset-top, 0px);
 }
 #lotDialog .actions{
   position:sticky;
@@ -3445,7 +3449,7 @@ button.teams-file-row:hover{border-color:#bdccdd}
   justify-content:space-between;
   gap:14px;
   align-items:center;
-  padding:12px 18px;
+  padding:calc(12px + env(safe-area-inset-top, 0px)) calc(18px + env(safe-area-inset-right, 0px)) 12px calc(18px + env(safe-area-inset-left, 0px));
   background:var(--card);
   border-bottom:1px solid #dce5ee;
 }
@@ -5131,6 +5135,9 @@ html[data-theme="dark"] .settings-toggle input:checked{background:var(--bb-gold)
           <button id="calendarBackToLot" class="secondary calendar-back-btn" type="button">← Back to Lot</button>
           <h2 style="margin:10px 0 0">Schedule</h2>
           <div id="scheduleScope" class="muted"></div>
+          <label id="scheduleSubdivisionWrap" class="schedule-subdivision-wrap hidden">Subdivision
+            <select id="scheduleSubdivision" aria-label="Subdivision"></select>
+          </label>
           <div class="calendar-live-status"><span class="calendar-live-dot"></span> Live calendar updates on</div>
         </div>
         <button id="schedulePageAdd" class="primary" type="button">+ Add Schedule Item</button>
@@ -6352,9 +6359,9 @@ const $=id=>document.getElementById(id);
 // labels identical: this constant, the bowenbuilder-version meta tag, and
 // the bbBuildVersion footer. Open tabs compare this constant with the
 // deployed meta tag.
-// 7.9 lets every signed-in user view RightChoice and Barrow.
+// 8.0 clears the iPhone status bar and shows the subdivision schedule.
 // The on-hold AI assistant PR #10 was labeled 6.7 and will rebump these labels when it merges.
-const BOWENBUILDER_VERSION='7.9';
+const BOWENBUILDER_VERSION='8.0';
 installBowenThemeControls();
 
 function outstandingItemStatus(item){
@@ -12309,7 +12316,7 @@ function rerenderCurrentScreen(){
   if(screen==='barrow' && window.bbOpenBarrow){ window.bbOpenBarrow(currentSubdivision, window.bbTrackerLot||null); return; }
   if(screen==='lot' && currentLot && lots.some(l=>l.id===currentLot)) showLot(true);
   else if(screen==='lots' && currentSubdivision) showLots();
-  else if(screen==='schedule' && currentLot && lots.some(l=>l.id===currentLot)) showScheduleView(scheduleViewMode,true);
+  else if(screen==='schedule' && (scheduleScopeMode==='subdivision' || (currentLot && lots.some(l=>l.id===currentLot)))) showScheduleView(scheduleViewMode,true);
   else if(screen==='admin' && isBowenBuilderAdmin()) showAdminView();
   else if(screen==='settings') showSettings();
   else showSubs();
@@ -12358,7 +12365,7 @@ function scheduleRealtimeReload(){
       showLot(true);
     }else if(screen==='lots' && currentSubdivision){
       showLots();
-    }else if(screen==='schedule' && currentLot && lots.some(x=>x.id===currentLot)){
+    }else if(screen==='schedule' && (scheduleScopeMode==='subdivision' || (currentLot && lots.some(x=>x.id===currentLot)))){
       // A same-lot realtime change should update the events in place without
       // changing the month/date the other person is currently looking at.
       scheduleViewMode=keepScheduleViewMode;
@@ -12761,7 +12768,8 @@ function captureCalendarViewState(){
   };
 }
 async function restoreCalendarViewState(state){
-  if(!state || !state.calendarVisible || !state.lotId)return;
+  if(!state || !state.calendarVisible)return;
+  if(scheduleScopeMode!=='subdivision' && !state.lotId)return;
   currentSubdivision=state.subdivisionId;
   currentLot=state.lotId;
   if(state.selectedDate)scheduleSelectedDate=state.selectedDate;
@@ -16779,6 +16787,7 @@ window.addEventListener('scroll',()=>bbCloseCalendarItemMenu(),{passive:true});
 let calendarCalledInMarks=[];
 let calledInTableAvailable=true;
 let scheduleViewMode='calendar';
+let scheduleScopeMode='lot';
 let scheduleContext='lot';
 let scheduleCalendarCursor=new Date();
 scheduleCalendarCursor=new Date(scheduleCalendarCursor.getFullYear(),scheduleCalendarCursor.getMonth(),1);
@@ -17107,9 +17116,32 @@ async function markCalendarCommunication(kind,dateKey){
   return true;
 }
 
+function scheduleSubdivisionChoices(){
+ return subdivisions.filter(sub=>lots.some(lot=>String(lot.subdivision_id)===String(sub.id)));
+}
+function ensureScheduleSubdivision(){
+ const choices=scheduleSubdivisionChoices();
+ if(choices.some(sub=>String(sub.id)===String(currentSubdivision))) return currentSubdivision;
+ currentSubdivision=choices[0]?choices[0].id:null;
+ return currentSubdivision;
+}
 function subdivisionScheduleItems(){
+ if(scheduleScopeMode==='subdivision'){
+  const sid=currentSubdivision;
+  if(!sid) return [];
+  const lotIds=new Set(lots.filter(lot=>String(lot.subdivision_id)===String(sid)).map(lot=>String(lot.id)));
+  return items.filter(item=>lotIds.has(String(item.lot_id)));
+ }
  if(!currentLot) return [];
- return items.filter(i=>i.lot_id===currentLot);
+ return items.filter(i=>String(i.lot_id)===String(currentLot));
+}
+function openScheduleLot(lotId){
+ const lot=lots.find(row=>String(row.id)===String(lotId));
+ if(!lot) return;
+ currentLot=lot.id;
+ currentSubdivision=lot.subdivision_id;
+ scheduleScopeMode='lot';
+ showLot();
 }
 function scheduleLotName(item){
  return lots.find(l=>l.id===item.lot_id)?.lot_name||'Lot';
@@ -17154,17 +17186,20 @@ function renderScheduleListView(){
  const arr=subdivisionScheduleItems().slice().sort((a,b)=>String(a.starts_at||'').localeCompare(String(b.starts_at||'')));
  $('allSchedule').innerHTML=arr.length?arr.map(i=>{
    const sd=dateInputValue(i.starts_at),ed=dateInputValue(i.ends_at);
+   const openLot=scheduleScopeMode==='subdivision'?`<button class="secondary schedule-open-lot" type="button" data-schedule-open-lot="${esc(i.lot_id)}">Open lot</button>`:'';
    return `<div class="schedule-card">
      <div>
        <span class="schedule-status-pill ${esc(i.status||'scheduled')}">${esc(statusDisplay(i.status))}</span>
        <h4>${esc(scheduleLotName(i))} · ${esc(i.name)}</h4>
        ${scheduleResultMarkup(i, items)}
        <div class="schedule-meta">${esc(i.item_type||'Job')}${i.crew?' · '+esc(i.crew):''}<br>${esc(scheduleDateRangeLabel(sd,ed,i))}</div>
+       ${openLot}
      </div>
      <div class="schedule-actions"><button class="iconbtn" type="button" data-schedule-list-edit="${i.id}">Edit</button></div>
    </div>`;
  }).join(''):'<div class="card muted">No schedule items yet.</div>';
  document.querySelectorAll('[data-schedule-list-edit]').forEach(b=>b.onclick=()=>openScheduleDialogLive(b.dataset.scheduleListEdit,'schedule'));
+ document.querySelectorAll('[data-schedule-open-lot]').forEach(b=>b.onclick=()=>openScheduleLot(b.dataset.scheduleOpenLot));
 }
 
 function calendarDayStatus(dayItems){
@@ -17206,7 +17241,8 @@ function renderScheduleCalendar(){
    const eventHtml=dayItems.slice(0,3).map(x=>{
      const badge=scheduleResultBadge(x, arr);
      const timeLabel=scheduleAppointmentTimeLabel(x.appointment_time);
-     return `<span class="bb-calendar-event ${esc(x.status||'scheduled')}" data-bb-event-id="${x.id}" title="${esc(x.name)}${timeLabel?' · '+esc(timeLabel):''}${badge?' · '+esc(badge.text):''}"><span>${esc(x.name)}${timeLabel?` · ${esc(timeLabel)}`:''}</span>${badge?`<span class="bb-calendar-inspection ${esc(badge.className)}">${esc(badge.text)}</span>`:''}</span>`;
+     const lotPrefix=scheduleScopeMode==='subdivision'?scheduleLotName(x)+' · ':'';
+     return `<span class="bb-calendar-event ${esc(x.status||'scheduled')}" data-bb-event-id="${x.id}" title="${esc(lotPrefix+x.name)}${timeLabel?' · '+esc(timeLabel):''}${badge?' · '+esc(badge.text):''}"><span>${esc(lotPrefix)}${esc(x.name)}${timeLabel?` · ${esc(timeLabel)}`:''}</span>${badge?`<span class="bb-calendar-inspection ${esc(badge.className)}">${esc(badge.text)}</span>`:''}</span>`;
    }).join('');
    const commHtml=(wasEmailedDate(key)||wasTextedDate(key))
      ? `<div class="bb-calendar-comm-marks">${wasEmailedDate(key)?'<span class="bb-calendar-comm-mark email" title="Email opened for this date">E</span>':''}${wasTextedDate(key)?'<span class="bb-calendar-comm-mark text" title="Text opened for this date">T</span>':''}</div>`
@@ -17227,7 +17263,7 @@ function renderScheduleCalendar(){
      scheduleSelectedDate=key;
      scheduleCalendarCursor=new Date(d.getFullYear(),d.getMonth(),1);
 
-     if(isDoubleTap){
+     if(isDoubleTap && scheduleScopeMode!=='subdivision'){
        e.preventDefault();
        calendarLastTapKey='';
        calendarLastTapAt=0;
@@ -20564,10 +20600,16 @@ function renderSelectedScheduleDay(){
        <div class="bb-calendar-selected-main">
          <div class="bb-calendar-selected-title">${esc(scheduleLotName(i))} · ${esc(i.name)}</div>
          <div class="bb-calendar-selected-meta">${scheduleAppointmentTimeLabel(i.appointment_time)?esc(scheduleAppointmentTimeLabel(i.appointment_time))+' · ':''}${esc(statusDisplay(i.status))}${i.crew?' · '+esc(i.crew):''}${scheduleResultBadge(i, subdivisionScheduleItems())?' · '+esc(scheduleResultBadge(i, subdivisionScheduleItems()).text):''}</div>
+         ${scheduleScopeMode==='subdivision'?`<button class="secondary schedule-open-lot" type="button" data-schedule-open-lot="${esc(i.lot_id)}">Open lot</button>`:''}
        </div>
        <button class="bb-calendar-item-more" type="button" data-bb-calendar-more="${i.id}" aria-label="Actions for ${esc(i.name)}" title="Actions (or press and hold)">⋯</button>
      </div>
    </div>`).join(''):'<div class="muted">Nothing scheduled for this day.</div>';
+ document.querySelectorAll('#calendarSelectedItems [data-schedule-open-lot]').forEach(b=>b.onclick=e=>{
+   e.preventDefault();
+   e.stopPropagation();
+   openScheduleLot(b.dataset.scheduleOpenLot);
+ });
 
  document.querySelectorAll('[data-calendar-email-item]').forEach(b=>b.onclick=e=>{
    e.preventDefault();
@@ -20643,15 +20685,36 @@ function setScheduleViewMode(mode){
  if(scheduleViewMode==='calendar')renderScheduleCalendar();
  else renderScheduleListView();
 }
+function renderScheduleSubdivisionPicker(){
+ const wrap=$('scheduleSubdivisionWrap');
+ const select=$('scheduleSubdivision');
+ if(!wrap||!select) return;
+ const choices=scheduleSubdivisionChoices();
+ const show=scheduleScopeMode==='subdivision'&&choices.length>1;
+ wrap.classList.toggle('hidden',!show);
+ if(!show) return;
+ select.innerHTML=choices.map(sub=>`<option value="${esc(sub.id)}">${esc(sub.name)}</option>`).join('');
+ select.value=String(currentSubdivision||'');
+}
 async function showScheduleView(mode=scheduleViewMode,preserveScroll=false){
  bbNoteLeftTracker();
  const preservedScrollY=preserveScroll?(window.scrollY||0):0;
  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.view==='schedule'));
- if(!currentLot){alert('Open a lot first to view its calendar.');return}
- const activeLot=lots.find(l=>l.id===currentLot);
- if(!activeLot){alert('Open a lot first to view its calendar.');return}
- if(!preserveScroll)logBowenActivity('view_calendar',{label:`Opened ${activeLot.lot_name||'lot'} calendar`,entityType:'lot',entityId:activeLot.id,subdivisionId:activeLot.subdivision_id,lotId:activeLot.id});
- currentSubdivision=activeLot.subdivision_id||currentSubdivision;
+ const subdivisionWide=scheduleScopeMode==='subdivision';
+ let activeLot=null;
+ if(subdivisionWide){
+  ensureScheduleSubdivision();
+ }else{
+  if(!currentLot){alert('Open a lot first to view its calendar.');return}
+  activeLot=lots.find(l=>l.id===currentLot);
+  if(!activeLot){alert('Open a lot first to view its calendar.');return}
+  currentSubdivision=activeLot.subdivision_id||currentSubdivision;
+ }
+ const sub=subdivisions.find(s=>String(s.id)===String(currentSubdivision));
+ if(!preserveScroll){
+  if(subdivisionWide) logBowenActivity('view_calendar',{label:`Opened ${sub?.name||'subdivision'} schedule`,entityType:'subdivision',entityId:currentSubdivision,subdivisionId:currentSubdivision});
+  else logBowenActivity('view_calendar',{label:`Opened ${activeLot.lot_name||'lot'} calendar`,entityType:'lot',entityId:activeLot.id,subdivisionId:activeLot.subdivision_id,lotId:activeLot.id});
+ }
  leaveLotPresence();
  $('subdivisionsView').classList.add('hidden');
  $('lotsView').classList.add('hidden');
@@ -20661,11 +20724,22 @@ async function showScheduleView(mode=scheduleViewMode,preserveScroll=false){
  if($('settingsView')) $('settingsView').classList.add('hidden');
  bbHideTrackerSections();
  $('scheduleView').classList.remove('hidden');
- const sub=subdivisions.find(s=>s.id===currentSubdivision);
- $('heroTitle').textContent=`${activeLot?.lot_name||'Lot'} Schedule`;
- $('heroSub').textContent=`${sub?.name||''}${activeLot?.address?' · '+activeLot.address:''}`;
- updateHeroSiteMap(null);
- $('scheduleScope').textContent=`Showing only ${activeLot?.lot_name||'this lot'}`;
+ if(subdivisionWide){
+  $('heroTitle').textContent=`${sub?.name||'Subdivision'} Schedule`;
+  $('heroSub').textContent='All scheduled items in this subdivision';
+  $('scheduleScope').textContent=sub?`All lots in ${sub.name}`:'All lots';
+ }else{
+  $('heroTitle').textContent=`${activeLot?.lot_name||'Lot'} Schedule`;
+  $('heroSub').textContent=`${sub?.name||''}${activeLot?.address?' · '+activeLot.address:''}`;
+  $('scheduleScope').textContent=`Showing only ${activeLot?.lot_name||'this lot'}`;
+ }
+ renderScheduleSubdivisionPicker();
+ if($('schedulePageAdd')) $('schedulePageAdd').classList.toggle('hidden', subdivisionWide);
+ ['calendarCalledInSelected','calendarEmailSelected','calendarTextSelected'].forEach(id=>{
+  const node=$(id);
+  if(node) node.classList.toggle('hidden', subdivisionWide);
+ });
+ if($('calendarBackToLot')) $('calendarBackToLot').classList.toggle('hidden', subdivisionWide&&!currentLot);
  const inspectionLink=$('scheduleInspectionCalendarLink');
  if(inspectionLink){
    const permitLink=safe(activeLot?.permit_url||'');
@@ -20685,9 +20759,10 @@ async function showScheduleView(mode=scheduleViewMode,preserveScroll=false){
    if(selected)scheduleCalendarCursor=new Date(selected.getFullYear(),selected.getMonth(),1);
  }
 
- await loadCalendarCalledInMarks();
+ if(subdivisionWide) calendarCalledInMarks=[];
+ else await loadCalendarCalledInMarks();
  await loadScheduleContacts();
- if(!overviewShareCache || overviewShareCache.lotId!==currentLot){
+ if(!subdivisionWide && (!overviewShareCache || overviewShareCache.lotId!==currentLot)){
    await warmOverviewCommunicationData();
  }
  setScheduleViewMode(mode);
@@ -21176,7 +21251,12 @@ function openScheduleDialogLive(id='',context='lot',prefillDate=''){
 }
 $('calendarBackToLot').onclick=()=>{
  if(!currentLot){showLots();return}
+ scheduleScopeMode='lot';
  showLot();
+};
+if($('scheduleSubdivision')) $('scheduleSubdivision').onchange=()=>{
+ currentSubdivision=$('scheduleSubdivision').value;
+ showScheduleView(scheduleViewMode,true);
 };
 $('schedulePageAdd').onclick=()=>openScheduleDialogLive('','schedule',scheduleSelectedDate||todayInput());
 if($('calendarMoveCancel'))$('calendarMoveCancel').onclick=()=>cancelScheduleMove();
@@ -21194,7 +21274,7 @@ $('calendarNext').onclick=()=>{scheduleCalendarCursor=new Date(scheduleCalendarC
 $('calendarToday').onclick=()=>{const n=new Date();scheduleSelectedDate=localDateKey(n);scheduleCalendarCursor=new Date(n.getFullYear(),n.getMonth(),1);renderScheduleCalendar()};
 
 ensureLotCalendarVisible();
-$('lotCalendarBtn').onclick=()=>showScheduleView('calendar');
+$('lotCalendarBtn').onclick=()=>{scheduleScopeMode='lot';showScheduleView('calendar')};
 $('addSchedule').onclick=()=>openScheduleDialogLive();
 $('scheduleForm').onsubmit=saveSchedule;$('scheduleX').onclick=()=>$('scheduleDialog').close();$('scheduleDelete').onclick=deleteScheduleItemLive;
 $('scheduleCancel').onclick=()=>$('scheduleDialog').close();
@@ -21516,7 +21596,7 @@ document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
    document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t===b));
    showSubs();
  }else if(b.dataset.view==='schedule'){
-   if(!currentLot){alert('Open a lot first to view its calendar.');return}
+   scheduleScopeMode='subdivision';
    document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t===b));
    showScheduleView('calendar');
  }else if(b.dataset.view==='myitems'){
@@ -25736,7 +25816,7 @@ if(new URLSearchParams(location.search).get('barrowSample')==='1') bcRenderSampl
 </script>
 
 <div id="bbBuildVersion" class="bb-build-version">
-  BowenBuilder 7.9</div>
+  BowenBuilder 8.0</div>
 
 
 

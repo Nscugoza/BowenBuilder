@@ -14,11 +14,11 @@ function helpers() {
 
 const { outstandingOpenLots, outstandingCountText } = helpers();
 
-test('version labels are 7.9 and the service worker cache is plain', () => {
-  assert.match(html, /<meta name="bowenbuilder-version" content="7\.9">/);
-  assert.match(html, /const BOWENBUILDER_VERSION='7\.9'/);
-  assert.match(html, /id="bbBuildVersion"[^>]*>\s*BowenBuilder 7\.9\s*</);
-  assert.match(worker, /const VERSION = '7\.9'/);
+test('version labels are 8.0 and the service worker cache is plain', () => {
+  assert.match(html, /<meta name="bowenbuilder-version" content="8\.0">/);
+  assert.match(html, /const BOWENBUILDER_VERSION='8\.0'/);
+  assert.match(html, /id="bbBuildVersion"[^>]*>\s*BowenBuilder 8\.0\s*</);
+  assert.match(worker, /const VERSION = '8\.0'/);
   assert.match(worker, /const CACHE = `bowenbuilder-\$\{VERSION\}`;/);
   assert.doesNotMatch(worker, /duplicate-keep/);
 });
