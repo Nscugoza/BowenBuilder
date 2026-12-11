@@ -37,14 +37,14 @@ const api = load([
   'subdivisionPhotoAdminRow'
 ]);
 
-test('version labels are 7.7 and the service worker cache is plain', () => {
-  assert.match(html, /<meta name="bowenbuilder-version" content="7\.7">/);
-  assert.match(html, /const BOWENBUILDER_VERSION='7\.7'/);
-  assert.match(html, /id="bbBuildVersion"[^>]*>\s*BowenBuilder 7\.7\s*</);
-  assert.match(worker, /const VERSION = '7\.7'/);
+test('version labels are 7.8 and the service worker cache is plain', () => {
+  assert.match(html, /<meta name="bowenbuilder-version" content="7\.8">/);
+  assert.match(html, /const BOWENBUILDER_VERSION='7\.8'/);
+  assert.match(html, /id="bbBuildVersion"[^>]*>\s*BowenBuilder 7\.8\s*</);
+  assert.match(worker, /const VERSION = '7\.8'/);
   assert.match(worker, /const CACHE = `bowenbuilder-\$\{VERSION\}`;/);
-  assert.match(html, /7\.7 adds subdivision card photos/);
-  assert.match(worker, /7\.7 adds subdivision card photos/);
+  assert.match(html, /7\.8 puts frosted bubbles behind the text on photo subdivision cards/);
+  assert.match(worker, /7\.8 puts frosted bubbles behind the text on photo subdivision cards/);
 });
 
 test('the migration adds photo_path and a private admin-only bucket', () => {
@@ -66,6 +66,7 @@ test('a subdivision card uses the photo as a cover and stays plain without one',
   const plain = api.subdivisionCardHtml({ id: 'sub-1', name: 'Goldfinch Farms' }, 6, counts, '');
   assert.match(plain, /class="card click-card sub-card"/);
   assert.doesNotMatch(plain, /sub-card-photo/);
+  assert.doesNotMatch(plain, /sub-card-bubble/);
   assert.doesNotMatch(plain, /background-image/);
   assert.match(plain, /Goldfinch Farms/);
   assert.match(plain, /6 lots/);
@@ -79,12 +80,19 @@ test('a subdivision card uses the photo as a cover and stays plain without one',
     'https://example.test/photo.jpg?token=abc&sig=1'
   );
   assert.match(photo, /sub-card-photo/);
-  assert.match(photo, /linear-gradient\(180deg,rgba\(12,24,40,\.42\),rgba\(8,18,32,\.78\)\)/);
+  assert.match(photo, /linear-gradient\(180deg,rgba\(12,24,40,\.18\),rgba\(8,18,32,\.36\)\)/);
   assert.match(photo, /https:\/\/example\.test\/photo\.jpg\?token=abc&amp;sig=1/);
-  assert.match(photo, /outstanding-counts/);
+  assert.match(photo, /<h3><span class="sub-card-bubble">Goldfinch Farms<\/span><\/h3>/);
+  assert.match(photo, /<span class="sub-card-bubble">6 lots<\/span>/);
+  assert.match(photo, /outstanding-counts"><span class="sub-card-bubble">31 outstanding items across 6 lots<\/span>/);
   assert.match(html, /\.sub-card:after\{[^}]*content:""/);
   assert.doesNotMatch(html, /\.sub-card-photo:after\{[^}]*content:\s*none/);
-  assert.match(html, /\.sub-card-photo h3,\s*\.sub-card-photo \.muted,\s*\.sub-card-photo \.outstanding-counts\{color:#fff\}/);
+  assert.match(html, /\.sub-card-photo h3\{margin:0;color:#fff;text-shadow:0 1px 3px rgba\(0,0,0,\.55\)\}/);
+  assert.match(html, /-webkit-backdrop-filter:blur\(7px\)/);
+  assert.match(html, /backdrop-filter:blur\(7px\)/);
+  assert.match(html, /background:rgba\(255,255,255,\.18\)/);
+  assert.match(html, /border:1px solid rgba\(255,255,255,\.35\)/);
+  assert.doesNotMatch(html, /\.sub-card-bubble\{[^}]*rgba\(10,18,30/);
 });
 
 test('admin photos accept a camera or library image and explain a missing setup', () => {

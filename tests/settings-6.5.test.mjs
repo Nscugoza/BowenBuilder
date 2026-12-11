@@ -47,9 +47,16 @@ test('themes resolve before paint and Settings is staff-only', () => {
   assert.equal(resolvedBowenTheme('system', true), 'dark');
   assert.equal(resolvedBowenTheme('system', false), 'light');
   assert.equal(resolvedBowenTheme('nope', true), 'classic');
-  assert.equal(bowenThemeColor('classic'), '#0b2f57');
+  assert.equal(bowenThemeColor('classic'), '#020C20');
   assert.equal(bowenThemeColor('light'), '#ffffff');
-  assert.equal(bowenThemeColor('dark'), '#0a1624');
+  assert.equal(bowenThemeColor('dark'), '#020C20');
+  assert.match(html, /--bb-navy:#020C20/);
+  assert.match(html, /--bb-navy-2:#001030/);
+  assert.match(html, /--bb-gold:#F0C040/);
+  assert.match(html, /--bb-gold-deep:#B07010/);
+  const manifest = fs.readFileSync(new URL('../manifest.webmanifest', import.meta.url), 'utf8');
+  assert.match(manifest, /"theme_color": "#020C20"/);
+  assert.match(manifest, /"background_color": "#020C20"/);
 
   const head = html.slice(0, html.indexOf('</head>'));
   assert.match(head, /localStorage\.getItem\('bowenbuilder-theme'\)/);

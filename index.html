@@ -5,8 +5,8 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="bowenbuilder-version" content="7.7">
-<meta name="theme-color" content="#0b2f57">
+<meta name="bowenbuilder-version" content="7.8">
+<meta name="theme-color" content="#020C20">
 <script>
 (function(){
   var params=new URLSearchParams(location.search);
@@ -24,7 +24,7 @@
   root.setAttribute('data-theme', resolved);
   root.setAttribute('data-theme-choice', locked?'classic':choice);
   if(locked) root.setAttribute('data-theme-locked','1');
-  var colors={classic:'#0b2f57',light:'#ffffff',dark:'#0a1624'};
+  var colors={classic:'#020C20',light:'#ffffff',dark:'#020C20'};
   var meta=document.querySelector('meta[name="theme-color"]');
   if(meta) meta.setAttribute('content', colors[resolved]||colors.classic);
 })();
@@ -44,20 +44,24 @@
 
 :root{
   color-scheme:light;
-  --navy:#0b2f57;
-  --navy-2:#123e6d;
-  --blue:#2f6fbc;
-  --blue-soft:#eaf2fb;
+  --bb-navy:#020C20;
+  --bb-navy-2:#001030;
+  --bb-gold:#F0C040;
+  --bb-gold-deep:#B07010;
+  --navy:var(--bb-navy);
+  --navy-2:var(--bb-navy-2);
+  --blue:var(--bb-gold);
+  --blue-soft:#fff6d8;
   --bg:#f4f7fb;
   --card:#ffffff;
   --text:#142033;
-  --ink:#0b2f57;
+  --ink:var(--bb-navy);
   --muted:#6b778c;
   --border:#dfe7f0;
   --success:#2d8a5b;
   --danger:#b42318;
-  --shadow:0 12px 34px rgba(24,50,82,.08);
-  --topbar-bg:linear-gradient(135deg,#0a2a4e,#123f70);
+  --shadow:0 12px 34px rgba(2,12,32,.08);
+  --topbar-bg:linear-gradient(135deg,var(--bb-navy),var(--bb-navy-2));
   --topbar-fg:#fff;
   --topbar-btn-bg:rgba(255,255,255,.1);
   --topbar-btn-border:rgba(255,255,255,.22);
@@ -67,8 +71,8 @@
   --surface-2:#f7f9fc;
   --footer:#8a96a8;
   --c-667085:#667085;
-  --c-173f6c:#173f6c;
-  --c-174f86:#174f86;
+  --c-173f6c:var(--bb-navy);
+  --c-174f86:var(--bb-gold-deep);
   --c-344054:#344054;
   --c-244f7e:#244f7e;
   --c-475467:#475467;
@@ -108,9 +112,9 @@ button{cursor:pointer}
   position:relative;
   overflow:hidden;
   background:
-    radial-gradient(circle at 78% 15%,rgba(68,132,199,.25),transparent 28%),
-    radial-gradient(circle at 18% 90%,rgba(255,255,255,.08),transparent 25%),
-    linear-gradient(145deg,#081f3b 0%,#0d315a 52%,#174d80 100%);
+    radial-gradient(circle at 78% 15%,rgba(240,192,64,.22),transparent 28%),
+    radial-gradient(circle at 18% 90%,rgba(255,255,255,.06),transparent 25%),
+    linear-gradient(145deg,var(--bb-navy) 0%,var(--bb-navy-2) 58%,#001020 100%);
 }
 .login:before{
   content:"";
@@ -143,7 +147,7 @@ button{cursor:pointer}
   width:58px;
   height:58px;
   border-radius:18px;
-  background:linear-gradient(145deg,var(--navy),#174f86);
+  background:linear-gradient(145deg,var(--bb-navy),var(--bb-navy-2));
   display:grid;
   place-items:center;
   color:#fff;
@@ -180,19 +184,19 @@ input,select,textarea{
   transition:border-color .15s,box-shadow .15s;
 }
 input:focus,select:focus,textarea:focus{
-  border-color:#6f9fd2;
-  box-shadow:0 0 0 4px rgba(47,111,188,.11);
+  border-color:var(--bb-gold-deep);
+  box-shadow:0 0 0 4px rgba(240,192,64,.35);
 }
 textarea{resize:vertical}
 
 .primary{
-  background:linear-gradient(180deg,#174f86,#0d3967);
-  color:#fff;
+  background:linear-gradient(180deg,var(--bb-gold),#e0ae2a);
+  color:var(--bb-navy);
   border:0;
   border-radius:13px;
   padding:12px 16px;
   font-weight:800;
-  box-shadow:0 8px 18px rgba(13,57,103,.16);
+  box-shadow:0 8px 18px rgba(176,112,16,.22);
 }
 .primary:hover{filter:brightness(1.04)}
 .secondary{
@@ -278,8 +282,8 @@ textarea{resize:vertical}
   color:var(--c-728097);
 }
 .tab.active{
-  background:var(--blue-soft);
-  color:var(--ink);
+  background:var(--bb-gold);
+  color:var(--bb-navy);
 }
 
 main{max-width:1240px;margin:0 auto;padding:26px}
@@ -377,10 +381,32 @@ main{max-width:1240px;margin:0 auto;padding:26px}
   color:#fff;
 }
 .sub-card-photo > *{position:relative;z-index:1}
-.sub-card-photo .pill{background:rgba(255,255,255,.2);color:#fff}
-.sub-card-photo h3,
+.sub-card-stack{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.sub-card-bubble{
+  display:inline-block;
+  max-width:100%;
+  box-sizing:border-box;
+  padding:4px 10px;
+  border-radius:12px;
+  background:rgba(255,255,255,.18);
+  border:1px solid rgba(255,255,255,.35);
+  -webkit-backdrop-filter:blur(7px);
+  backdrop-filter:blur(7px);
+  overflow-wrap:anywhere;
+  vertical-align:top;
+}
+.sub-card-photo .pill{
+  background:rgba(255,255,255,.18);
+  color:#fff;
+  border:1px solid rgba(255,255,255,.35);
+  -webkit-backdrop-filter:blur(7px);
+  backdrop-filter:blur(7px);
+  text-shadow:0 1px 3px rgba(0,0,0,.55);
+}
+.sub-card-photo h3{margin:0;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.55)}
 .sub-card-photo .muted,
-.sub-card-photo .outstanding-counts{color:#fff}
+.sub-card-photo .outstanding-counts{margin:0;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.55)}
+.sub-card-photo .outstanding-counts .sub-card-bubble{white-space:pre-line}
 .sub-card-photo:after{opacity:.28}
 .admin-photo-row{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--border)}
 .admin-photo-thumb{width:72px;height:48px;object-fit:cover;border-radius:10px;background:#e7eef6;flex:0 0 auto}
@@ -461,9 +487,9 @@ main{max-width:1240px;margin:0 auto;padding:26px}
   color:var(--c-59667b);
 }
 .lot-tab.active{
-  background:linear-gradient(180deg,#174f86,#0d3967);
-  color:#fff;
-  border-color:#174f86;
+  background:var(--bb-gold);
+  color:var(--bb-navy);
+  border-color:var(--bb-gold-deep);
 }
 .schedule-list{display:grid;gap:11px}
 .schedule-card{
@@ -1169,7 +1195,7 @@ body.bc-lightbox-open{overflow:hidden}
   height:22px;
   flex:0 0 auto;
   margin:2px 0 0;
-  accent-color:#174f86;
+  accent-color:var(--bb-gold-deep);
 }
 .punchout-topline{
   display:flex;
@@ -1218,7 +1244,7 @@ body.bc-lightbox-open{overflow:hidden}
   flex:0 0 auto;
   padding:0;
   margin:0;
-  accent-color:#174f86;
+  accent-color:var(--bb-gold-deep);
 }
 .check-row span{
   min-width:0;
@@ -1349,7 +1375,7 @@ body.bc-lightbox-open{overflow:hidden}
 .bb-calendar-day:nth-child(7n){border-right:0}
 .bb-calendar-day.other-month{background:#f7f9fc;color:#a1acba}
 .bb-calendar-day.selected{box-shadow:inset 0 0 0 2px #1769aa;background:#f2f7fd}
-.bb-calendar-day.today .bb-calendar-number{background:#174f86;color:#fff}
+.bb-calendar-day.today .bb-calendar-number{background:var(--bb-gold);color:var(--bb-navy)}
 .bb-calendar-number{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;font-size:13px;font-weight:800}
 .bb-calendar-events{display:grid;gap:3px;margin-top:5px}
 .bb-calendar-event{display:block;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:6px;padding:3px 5px;font-size:10px;font-weight:800}
@@ -1394,7 +1420,7 @@ body.bc-lightbox-open{overflow:hidden}
   box-shadow:inset 0 0 0 2px #5aa26f;
 }
 .bb-calendar-day.selected{
-  outline:3px solid #174f86;
+  outline:3px solid var(--bb-gold);
   outline-offset:-3px;
 }
 .bb-calendar-event{
@@ -1691,7 +1717,7 @@ button.danger:hover{filter:brightness(.96)}
 
 .admin-inner-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
 .admin-inner-tab{border:1px solid #d0d5dd;background:var(--card);color:var(--c-344054);border-radius:999px;padding:9px 14px;font-weight:800}
-.admin-inner-tab.active{background:#eaf2fb;color:var(--ink);border-color:#c7d7ea}
+.admin-inner-tab.active{background:var(--bb-gold);color:var(--bb-navy);border-color:var(--bb-gold-deep)}
 .admin-permission-head,.admin-permission-row{display:grid;grid-template-columns:minmax(150px,1fr) repeat(6,82px);gap:8px;align-items:center}
 .admin-permission-head{padding:0 8px 7px;font-size:11px;font-weight:800;color:var(--c-667085);text-align:center}
 .admin-permission-head div:first-child{text-align:left}
@@ -2131,9 +2157,9 @@ button.teams-file-row:hover{border-color:#bdccdd}
   font-size:12px;
 }
 .punchout-markup-tool.active{
-  background:#244f7e;
-  color:#fff;
-  border-color:#244f7e;
+  background:var(--bb-gold);
+  color:var(--bb-navy);
+  border-color:var(--bb-gold-deep);
 }
 .punchout-markup-color{
   width:34px;
@@ -2170,9 +2196,9 @@ button.teams-file-row:hover{border-color:#bdccdd}
   font-weight:850;
 }
 .subdivision-inner-tab.active{
-  background:#244f7e;
-  color:#fff;
-  border-color:#244f7e;
+  background:var(--bb-gold);
+  color:var(--bb-navy);
+  border-color:var(--bb-gold-deep);
 }
 
 .subdivision-inspection-card{max-width:620px;padding:18px}
@@ -2333,7 +2359,7 @@ button.teams-file-row:hover{border-color:#bdccdd}
 .crew-shell{max-width:760px;margin:0 auto}
 .crew-brand{display:flex;align-items:center;gap:10px;margin-bottom:16px}
 .crew-brand .brand-mark{flex:0 0 auto}
-.crew-hero{background:#244f7e;color:#fff;border-radius:18px;padding:20px;margin-bottom:14px}
+.crew-hero{background:var(--bb-navy);color:#fff;border-radius:18px;padding:20px;margin-bottom:14px}
 .crew-hero h1{margin:0 0 4px;font-size:26px}
 .crew-hero p{margin:0;opacity:.9}
 .crew-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -2440,7 +2466,7 @@ button.teams-file-row:hover{border-color:#bdccdd}
   border-radius:8px;
   pointer-events:none;
 }
-.bb-calendar-day.move-target:hover::before{border-color:#174f86}
+.bb-calendar-day.move-target:hover::before{border-color:var(--bb-gold)}
 .calendar-item-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
 .calendar-move-btn{
   background:#eef6ff;
@@ -3162,7 +3188,7 @@ button.teams-file-row:hover{border-color:#bdccdd}
 .guest-portal-hero{
   border-radius:20px;
   padding:18px;
-  background:linear-gradient(135deg,#123f70,#1e5e98);
+  background:linear-gradient(135deg,var(--bb-navy),var(--bb-navy-2));
   color:#fff;
   margin-bottom:12px;
 }
@@ -4120,7 +4146,7 @@ button.teams-file-row:hover{border-color:#bdccdd}
 }
 .portal-schedule-day:nth-child(7n){border-right:0}
 .portal-schedule-day.other-month{background:#f8fafc;color:#a1acba}
-.portal-schedule-day.today{box-shadow:inset 0 0 0 2px #174f86}
+.portal-schedule-day.today{box-shadow:inset 0 0 0 2px var(--bb-gold)}
 .portal-schedule-day-number{
   font-size:12px;
   font-weight:850;
@@ -4251,8 +4277,8 @@ button.teams-file-row:hover{border-color:#bdccdd}
 .trade-lot-preview{position:fixed;z-index:99999;inset:0;background:#f1f5fa;overflow:auto;padding:18px}.trade-lot-preview-inner{max-width:1140px;margin:auto}.trade-lot-preview-bar{position:sticky;top:0;z-index:5;background:#092644;color:#fff;padding:12px;border-radius:12px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}.trade-lot-preview-bar button{background:white;color:#123456}.trade-lot-preview .trade-lot-panel,.trade-lot-preview .trade-lot-meta>div,.trade-lot-preview .trade-lot-action{background:white}
 @media(max-width:600px){.trade-lot-hero{min-height:230px}.trade-lot-hero-copy h2{font-size:27px}.trade-lot-meta{grid-template-columns:repeat(2,minmax(0,1fr))}.trade-lot-actions{grid-template-columns:repeat(3,minmax(0,1fr))}.trade-lot-action{font-size:12px;padding:9px;min-height:60px}.trade-lot-panels{grid-template-columns:1fr}.trade-lot-preview{padding:9px}}
 .portal-schedule-notes{margin-top:9px;padding:10px;border-radius:9px;background:rgba(80,120,170,.08);font-size:13px}.schedule-media-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.schedule-media-link{display:inline-block;padding:7px 10px;border-radius:8px;border:1px solid #9aa8b8;text-decoration:none;font-size:12px}.schedule-media-editor{padding:10px;border:1px solid #b8c3d1;border-radius:10px}.portal-schedule-event{cursor:pointer}
-.outstanding-counts{margin-top:8px;font-size:12px;font-weight:800;color:var(--c-173f6c);line-height:1.35;white-space:pre-line;overflow-wrap:break-word}
-.outstanding-badge{display:inline-flex;align-items:center;border-radius:999px;padding:3px 8px;font-size:11px;font-weight:800;background:#eaf2fb;color:var(--c-173f6c)}
+.outstanding-counts{margin-top:8px;font-size:12px;font-weight:800;color:var(--bb-gold-deep);line-height:1.35;white-space:pre-line;overflow-wrap:break-word}
+.outstanding-badge{display:inline-flex;align-items:center;border-radius:999px;padding:3px 8px;font-size:11px;font-weight:800;background:var(--bb-gold);color:var(--bb-navy)}
 .outstanding-badge.done{background:#fff6e8;color:#9a6700}
 .outstanding-badge.verified{background:#e7f6ee;color:#067647}
 .outstanding-assignee{display:grid;gap:4px;margin-top:8px;font-size:13px}
@@ -4262,7 +4288,7 @@ button.teams-file-row:hover{border-color:#bdccdd}
 .push-setup .push-help{font-size:15px;line-height:1.45;color:var(--c-344054)}
 .push-setup-actions{display:flex;gap:8px;flex-wrap:wrap}
 .push-setup-actions .primary,.push-setup-actions .secondary{min-height:44px;flex:1 1 180px;display:inline-flex;align-items:center;justify-content:center}
-.push-setup .primary{color:#fff;background:linear-gradient(180deg,#174f86,#0d3967)}
+.push-setup .primary{color:var(--bb-navy);background:linear-gradient(180deg,var(--bb-gold),#e0ae2a)}
 .push-setup-steps{margin:0;padding-left:1.25em;color:#142033;font-size:15px;line-height:1.45}
 .push-setup-steps li{margin:6px 0}
 .my-outstanding-group{display:grid;gap:10px;margin-top:14px}
@@ -4443,13 +4469,13 @@ html[data-theme="light"]{
   --bg:#ffffff;
   --card:#ffffff;
   --text:#14181f;
-  --ink:#0b2f57;
+  --ink:var(--bb-navy);
   --muted:#5c6b7c;
   --border:#e3e7ee;
-  --blue-soft:#f3f6f9;
+  --blue-soft:#fff6d8;
   --shadow:0 8px 22px rgba(16,24,40,.045);
   --topbar-bg:#ffffff;
-  --topbar-fg:#0b2f57;
+  --topbar-fg:var(--bb-navy);
   --topbar-btn-bg:#f3f5f8;
   --topbar-btn-border:#e1e6ee;
   --tabbar-bg:#ffffff;
@@ -4474,18 +4500,18 @@ html[data-theme="light"] .login-card{
 }
 html[data-theme="dark"]{
   color-scheme:dark;
-  --bg:#0e141c;
-  --card:#182230;
+  --bg:#020C20;
+  --card:#0c1a2e;
   --text:#e7eef6;
-  --ink:#e8f1fb;
+  --ink:#f4f7fb;
   --muted:#b7c3d2;
   --border:#314256;
-  --blue:#8eb4dc;
-  --blue-soft:#24384e;
+  --blue:var(--bb-gold);
+  --blue-soft:#2a2414;
   --success:#3dbe7a;
   --danger:#ff9b92;
   --shadow:0 12px 34px rgba(0,0,0,.38);
-  --topbar-bg:linear-gradient(135deg,#0a1624,#14324e);
+  --topbar-bg:linear-gradient(135deg,var(--bb-navy),var(--bb-navy-2));
   --topbar-fg:#f5f8fb;
   --topbar-btn-bg:rgba(255,255,255,.08);
   --topbar-btn-border:rgba(255,255,255,.18);
@@ -4495,8 +4521,8 @@ html[data-theme="dark"]{
   --surface-2:#121b26;
   --footer:#aeb9c6;
   --c-667085:#b7c3d2;
-  --c-173f6c:#d7e7f8;
-  --c-174f86:#d7e7f8;
+  --c-173f6c:var(--bb-gold);
+  --c-174f86:var(--bb-gold);
   --c-344054:#e7eef6;
   --c-244f7e:#d7e7f8;
   --c-475467:#c5d0dc;
@@ -4582,10 +4608,14 @@ html[data-theme="dark"] .app .add-card{
 }
 html[data-theme="dark"] .app .sub-card:after{background:linear-gradient(145deg,#24384e,#1a2838)}
 html[data-theme="dark"] .app .admin-inner-tab.active{
-  background:var(--blue-soft);
-  color:var(--ink);
-  border-color:#3d5670;
+  background:var(--bb-gold);
+  color:var(--bb-navy);
+  border-color:var(--bb-gold-deep);
 }
+html[data-theme="dark"] .outstanding-counts{color:var(--bb-gold)}
+html[data-theme="dark"] .sub-card-photo .outstanding-counts,
+html[data-theme="dark"] .sub-card-photo .muted,
+html[data-theme="dark"] .sub-card-photo h3{color:#fff}
 html[data-theme="dark"] .xbtn,
 html[data-theme="dark"] dialog .xbtn{background:#243448;color:var(--text)}
 html[data-theme="dark"] .bb-update-icon{background:var(--blue-soft);color:var(--ink)}
@@ -4608,30 +4638,31 @@ html[data-theme="dark"] .top-actions button{color:var(--topbar-fg)}
 html[data-theme="dark"] .app .lot-tab.active,
 html[data-theme="dark"] .app .subdivision-inner-tab.active,
 html[data-theme="dark"] .app .primary,
-html[data-theme="dark"] dialog .primary{color:#fff}
+html[data-theme="dark"] dialog .primary,
+html[data-theme="dark"] .app .tab.active{color:var(--bb-navy)}
 html[data-theme="dark"] .theme-choice.active{
-  border-color:#8fb4d8;
-  box-shadow:inset 0 0 0 2px #8fb4d8;
+  border-color:var(--bb-gold);
+  box-shadow:inset 0 0 0 2px var(--bb-gold);
 }
 #portalAppView,
 #portalAuthView,
 #crewPublicView,
 #guestFilesView{
   color-scheme:light;
-  --navy:#0b2f57;
-  --navy-2:#123e6d;
-  --blue:#2f6fbc;
-  --blue-soft:#eaf2fb;
+  --navy:var(--bb-navy);
+  --navy-2:var(--bb-navy-2);
+  --blue:var(--bb-gold);
+  --blue-soft:#fff6d8;
   --bg:#f4f7fb;
   --card:#ffffff;
   --text:#142033;
-  --ink:#0b2f57;
+  --ink:var(--bb-navy);
   --muted:#6b778c;
   --border:#dfe7f0;
   --success:#2d8a5b;
   --danger:#b42318;
-  --shadow:0 12px 34px rgba(24,50,82,.08);
-  --topbar-bg:linear-gradient(135deg,#0a2a4e,#123f70);
+  --shadow:0 12px 34px rgba(2,12,32,.08);
+  --topbar-bg:linear-gradient(135deg,var(--bb-navy),var(--bb-navy-2));
   --topbar-fg:#fff;
   --topbar-btn-bg:rgba(255,255,255,.1);
   --topbar-btn-border:rgba(255,255,255,.22);
@@ -4641,8 +4672,8 @@ html[data-theme="dark"] .theme-choice.active{
   --surface-2:#f7f9fc;
   --footer:#8a96a8;
   --c-667085:#667085;
-  --c-173f6c:#173f6c;
-  --c-174f86:#174f86;
+  --c-173f6c:var(--bb-navy);
+  --c-174f86:var(--bb-gold-deep);
   --c-344054:#344054;
   --c-244f7e:#244f7e;
   --c-475467:#475467;
@@ -4710,15 +4741,15 @@ html[data-theme="dark"] .theme-choice.active{
   box-shadow:0 1px 3px rgba(0,0,0,.25);
   transition:transform .15s ease;
 }
-.settings-toggle input:checked{background:#174f86}
+.settings-toggle input:checked{background:var(--bb-gold)}
 .settings-toggle input:checked::after{transform:translateX(20px)}
 .settings-toggle input:focus,
 .settings-toggle input:focus-visible{
   outline:none;
-  box-shadow:0 0 0 4px rgba(47,111,188,.28);
+  box-shadow:0 0 0 4px rgba(240,192,64,.35);
 }
 html[data-theme="dark"] .settings-toggle input{background:#3a4d63}
-html[data-theme="dark"] .settings-toggle input:checked{background:#2f6fbc}
+html[data-theme="dark"] .settings-toggle input:checked{background:var(--bb-gold)}
 .theme-picker{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .theme-choice{
   display:flex;
@@ -4735,13 +4766,13 @@ html[data-theme="dark"] .settings-toggle input:checked{background:#2f6fbc}
   text-align:left;
 }
 .theme-choice.active{
-  border-color:#174f86;
-  box-shadow:inset 0 0 0 2px #174f86;
+  border-color:var(--bb-gold-deep);
+  box-shadow:inset 0 0 0 2px var(--bb-gold);
   background:var(--blue-soft);
   color:var(--ink);
 }
 .theme-swatch{display:block;width:100%;height:28px;border-radius:8px;border:1px solid var(--border)}
-.theme-swatch-classic{background:linear-gradient(135deg,#0a2a4e 50%,#f4f7fb 50%)}
+.theme-swatch-classic{background:linear-gradient(135deg,#020C20 50%,#F0C040 50%)}
 .theme-swatch-dark{background:linear-gradient(135deg,#0a1624 50%,#182230 50%)}
 .theme-swatch-light{background:linear-gradient(135deg,#ffffff 50%,#f6f8fb 50%)}
 .theme-swatch-system{background:linear-gradient(90deg,#0e141c 50%,#ffffff 50%)}
@@ -6321,9 +6352,9 @@ const $=id=>document.getElementById(id);
 // labels identical: this constant, the bowenbuilder-version meta tag, and
 // the bbBuildVersion footer. Open tabs compare this constant with the
 // deployed meta tag.
-// 7.7 adds subdivision card photos from the Admin panel.
+// 7.8 puts frosted bubbles behind the text on photo subdivision cards.
 // The on-hold AI assistant PR #10 was labeled 6.7 and will rebump these labels when it merges.
-const BOWENBUILDER_VERSION='7.7';
+const BOWENBUILDER_VERSION='7.8';
 installBowenThemeControls();
 
 function outstandingItemStatus(item){
@@ -13041,14 +13072,25 @@ function subdivisionPhotoObjectName(subdivisionId, fileId){
 }
 function subdivisionPhotoCss(photoUrl){
   const safe=String(photoUrl||'').replace(/["'\\\n\r]/g,'');
-  return 'linear-gradient(180deg,rgba(12,24,40,.42),rgba(8,18,32,.78)),url("'+safe+'")';
+  return 'linear-gradient(180deg,rgba(12,24,40,.18),rgba(8,18,32,.36)),url("'+safe+'")';
 }
 function subdivisionCardHtml(subdivision, lotCount, countText, photoUrl){
   const photo=String(photoUrl||'');
   const photoClass=photo?' sub-card-photo':'';
   const style=photo?' style="background-image:'+esc(subdivisionPhotoCss(photo))+'"':'';
-  const counts=countText?`<div class="outstanding-counts">${esc(countText)}</div>`:'';
-  return `<button class="card click-card sub-card${photoClass}" type="button" data-sub="${esc(subdivision&&subdivision.id)}"${style}><div><span class="pill">Subdivision</span><h3>${esc(subdivision&&subdivision.name)}</h3></div><div><div class="muted">${Number(lotCount)||0} lots</div>${counts}</div></button>`;
+  const name=esc(subdivision&&subdivision.name);
+  const lotsLabel=(Number(lotCount)||0)+' lots';
+  let top, bottom;
+  if(photo){
+    const counts=countText?`<div class="outstanding-counts"><span class="sub-card-bubble">${esc(countText)}</span></div>`:'';
+    top=`<div class="sub-card-stack"><span class="pill">Subdivision</span><h3><span class="sub-card-bubble">${name}</span></h3></div>`;
+    bottom=`<div class="sub-card-stack"><div class="muted"><span class="sub-card-bubble">${lotsLabel}</span></div>${counts}</div>`;
+  }else{
+    const counts=countText?`<div class="outstanding-counts">${esc(countText)}</div>`:'';
+    top=`<div><span class="pill">Subdivision</span><h3>${name}</h3></div>`;
+    bottom=`<div><div class="muted">${lotsLabel}</div>${counts}</div>`;
+  }
+  return `<button class="card click-card sub-card${photoClass}" type="button" data-sub="${esc(subdivision&&subdivision.id)}"${style}>${top}${bottom}</button>`;
 }
 function subdivisionPhotoAdminRow(subdivision, thumbUrl){
   const has=!!(subdivision&&subdivision.photo_path);
@@ -22221,8 +22263,8 @@ function resolvedBowenTheme(choice, prefersDark){
 }
 function bowenThemeColor(resolved){
   if(resolved==='light') return '#ffffff';
-  if(resolved==='dark') return '#0a1624';
-  return '#0b2f57';
+  if(resolved==='dark') return '#020C20';
+  return '#020C20';
 }
 function currentBowenThemeChoice(){
   try{
@@ -25674,7 +25716,7 @@ if(new URLSearchParams(location.search).get('barrowSample')==='1') bcRenderSampl
 </script>
 
 <div id="bbBuildVersion" class="bb-build-version">
-  BowenBuilder 7.7</div>
+  BowenBuilder 7.8</div>
 
 
 
