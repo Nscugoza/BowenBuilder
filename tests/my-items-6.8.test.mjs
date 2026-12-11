@@ -195,7 +195,7 @@ test('the Punchout edit migration is present and not applied from this repo', ()
   assert.doesNotMatch(migration, /drop policy/);
   assert.doesNotMatch(migration, /alter table/);
   assert.doesNotMatch(migration, /create table/);
-  assert.match(html, /<meta name="bowenbuilder-version" content="7\.9">/);
-  assert.match(html, /const BOWENBUILDER_VERSION='7\.9'/);
-  assert.match(worker, /const VERSION = '7\.9'/);
+  assert.match(html, /<meta name="bowenbuilder-version" content="8\.0">/);
+  assert.match(html, /const BOWENBUILDER_VERSION='8\.0'/);
+  assert.match(worker, /const VERSION = '8\.0'/);
 });

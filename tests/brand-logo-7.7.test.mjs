@@ -21,7 +21,7 @@ test('the sign-in tile and the header use the BowenBuilder logo', () => {
   assert.match(header, /<img class="topbar-logo" src="\/assets\/bowenbuilder-logo-192\.png" width="44" height="44" alt="BowenBuilder">/);
   assert.match(header, />Sign out</);
   assert.match(html, /\.topbar-logo\{[^}]*width:44px;[^}]*height:44px/);
-  assert.match(html, /\.topbar\{padding:16px 17px;flex-wrap:nowrap;align-items:center\}/);
+  assert.match(html, /\.topbar\{padding:calc\(16px \+ env\(safe-area-inset-top, 0px\)\)[^}]*flex-wrap:nowrap;align-items:center\}/);
   const logo192 = pngSize('../assets/bowenbuilder-logo-192.png');
   const logo512 = pngSize('../assets/bowenbuilder-logo-512.png');
   assert.deepEqual([logo192.width, logo192.height], [192, 192]);
