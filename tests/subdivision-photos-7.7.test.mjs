@@ -87,10 +87,12 @@ test('a subdivision card uses the photo as a cover and stays plain without one',
   assert.match(photo, /outstanding-counts"><span class="sub-card-bubble">31 outstanding items across 6 lots<\/span>/);
   assert.match(html, /\.sub-card:after\{[^}]*content:""/);
   assert.doesNotMatch(html, /\.sub-card-photo:after\{[^}]*content:\s*none/);
-  assert.match(html, /\.sub-card-photo h3\{margin:0;color:#fff\}/);
+  assert.match(html, /\.sub-card-photo h3\{margin:0;color:#fff;text-shadow:0 1px 3px rgba\(0,0,0,\.55\)\}/);
   assert.match(html, /-webkit-backdrop-filter:blur\(7px\)/);
   assert.match(html, /backdrop-filter:blur\(7px\)/);
-  assert.match(html, /background:rgba\(10,18,30,\.5\)/);
+  assert.match(html, /background:rgba\(255,255,255,\.18\)/);
+  assert.match(html, /border:1px solid rgba\(255,255,255,\.35\)/);
+  assert.doesNotMatch(html, /\.sub-card-bubble\{[^}]*rgba\(10,18,30/);
 });
 
 test('admin photos accept a camera or library image and explain a missing setup', () => {
