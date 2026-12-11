@@ -5,7 +5,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="bowenbuilder-version" content="7.8">
+<meta name="bowenbuilder-version" content="7.9">
 <meta name="theme-color" content="#020C20">
 <script>
 (function(){
@@ -6352,9 +6352,9 @@ const $=id=>document.getElementById(id);
 // labels identical: this constant, the bowenbuilder-version meta tag, and
 // the bbBuildVersion footer. Open tabs compare this constant with the
 // deployed meta tag.
-// 7.8 puts frosted bubbles behind the text on photo subdivision cards.
+// 7.9 lets every signed-in user view RightChoice and Barrow.
 // The on-hold AI assistant PR #10 was labeled 6.7 and will rebump these labels when it merges.
-const BOWENBUILDER_VERSION='7.8';
+const BOWENBUILDER_VERSION='7.9';
 installBowenThemeControls();
 
 function outstandingItemStatus(item){
@@ -22831,8 +22831,11 @@ function rcButton(text, onClick, cls){
   node.onclick=onClick;
   return node;
 }
+function rcCanManage(){
+  return isBowenBuilderAdmin();
+}
 function rcAllowed(sid){
-  return isBowenBuilderAdmin()&&subdivisions.some(row=>String(row.id)===String(sid)&&String(row.name).trim().toLowerCase()==='goldfinch farms');
+  return !!currentAuthUserId&&subdivisions.some(row=>String(row.id)===String(sid)&&String(row.name).trim().toLowerCase()==='goldfinch farms');
 }
 function rcWindowDays(){ return 3; }
 function rcIsRightChoice(item){
@@ -23141,6 +23144,7 @@ async function rcFetchSchedule(ids){
   return result.data||[];
 }
 async function rcApplyMatch(report, item){
+  if(!rcCanManage()) return {ok:false, message:'Schedule unchanged: this account can view reports only.'};
   const patch=rcSchedulePatch(report);
   if(!patch) return {ok:false, message:'Schedule unchanged: the report has no GO or NO GO result.'};
   const times=rcReportTimes(report, item);
@@ -23155,6 +23159,7 @@ async function rcApplyMatch(report, item){
   return {ok:true, message:'Schedule updated: '+(result.data.name||item.name||'inspection')+' is '+result.data.inspection_status+'.', item:result.data};
 }
 function rcMountPicker(parent, report, scheduleItems, onDone){
+  if(!rcCanManage()) return;
   const match=rcMatchSchedule(report, scheduleItems);
   const box=rcEl('div', null, 'rc-picker');
   box.append(rcEl('p', match.status==='ambiguous'
@@ -23303,7 +23308,7 @@ function rcDuplicateFlagNote(report, reports){
   return 'Flagged: '+verb+' the '+day+' '+type+' '+action+' ('+result+').';
 }
 function rcReviewButtons(parent, report, scheduleItems, ctx, reports){
-  if(report.review_status!=='pending') return;
+  if(!rcCanManage()||report.review_status!=='pending') return;
   if(rcBlocked(report)&&report.lot_id){
     parent.append(rcEl('p', rcDuplicateFlagNote(report, reports), 'muted'));
     parent.append(rcButton('Keep & approve', ()=>{
@@ -23359,7 +23364,7 @@ function rcReviewButtons(parent, report, scheduleItems, ctx, reports){
   });
 }
 function rcMountResync(parent, reports, scheduleItems, ctx){
-  if(!isBowenBuilderAdmin()) return;
+  if(!rcCanManage()) return;
   const choices={};
   const panel=rcEl('section', null, 'card');
   panel.append(rcEl('h3','Re-sync approved reports'));
@@ -23586,7 +23591,7 @@ function rcFillLotHistory(body, lot, list, schedule, ctx){
   body.append(panels);
 }
 function rcMountUnmatched(parent, reports, ctx){
-  if(!isBowenBuilderAdmin()) return;
+  if(!rcCanManage()) return;
   const unmatched=(reports||[]).filter(report=>!report.lot_id);
   if(!unmatched.length) return;
   const section=rcEl('section', null, 'rc-lot rc-accordion');
@@ -23637,6 +23642,7 @@ function rcMountUnmatched(parent, reports, ctx){
     });
     block.append(select);
     block.append(rcButton('Assign lot', ()=>{
+      if(!rcCanManage()) return;
       if(!select.value){
         rcShowNote(block, 'Choose a Goldfinch lot.', 'rc-error');
         return;
@@ -23784,6 +23790,7 @@ function rcPhotoCountLabel(count){
   return count===1?'1 stored inspection photo':String(count)+' stored inspection photos';
 }
 async function rcInsertCalendarItem(report, dateKey, mode){
+  if(!rcCanManage()) throw new Error('This account can view reports only.');
   const name=mode==='reinspection'?rcReinspectionName(report):rcCalendarName(report);
   if(!name||!dateKey||!report.lot_id) throw new Error('This report has no calendar name or date.');
   const times=scheduleWriteTimes(dateKey, dateKey, '');
@@ -23856,7 +23863,7 @@ function rcRenderBoard(ctx){
     chip.onclick=()=>{ rcFilter=label; rcOpen(ctx.sid, ctx.lotId); };
     filters.append(chip);
   });
-  if(isBowenBuilderAdmin()){
+  if(rcCanManage()){
     const resync=rcEl('button', 'Re-sync', 'rc-chip');
     resync.type='button';
     resync.onclick=()=>rcMountResync(rcDialog, reports, schedule, ctx);
@@ -23991,6 +23998,7 @@ function rcRequestedDate(report, schedule, card){
   return rcNextBusinessDay(typeof todayInput==='function'?todayInput():'')||rcReportDay(report);
 }
 async function rcUpdateScheduleDate(item, dateKey){
+  if(!rcCanManage()) throw new Error('This account can view reports only.');
   const times=scheduleWriteTimes(dateKey, dateKey, '');
   const payload={
     lot_id:item.lot_id,
@@ -24017,6 +24025,7 @@ async function rcUpdateScheduleDate(item, dateKey){
   return result.data;
 }
 function rcMountDateEditor(card, report, item, mode, ctx, lot){
+  if(!rcCanManage()) return;
   const prior=card.querySelector('.rc-date-editor');
   if(prior) prior.remove();
   const box=rcEl('div', null, 'rc-date-editor');
@@ -24044,6 +24053,7 @@ function rcMountDateEditor(card, report, item, mode, ctx, lot){
   card.append(box);
 }
 function rcScheduleActions(report, lot, schedule, ctx, card){
+  if(!rcCanManage()) return null;
   const actions=rcEl('div', null, 'rc-card-actions');
   const failed=report&&report.parsed&&report.parsed.result==='failed';
   if(!failed) return null;
@@ -24387,8 +24397,11 @@ function bcButton(text, onClick, cls){
   node.onclick=onClick;
   return node;
 }
+function bcCanManage(){
+  return isBowenBuilderAdmin();
+}
 function bcAllowed(sid){
-  return isBowenBuilderAdmin()&&subdivisions.some(row=>String(row.id)===String(sid)&&String(row.name).trim().toLowerCase()==='goldfinch farms');
+  return !!currentAuthUserId&&subdivisions.some(row=>String(row.id)===String(sid)&&String(row.name).trim().toLowerCase()==='goldfinch farms');
 }
 function bcWindowDays(){ return 3; }
 function bcTypeKey(name){
@@ -24770,6 +24783,7 @@ async function bcFetchSchedule(ids){
   return result.data||[];
 }
 async function bcApplyMatch(report, item){
+  if(!bcCanManage()) return {ok:false, message:'Schedule unchanged: this account can view inspections only.'};
   const patch=bcSchedulePatch(report);
   if(!patch) return {ok:false, message:'Schedule unchanged: this inspection is not Passed or Failed.'};
   const times=bcReportTimes(report, item);
@@ -24785,6 +24799,7 @@ async function bcApplyMatch(report, item){
   return {ok:true, message:'Schedule updated: '+(result.data.name||item.name||'inspection')+' is '+result.data.inspection_status+'.', item:result.data};
 }
 async function bcInsertCalendarItem(report, dateKey, mode){
+  if(!bcCanManage()) throw new Error('This account can view inspections only.');
   const name=mode==='reinspection'?bcReinspectionName(report):bcCalendarName(report);
   if(!name||!dateKey||!report.lot_id) throw new Error('This inspection has no calendar name or date.');
   const times=scheduleWriteTimes(dateKey, dateKey, '');
@@ -24815,6 +24830,7 @@ function bcSortItems(list){
   return list.slice().sort((a, b)=>String(bcItemDay(a)).localeCompare(String(bcItemDay(b)))||String(a.name||'').localeCompare(String(b.name||'')));
 }
 function bcMountPicker(parent, report, scheduleItems, onDone){
+  if(!bcCanManage()) return;
   const match=bcMatchSchedule(report, scheduleItems);
   const box=bcEl('div', null, 'rc-picker');
   box.append(bcEl('p', match.status==='ambiguous'
@@ -24970,7 +24986,7 @@ function bcDuplicateFlagNote(report, reports){
   return 'Flagged: '+verb+' the '+day+' '+type+' ('+result+').';
 }
 function bcReviewButtons(parent, report, scheduleItems, ctx, reports){
-  if(report.review_status!=='pending') return;
+  if(!bcCanManage()||report.review_status!=='pending') return;
   if(bcBlocked(report)&&report.lot_id){
     parent.append(bcEl('p', bcDuplicateFlagNote(report, reports), 'muted'));
     parent.append(bcButton('Keep & approve', ()=>{
@@ -25038,6 +25054,7 @@ function bcFindReinspectionItem(report, schedule){
   return list[0]||null;
 }
 async function bcUpdateScheduleDate(item, dateKey){
+  if(!bcCanManage()) throw new Error('This account can view inspections only.');
   const times=scheduleWriteTimes(dateKey, dateKey, '');
   const payload={
     lot_id:item.lot_id,
@@ -25064,6 +25081,7 @@ async function bcUpdateScheduleDate(item, dateKey){
   return result.data;
 }
 function bcMountDateEditor(card, report, item, mode, ctx){
+  if(!bcCanManage()) return;
   const prior=card.querySelector('.rc-date-editor');
   if(prior) prior.remove();
   const box=bcEl('div', null, 'rc-date-editor');
@@ -25107,6 +25125,7 @@ function bcScheduleActions(report, lot, schedule, ctx, card){
     actions.append(button);
     actions.append(bcEl('p', 'No county page is saved on this lot. Add the Schedule Inspection link under Edit Lot.', 'muted'));
   }
+  if(!bcCanManage()) return actions.childNodes.length?actions:null;
   const follow=bcFindReinspectionItem(report, schedule);
   const button=bcButton(follow?'Reschedule':'Schedule reinspection', ()=>bcMountDateEditor(card, report, follow, 'reinspection', ctx), 'secondary bc-reschedule');
   actions.append(button);
@@ -25179,7 +25198,7 @@ function bcReportCard(report, lot, lotReports, schedule, ctx){
   return card;
 }
 function bcMountResync(parent, reports, scheduleItems, ctx){
-  if(!isBowenBuilderAdmin()) return;
+  if(!bcCanManage()) return;
   const choices={};
   const panel=bcEl('section', null, 'card');
   panel.append(bcEl('h3','Re-sync approved inspections'));
@@ -25396,7 +25415,7 @@ function bcFillLotHistory(body, lot, list, schedule, ctx){
   body.append(panels);
 }
 function bcMountUnmatched(parent, reports, ctx){
-  if(!isBowenBuilderAdmin()) return;
+  if(!bcCanManage()) return;
   const unmatched=(reports||[]).filter(report=>!report.lot_id);
   if(!unmatched.length) return;
   const section=bcEl('section', null, 'rc-lot rc-accordion');
@@ -25451,6 +25470,7 @@ function bcMountUnmatched(parent, reports, ctx){
     });
     block.append(select);
     block.append(bcButton('Assign lot', ()=>{
+      if(!bcCanManage()) return;
       if(!select.value){
         bcShowNote(block, 'Choose a Goldfinch lot.', 'rc-error');
         return;
@@ -25488,7 +25508,7 @@ function bcRenderBoard(ctx){
     chip.onclick=()=>{ bcFilter=label; bcOpen(ctx.sid, ctx.lotId); };
     filters.append(chip);
   });
-  if(isBowenBuilderAdmin()){
+  if(bcCanManage()){
     const resync=bcEl('button', 'Re-sync', 'rc-chip');
     resync.type='button';
     resync.onclick=()=>bcMountResync(bcDialog, reports, schedule, ctx);
@@ -25716,7 +25736,7 @@ if(new URLSearchParams(location.search).get('barrowSample')==='1') bcRenderSampl
 </script>
 
 <div id="bbBuildVersion" class="bb-build-version">
-  BowenBuilder 7.8</div>
+  BowenBuilder 7.9</div>
 
 
 

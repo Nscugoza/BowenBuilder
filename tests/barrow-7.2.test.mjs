@@ -44,8 +44,8 @@ function makeButton() {
   };
 }
 
-function refreshBarrow({ admin, subdivisionName, currentSubdivision, currentLot, lotSubdivisionId }) {
-  const source = ['bcAllowed', 'bcRefresh'].map(name => extractFunction(html, name)).join('\n');
+function refreshBarrow({ admin, signedIn = true, subdivisionName, currentSubdivision, currentLot, lotSubdivisionId }) {
+  const source = ['bcCanManage', 'bcAllowed', 'bcRefresh'].map(name => extractFunction(html, name)).join('\n');
   const subButton = makeButton();
   const lotButton = makeButton();
   const apply = new Function('buttons', `
@@ -53,6 +53,7 @@ function refreshBarrow({ admin, subdivisionName, currentSubdivision, currentLot,
     let lots = [];
     let currentSubdivision = null;
     let currentLot = null;
+    let currentAuthUserId = ${signedIn ? "'user-1'" : "''"};
     function isBowenBuilderAdmin(){ return ${admin ? 'true' : 'false'}; }
     function bcOpen(){}
     const document = { getElementById(id){ return buttons[id] || null; } };
@@ -74,11 +75,11 @@ function refreshBarrow({ admin, subdivisionName, currentSubdivision, currentLot,
   return { subButton, lotButton };
 }
 
-test('version labels are 7.8', () => {
-  assert.match(html, /<meta name="bowenbuilder-version" content="7\.8">/);
-  assert.match(html, /const BOWENBUILDER_VERSION='7\.8'/);
-  assert.match(html, /id="bbBuildVersion"[^>]*>\s*BowenBuilder 7\.8\s*</);
-  assert.match(worker, /const VERSION = '7\.8'/);
+test('version labels are 7.9', () => {
+  assert.match(html, /<meta name="bowenbuilder-version" content="7\.9">/);
+  assert.match(html, /const BOWENBUILDER_VERSION='7\.9'/);
+  assert.match(html, /id="bbBuildVersion"[^>]*>\s*BowenBuilder 7\.9\s*</);
+  assert.match(worker, /const VERSION = '7\.9'/);
   assert.match(worker, /bowenbuilder-\$\{VERSION\}/);
 });
 
@@ -114,7 +115,7 @@ test('the shared helper calls RightChoice and Barrow', () => {
   assert.deepEqual(calls, ['rightchoice', 'barrow']);
 });
 
-test('Barrow buttons show for an admin on Goldfinch and stay hidden otherwise', () => {
+test('Barrow buttons show for every signed-in user on Goldfinch and stay hidden otherwise', () => {
   const goldfinch = refreshBarrow({
     admin: true,
     subdivisionName: 'Goldfinch Farms',
@@ -145,8 +146,20 @@ test('Barrow buttons show for an admin on Goldfinch and stay hidden otherwise', 
     currentLot: 'lot-1',
     lotSubdivisionId: 'sub-1'
   });
-  assert.equal(member.subButton.classList.contains('hidden'), true);
-  assert.equal(member.lotButton.classList.contains('hidden'), true);
+  assert.equal(member.subButton.classList.contains('hidden'), false);
+  assert.equal(member.lotButton.classList.contains('hidden'), false);
+  assert.equal(typeof member.subButton.onclick, 'function');
+
+  const signedOut = refreshBarrow({
+    admin: false,
+    signedIn: false,
+    subdivisionName: 'Goldfinch Farms',
+    currentSubdivision: 'sub-1',
+    currentLot: 'lot-1',
+    lotSubdivisionId: 'sub-1'
+  });
+  assert.equal(signedOut.subButton.classList.contains('hidden'), true);
+  assert.equal(signedOut.lotButton.classList.contains('hidden'), true);
 });
 
 test('the applied migration file revokes broad table grants from authenticated', () => {
