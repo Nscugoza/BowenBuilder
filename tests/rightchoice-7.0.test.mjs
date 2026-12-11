@@ -40,6 +40,9 @@ function load(names) {
 const api = load([
   'dateInputValue',
   'itemStartKey',
+  'itemEndKey',
+  'itemOccursOn',
+  'calendarMarkShouldFollow',
   'rcWindowDays',
   'rcIsRightChoice',
   'rcScheduleKind',
@@ -58,6 +61,9 @@ const api = load([
   'rcSchedulePatch',
   'rcFollowsFailed',
   'rcLotSchedule',
+  'rcItemIsReinspection',
+  'rcPreferredPool',
+  'rcReportTimes',
   'rcMatchSchedule',
   'rcCompareReports',
   'rcTypeStatus',
@@ -182,11 +188,54 @@ test('the closest unfinished item wins, and a tie goes to the picker', () => {
   const right = item('right', lot, 'RightChoice Pre-Insulation Inspection - Reinspection', '2026-12-08');
   const tied = report({ lot_id: lot, type: 'Pre-Insulation', date: '12/07/26', result: 'failed' });
   const match = api.rcMatchSchedule(tied, [left, right]);
-  assert.equal(match.status, 'ambiguous');
-  assert.equal(match.item, null);
-  assert.deepEqual(match.choices.map(row => row.id).sort(), ['left', 'right']);
-  const plan = api.rcPlanResync([tied], [left, right]);
+  assert.equal(match.status, 'unique');
+  assert.equal(match.item.id, 'left');
+  const also = item('also', lot, 'RightChoice Pre-Insulation Inspection', '2026-12-08');
+  const sameRole = api.rcMatchSchedule(tied, [left, also]);
+  assert.equal(sameRole.status, 'ambiguous');
+  assert.equal(sameRole.item, null);
+  const plan = api.rcPlanResync([tied], [left, also]);
   assert.equal(plan[0].chosen, null);
+});
+
+test('a match one day off moves to the report date and an exact match stays put', () => {
+  const lot = '77';
+  const off = item('off', lot, 'RightChoice Final Inspection', '2026-12-06');
+  const exact = item('exact', lot, 'RightChoice Final Inspection', '2026-12-07');
+  const failed = report({ lot_id: lot, type: 'Final', date: '12/07/26', result: 'failed' });
+  const moved = api.rcMatchSchedule(failed, [off]);
+  assert.equal(moved.status, 'unique');
+  assert.equal(moved.item.id, 'off');
+  assert.deepEqual(api.rcReportTimes(failed, off), {
+    starts_at: '2026-12-07T12:00:00Z',
+    ends_at: '2026-12-07T12:00:00Z'
+  });
+  const same = api.rcMatchSchedule(failed, [exact]);
+  assert.equal(same.item.id, 'exact');
+  assert.equal(api.rcReportTimes(failed, exact), null);
+  const apply = extractFunction(moduleSource(), 'rcApplyMatch');
+  assert.match(apply, /rcReportTimes\(report, item\)/);
+  assert.match(apply, /syncCalendarMarkForMovedItem/);
+  const neighbor = item('near', lot, 'RightChoice Final Inspection', '2026-12-06');
+  assert.equal(api.calendarMarkShouldFollow(off, '2026-12-06', '2026-12-07', []), true);
+  assert.equal(api.calendarMarkShouldFollow(off, '2026-12-07', '2026-12-07', []), false);
+  assert.equal(api.calendarMarkShouldFollow(off, '2026-12-06', '2026-12-07', [neighbor]), false);
+  assert.match(html, /Schedule reinspection \(default: next business day\)/);
+});
+
+test('a reinspection does not take the original calendar item', () => {
+  const lot = '73';
+  const original = item('orig', lot, 'RightChoice Pre-Insulation Inspection', '2026-12-07', { status: 'delayed', inspection_status: 'failed' });
+  const follow = item('follow', lot, 'RightChoice Pre-Insulation Inspection - Reinspection', '2026-12-05');
+  const pass = report({ lot_id: lot, type: 'Pre-Insulation', date: '12/08/26', result: 'passed', reinspection: true });
+  const match = api.rcMatchSchedule(pass, [original, follow]);
+  assert.equal(match.status, 'unique');
+  assert.equal(match.item.id, 'follow');
+  assert.deepEqual(api.rcReportTimes(pass, follow), {
+    starts_at: '2026-12-08T12:00:00Z',
+    ends_at: '2026-12-08T12:00:00Z'
+  });
+  assert.equal(api.rcMatchSchedule(pass, [original]).item.id, 'orig');
 });
 
 test('a generic reinspection follows a failed item of the same kind', () => {

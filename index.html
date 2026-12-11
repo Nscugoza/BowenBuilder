@@ -16761,6 +16761,69 @@ async function cleanupCalendarMarksForDeletedItem(deletedItem){
    m=>m.lot_id!==deletedItem.lot_id || !emptyDates.includes(m.calendar_date)
  );
 }
+function calendarMarkShouldFollow(item, fromKey, toKey, remaining){
+ if(!item||!fromKey||!toKey||fromKey===toKey) return false;
+ return !(remaining||[]).some(row=>String(row.id)!==String(item.id)&&itemOccursOn(row, fromKey));
+}
+async function syncCalendarMarkForMovedItem(item, fromKey, toKey){
+ if(!item?.lot_id||!calledInTableAvailable||!calendarMarkShouldFollow(item, fromKey, toKey, [])) return;
+ const {data:remaining,error}=await db
+   .from('schedule_items')
+   .select('id,lot_id,starts_at,ends_at')
+   .eq('lot_id', item.lot_id);
+ if(error||!calendarMarkShouldFollow(item, fromKey, toKey, remaining)) return;
+ const existing=await db
+   .from('lot_calendar_marks')
+   .select('id,lot_id,calendar_date,called_in,email_sent,text_sent,email_sent_at,text_sent_at,created_by,updated_at')
+   .eq('lot_id', item.lot_id)
+   .eq('calendar_date', fromKey)
+   .maybeSingle();
+ if(existing.error){
+   const msg=String(existing.error.message||'').toLowerCase();
+   if(msg.includes('lot_calendar_marks')||msg.includes('email_sent')||msg.includes('text_sent')) calledInTableAvailable=false;
+   return;
+ }
+ if(!existing.data) return;
+ const dest=await db
+   .from('lot_calendar_marks')
+   .select('id,lot_id,calendar_date,called_in,email_sent,text_sent,email_sent_at,text_sent_at,created_by,updated_at')
+   .eq('lot_id', item.lot_id)
+   .eq('calendar_date', toKey)
+   .maybeSingle();
+ if(dest.error) return;
+ const row=existing.data;
+ if(dest.data){
+   const patch={};
+   if(row.called_in&&!dest.data.called_in) patch.called_in=true;
+   if(row.email_sent&&!dest.data.email_sent){
+     patch.email_sent=true;
+     patch.email_sent_at=row.email_sent_at||null;
+   }
+   if(row.text_sent&&!dest.data.text_sent){
+     patch.text_sent=true;
+     patch.text_sent_at=row.text_sent_at||null;
+   }
+   if(Object.keys(patch).length){
+     const merged=await db.from('lot_calendar_marks').update(patch).eq('id', dest.data.id).select('id,lot_id,calendar_date,called_in,email_sent,text_sent,email_sent_at,text_sent_at,created_by,updated_at').maybeSingle();
+     if(!merged.error&&merged.data){
+       const at=calendarCalledInMarks.findIndex(mark=>String(mark.id)===String(dest.data.id));
+       if(at>=0) calendarCalledInMarks[at]=merged.data;
+     }
+   }
+   const removed=await db.from('lot_calendar_marks').delete().eq('id', row.id);
+   if(!removed.error) calendarCalledInMarks=calendarCalledInMarks.filter(mark=>String(mark.id)!==String(row.id));
+   return;
+ }
+ const moved=await db
+   .from('lot_calendar_marks')
+   .update({calendar_date:toKey})
+   .eq('id', row.id)
+   .select('id,lot_id,calendar_date,called_in,email_sent,text_sent,email_sent_at,text_sent_at,created_by,updated_at')
+   .maybeSingle();
+ if(moved.error||!moved.data) return;
+ const idx=calendarCalledInMarks.findIndex(mark=>String(mark.id)===String(row.id));
+ if(idx>=0) calendarCalledInMarks[idx]=moved.data;
+}
 
 async function loadCalendarCalledInMarks(){
  if(!currentLot){calendarCalledInMarks=[];return}
@@ -22534,6 +22597,19 @@ function rcFollowsFailed(item, kind, scheduleItems){
 function rcLotSchedule(lot, scheduleItems){
   return (Array.isArray(scheduleItems)?scheduleItems:[]).filter(item=>String(item.lot_id)===String(lot)&&rcIsRightChoice(item));
 }
+function rcItemIsReinspection(item){
+  return /re[\s-]*inspect/i.test(String(item&&item.name||''));
+}
+function rcPreferredPool(report, pool){
+  const want=rcReportIsReinspection(report);
+  const preferred=(pool||[]).filter(item=>rcItemIsReinspection(item)===want);
+  return preferred.length?preferred:(pool||[]);
+}
+function rcReportTimes(report, item){
+  const day=rcReportDay(report);
+  if(!day||!item||rcItemDay(item)===day) return null;
+  return {starts_at:day+'T12:00:00Z', ends_at:day+'T12:00:00Z'};
+}
 function rcMatchSchedule(report, scheduleItems){
   const list=Array.isArray(scheduleItems)?scheduleItems:[];
   const lot=report&&report.lot_id;
@@ -22552,8 +22628,10 @@ function rcMatchSchedule(report, scheduleItems){
     return rcDayDistance(day, itemDay)<=rcWindowDays();
   });
   if(!pool.length) return {status:'none', item:null, choices:choices};
-  const unfinished=pool.filter(rcUnfinished);
-  const group=unfinished.length?unfinished:pool;
+  const preferred=rcPreferredPool(report, pool);
+  if(!preferred.length) return {status:'none', item:null, choices:choices};
+  const unfinished=preferred.filter(rcUnfinished);
+  const group=unfinished.length?unfinished:preferred;
   let best=null;
   group.forEach(item=>{
     const distance=rcDayDistance(day, rcItemDay(item));
@@ -22670,7 +22748,8 @@ function rcPlanResync(reports, scheduleItems, choices){
     steps.push({report:report, match:match, chosen:chosen});
     if(chosen){
       const patch=rcSchedulePatch(report);
-      working=working.map(item=>String(item.id)===String(chosen.id)?{...item, ...patch}:item);
+      const times=rcReportTimes(report, chosen);
+      working=working.map(item=>String(item.id)===String(chosen.id)?{...item, ...patch, ...(times||{})}:item);
     }
   });
   return steps;
@@ -22755,9 +22834,13 @@ async function rcFetchSchedule(ids){
 async function rcApplyMatch(report, item){
   const patch=rcSchedulePatch(report);
   if(!patch) return {ok:false, message:'Schedule unchanged: the report has no GO or NO GO result.'};
-  const result=await db.from('schedule_items').update(patch).eq('id', item.id).eq('status', item.status).select(RC_ITEM_COLUMNS).maybeSingle();
+  const times=rcReportTimes(report, item);
+  const fromKey=rcItemDay(item);
+  const toKey=rcReportDay(report);
+  const result=await db.from('schedule_items').update({...patch, ...(times||{})}).eq('id', item.id).eq('status', item.status).select(RC_ITEM_COLUMNS).maybeSingle();
   if(result.error) throw result.error;
   if(!result.data) return {ok:false, message:'Schedule unchanged: '+(item.name||'that item')+' was updated by someone else.'};
+  if(times) await syncCalendarMarkForMovedItem(result.data, fromKey, toKey);
   const pos=items.findIndex(row=>String(row.id)===String(item.id));
   if(pos>=0) items[pos]={...items[pos], ...result.data};
   return {ok:true, message:'Schedule updated: '+(result.data.name||item.name||'inspection')+' is '+result.data.inspection_status+'.', item:result.data};
@@ -23416,7 +23499,7 @@ async function rcInsertCalendarItem(report, dateKey, mode){
 }
 function rcMountReinspection(parent, report, ctx){
   const box=rcEl('div', null, 'rc-reinspect');
-  box.append(rcEl('p', 'Schedule reinspection'));
+  box.append(rcEl('p', 'Schedule reinspection (default: next business day)'));
   const input=document.createElement('input');
   input.type='date';
   input.value=rcNextBusinessDay(todayInput());
@@ -23628,7 +23711,7 @@ function rcMountDateEditor(card, report, item, mode, ctx, lot){
   const prior=card.querySelector('.rc-date-editor');
   if(prior) prior.remove();
   const box=rcEl('div', null, 'rc-date-editor');
-  box.append(rcEl('p', item?'Reschedule reinspection':'Schedule reinspection', 'rc-kicker'));
+  box.append(rcEl('p', item?'Reschedule reinspection':'Schedule reinspection (default: next business day)', 'rc-kicker'));
   const input=document.createElement('input');
   input.type='date';
   input.value=(item&&rcItemDay(item))||rcNextBusinessDay(todayInput())||rcReportDay(report);
@@ -24056,6 +24139,25 @@ function bcSchedulePatch(report){
 function bcIsRightChoiceItem(item){
   return /right\s*choice/i.test(String(item&&item.name||''));
 }
+function bcItemIsReinspection(item){
+  return /re[\s-]*inspect/i.test(String(item&&item.name||''));
+}
+function bcPreferredPool(report, pool){
+  const type=String(report&&report.parsed&&report.parsed.inspection_type||'');
+  const explicit=/re[\s-]*inspect/i.test(type);
+  const passed=String(report&&report.parsed&&report.parsed.result||'')==='passed';
+  const reins=(pool||[]).filter(bcItemIsReinspection);
+  const originals=(pool||[]).filter(item=>!bcItemIsReinspection(item));
+  if(explicit) return reins;
+  if(passed&&reins.length) return reins;
+  if(!passed&&originals.length) return originals;
+  return pool||[];
+}
+function bcReportTimes(report, item){
+  const day=bcReportDay(report);
+  if(!day||!item||bcItemDay(item)===day) return null;
+  return {starts_at:day+'T12:00:00Z', ends_at:day+'T12:00:00Z'};
+}
 function bcMatchSchedule(report, scheduleItems){
   const list=Array.isArray(scheduleItems)?scheduleItems:[];
   const lot=report&&report.lot_id;
@@ -24070,8 +24172,10 @@ function bcMatchSchedule(report, scheduleItems){
     return bcDayDistance(day, itemDay)<=bcWindowDays();
   });
   if(!pool.length) return {status:'none', item:null, choices:choices};
-  const unfinished=pool.filter(bcUnfinished);
-  const group=unfinished.length?unfinished:pool;
+  const preferred=bcPreferredPool(report, pool);
+  if(!preferred.length) return {status:'none', item:null, choices:choices};
+  const unfinished=preferred.filter(bcUnfinished);
+  const group=unfinished.length?unfinished:preferred;
   let best=null;
   group.forEach(item=>{
     const distance=bcDayDistance(day, bcItemDay(item));
@@ -24359,10 +24463,14 @@ async function bcFetchSchedule(ids){
 async function bcApplyMatch(report, item){
   const patch=bcSchedulePatch(report);
   if(!patch) return {ok:false, message:'Schedule unchanged: this inspection is not Passed or Failed.'};
+  const times=bcReportTimes(report, item);
+  const fromKey=bcItemDay(item);
+  const toKey=bcReportDay(report);
   const notes=bcMarkedNotes(item, report);
-  const result=await db.from('schedule_items').update({...patch, notes}).eq('id', item.id).eq('status', item.status).select(BC_ITEM_COLUMNS).maybeSingle();
+  const result=await db.from('schedule_items').update({...patch, notes, ...(times||{})}).eq('id', item.id).eq('status', item.status).select(BC_ITEM_COLUMNS).maybeSingle();
   if(result.error) throw result.error;
   if(!result.data) return {ok:false, message:'Schedule unchanged: '+(item.name||'that item')+' was updated by someone else.'};
+  if(times) await syncCalendarMarkForMovedItem(result.data, fromKey, toKey);
   const pos=items.findIndex(row=>String(row.id)===String(item.id));
   if(pos>=0) items[pos]={...items[pos], ...result.data};
   return {ok:true, message:'Schedule updated: '+(result.data.name||item.name||'inspection')+' is '+result.data.inspection_status+'.', item:result.data};
@@ -24650,7 +24758,7 @@ function bcMountDateEditor(card, report, item, mode, ctx){
   const prior=card.querySelector('.rc-date-editor');
   if(prior) prior.remove();
   const box=bcEl('div', null, 'rc-date-editor');
-  box.append(bcEl('p', item?'Reschedule reinspection':'Schedule reinspection', 'rc-kicker'));
+  box.append(bcEl('p', item?'Reschedule reinspection':'Schedule reinspection (default: next business day)', 'rc-kicker'));
   const input=document.createElement('input');
   input.type='date';
   input.value=(item&&bcItemDay(item))||bcNextBusinessDay(todayInput())||bcReportDay(report);

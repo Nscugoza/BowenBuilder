@@ -112,6 +112,9 @@ const api = load([
   'bcUnfinished',
   'bcBlocked',
   'bcIsRightChoiceItem',
+  'bcItemIsReinspection',
+  'bcPreferredPool',
+  'bcReportTimes',
   'bcSchedulePatch',
   'bcMatchSchedule',
   'bcLaterPassed',
@@ -358,6 +361,30 @@ test('a later Passed clears only the same inspection type on the same lot', () =
   const tied = api.bcMatchSchedule(hvacFail, [left, right]);
   assert.equal(tied.status, 'ambiguous');
   assert.equal(tied.item, null);
+
+  const off = item('off', lot, 'Barrow County: Rough HVAC', '2026-11-18');
+  const moved = api.bcMatchSchedule(hvacFail, [off]);
+  assert.equal(moved.item.id, 'off');
+  assert.deepEqual(api.bcReportTimes(hvacFail, off), {
+    starts_at: '2026-11-19T12:00:00Z',
+    ends_at: '2026-11-19T12:00:00Z'
+  });
+  assert.equal(api.bcReportTimes(hvacFail, hvacItem), null);
+
+  const original = item('orig', lot, 'Barrow County: Rough HVAC', '2026-12-19', { status: 'delayed', inspection_status: 'failed' });
+  const follow = item('follow', lot, 'Barrow County: Rough HVAC - Reinspection', '2026-12-17');
+  const hvacPassNear = report({ email_id: 'hvac-near', lot_id: lot, type: 'Rough HVAC', date: '12/20/2026', result: 'passed', status: 'Passed' });
+  const reins = api.bcMatchSchedule(hvacPassNear, [original, follow]);
+  assert.equal(reins.status, 'unique');
+  assert.equal(reins.item.id, 'follow');
+  assert.deepEqual(api.bcReportTimes(hvacPassNear, follow), {
+    starts_at: '2026-12-20T12:00:00Z',
+    ends_at: '2026-12-20T12:00:00Z'
+  });
+  const apply = extractFunction(html.slice(html.indexOf('/* BARROW_MODULE_START */'), html.indexOf('/* BARROW_MODULE_END */')), 'bcApplyMatch');
+  assert.match(apply, /bcReportTimes\(report, item\)/);
+  assert.match(apply, /syncCalendarMarkForMovedItem/);
+  assert.match(html, /Schedule reinspection \(default: next business day\)/);
 });
 
 test('calendar badges say Passed or Failed and the reinspection button uses the lot county link', () => {
