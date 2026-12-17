@@ -66,6 +66,31 @@ test('a stored zip keeps filenames, duplicate names, and file bytes', () => {
   assert.equal(api.crc32(new TextEncoder().encode('123456789')), 0xCBF43926);
 });
 
+test('selected files keep a real type and are shared one by one', () => {
+  const mime = new Function(`${extractFunction(html, 'fileSelectMime')}; return fileSelectMime;`)();
+  assert.equal(mime('Plan.pdf', ''), 'application/pdf');
+  assert.equal(mime('photo.JPG', 'application/octet-stream'), 'image/jpeg');
+  assert.equal(mime('shot.heic', ''), 'image/heic');
+  assert.equal(mime('pic.webp', ''), 'image/webp');
+  assert.equal(mime('sheet.xlsx', ''), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  assert.equal(mime('notes.txt', 'text/plain'), 'text/plain');
+  assert.equal(mime('scan.png', ''), 'image/png');
+
+  const share = extractFunction(html, 'shareReadyFiles');
+  assert.doesNotMatch(share, /await/);
+  assert.match(share, /navigator\.share\(\{files/);
+  assert.match(share, /NotAllowedError/);
+  assert.match(share, /AbortError/);
+
+  const run = extractFunction(html, 'runFileSelect');
+  assert.match(run, /readyFiles=files/);
+  assert.match(run, /downloadFilesSeparately\(files\)/);
+  assert.doesNotMatch(run, /buildStoredZip|BowenBuilder-files\.zip/);
+  assert.match(html, /id="fileSelectShareNow"/);
+  assert.match(html, /Tap to Share/);
+  assert.match(extractFunction(html, 'downloadFilesSeparately'), /setTimeout\(resolve,400\)/);
+});
+
 test('staff, vendor, and guest file lists can select, save, and share', () => {
   assert.match(html, /id="subdivisionFilesSelect"/);
   assert.match(html, /id="fileSelectBar"/);
@@ -75,7 +100,7 @@ test('staff, vendor, and guest file lists can select, save, and share', () => {
   assert.match(html, /data-guest-select/);
   assert.match(html, /navigator\.share\(\{files/);
   assert.match(html, /err\?\.name==='AbortError'/);
-  assert.match(html, /BowenBuilder-files\.zip/);
+  assert.doesNotMatch(html, /BowenBuilder-files\.zip/);
   assert.match(html, /subdivision_files_saved/);
   assert.match(html, /subdivision_files_shared/);
   assert.match(html, /portal_files_downloaded/);

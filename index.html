@@ -8412,13 +8412,20 @@ function buildStoredZip(entries){
   write32(centralSize);write32(centralStart);write16(0);
   return out;
 }
-const fileMultiSelect={surface:null,ids:new Set(),visible:[],load:null,busy:false};
+const fileMultiSelect={surface:null,ids:new Set(),visible:[],load:null,busy:false,readyFiles:null,readyMode:null,readyRecords:null};
+function clearReadyShare(){
+  fileMultiSelect.readyFiles=null;
+  fileMultiSelect.readyMode=null;
+  fileMultiSelect.readyRecords=null;
+  setFileSelectStatus('');
+}
 function exitFileSelect(){
   fileMultiSelect.surface=null;
   fileMultiSelect.ids.clear();
   fileMultiSelect.visible=[];
   fileMultiSelect.load=null;
   fileMultiSelect.busy=false;
+  clearReadyShare();
   const status=$('fileSelectStatus');
   if(status){status.hidden=true;status.textContent='';}
   updateFileSelectBar();
@@ -8440,12 +8447,19 @@ function updateFileSelectBar(){
   if(count) count.textContent=`${fileMultiSelect.ids.size} selected`;
   const none=!fileMultiSelect.ids.size;
   const busy=fileMultiSelect.busy;
+  const ready=Array.isArray(fileMultiSelect.readyFiles)?fileMultiSelect.readyFiles:[];
   const send=$('fileSelectSend');
   const save=$('fileSelectSave');
+  const shareNow=$('fileSelectShareNow');
   const all=$('fileSelectAll');
   const clear=$('fileSelectClear');
-  if(send) send.disabled=busy||none;
-  if(save) save.disabled=busy||none;
+  if(send){send.classList.toggle('hidden',ready.length>0);send.disabled=busy||none;}
+  if(save){save.classList.toggle('hidden',ready.length>0);save.disabled=busy||none;}
+  if(shareNow){
+    shareNow.classList.toggle('hidden',!ready.length);
+    shareNow.disabled=busy||!ready.length;
+    shareNow.textContent=ready.length?`Tap to Share (${ready.length} file${ready.length===1?'':'s'})`:'Tap to Share';
+  }
   if(all) all.disabled=busy||!fileMultiSelect.visible.length;
   if(clear) clear.disabled=busy||none;
 }
@@ -8469,6 +8483,7 @@ function wireFileSelectRows(root){
         if(box) box.checked=next;
       }
       row.classList.toggle('is-selected', fileMultiSelect.ids.has(id));
+      clearReadyShare();
       updateFileSelectBar();
     });
   });
@@ -8499,36 +8514,71 @@ function downloadBlob(blob, name){
   document.body.appendChild(link);
   link.click();
   link.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),2000);
+  setTimeout(()=>URL.revokeObjectURL(url),4000);
 }
-function fileSelectIsIos(){
-  return /iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function fileSelectMime(name, blobType){
+  const raw=String(blobType||'').split(';')[0].trim().toLowerCase();
+  if(raw && raw!=='application/octet-stream') return raw;
+  const ext=String(name||'').split('.').pop().toLowerCase();
+  const types={
+    pdf:'application/pdf',
+    jpg:'image/jpeg',
+    jpeg:'image/jpeg',
+    png:'image/png',
+    gif:'image/gif',
+    heic:'image/heic',
+    heif:'image/heif',
+    webp:'image/webp',
+    doc:'application/msword',
+    docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    xls:'application/vnd.ms-excel',
+    xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    csv:'text/csv',
+    txt:'text/plain'
+  };
+  return types[ext]||raw||'application/octet-stream';
 }
-async function deliverSavedFile(blob, name, type){
-  const file=new File([blob], name, {type:type||blob.type||'application/octet-stream'});
-  if(fileSelectIsIos()&&navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
-    try{
-      await navigator.share({files:[file], title:name});
+function filesFromPrepared(items){
+  const used=new Set();
+  return items.map(item=>{
+    const name=uniqueFileName(item.name, used);
+    const type=fileSelectMime(name, item.type||item.blob?.type);
+    return new File([item.blob], name, {type});
+  });
+}
+function canSharePreparedFiles(files){
+  if(!navigator.share||!files.length) return false;
+  if(typeof navigator.canShare!=='function') return true;
+  try{return navigator.canShare({files});}
+  catch(_){return false;}
+}
+async function downloadFilesSeparately(files){
+  for(let i=0;i<files.length;i++){
+    downloadBlob(files[i], files[i].name);
+    if(i<files.length-1) await new Promise(resolve=>setTimeout(resolve,400));
+  }
+}
+function shareReadyFiles(){
+  const files=fileMultiSelect.readyFiles;
+  if(!files?.length||typeof navigator.share!=='function') return;
+  const records=fileMultiSelect.readyRecords||[];
+  const mode=fileMultiSelect.readyMode==='save'?'save':'share';
+  const pending=navigator.share({files, title:files.length===1?files[0].name:'BowenBuilder files'});
+  Promise.resolve(pending).then(()=>{
+    logSelectedFiles(mode, records);
+    clearReadyShare();
+    setFileSelectStatus('');
+    updateFileSelectBar();
+  }).catch(err=>{
+    if(err?.name==='AbortError') return;
+    if(err?.name==='NotAllowedError'){
+      setFileSelectStatus('Tap to Share again. The files stay separate.');
+      updateFileSelectBar();
       return;
-    }catch(err){
-      if(err?.name==='AbortError') throw err;
     }
-  }
-  downloadBlob(blob, name);
-}
-async function savePreparedFiles(blobs){
-  if(blobs.length===1){
-    const used=new Set();
-    await deliverSavedFile(blobs[0].blob, uniqueFileName(blobs[0].name, used), blobs[0].type);
-    return 'file';
-  }
-  const entries=[];
-  for(const item of blobs){
-    entries.push({name:item.name, data:new Uint8Array(await item.blob.arrayBuffer())});
-  }
-  const zip=buildStoredZip(entries);
-  await deliverSavedFile(new Blob([zip],{type:'application/zip'}), 'BowenBuilder-files.zip', 'application/zip');
-  return 'zip';
+    setFileSelectStatus(err?.message||'Could not open the share sheet. Tap again.');
+    updateFileSelectBar();
+  });
 }
 function setFileSelectStatus(text){
   const status=$('fileSelectStatus');
@@ -8569,53 +8619,38 @@ async function runFileSelect(mode){
   if(fileMultiSelect.busy) return;
   const records=selectedFileRecords();
   if(!records.length||!fileMultiSelect.load) return;
+  clearReadyShare();
   fileMultiSelect.busy=true;
   updateFileSelectBar();
   try{
     const blobs=[];
     for(let i=0;i<records.length;i++){
-      setFileSelectStatus(`${mode==='share'?'Preparing to send':'Preparing to save'} ${i+1} of ${records.length}…`);
+      setFileSelectStatus(`Preparing ${i+1} of ${records.length}…`);
       const blob=await fileMultiSelect.load(records[i]);
       blobs.push({
         name:records[i].file_name||`file-${i+1}`,
-        type:records[i].mime_type||blob.type||'application/octet-stream',
+        type:fileSelectMime(records[i].file_name, records[i].mime_type||blob.type),
         blob
       });
     }
-    if(mode==='share'){
-      const used=new Set();
-      const files=blobs.map(item=>new File([item.blob], uniqueFileName(item.name, used), {type:item.type}));
-      let shared=false;
-      if(navigator.share&&(!navigator.canShare||navigator.canShare({files}))){
-        try{
-          setFileSelectStatus('Opening the share sheet…');
-          await navigator.share({files, title:files.length===1?files[0].name:'BowenBuilder files'});
-          shared=true;
-        }catch(err){
-          if(err?.name==='AbortError') return;
-        }
-      }
-      if(!shared){
-        setFileSelectStatus(blobs.length>1?'Saving a zip instead…':'Saving the file instead…');
-        const saved=await savePreparedFiles(blobs);
-        logSelectedFiles('share', records, {fallback:saved});
-        alert(saved==='zip'
-          ? 'This browser cannot share these files, so they were saved as BowenBuilder-files.zip.'
-          : 'This browser cannot share this file, so it was downloaded instead.');
-        return;
-      }
-      logSelectedFiles('share', records);
+    const files=filesFromPrepared(blobs);
+    if(canSharePreparedFiles(files)){
+      fileMultiSelect.readyFiles=files;
+      fileMultiSelect.readyMode=mode;
+      fileMultiSelect.readyRecords=records;
+      setFileSelectStatus('Tap to share. Each file is added separately.');
       return;
     }
-    setFileSelectStatus(blobs.length>1?'Packaging zip…':'Saving file…');
-    const saved=await savePreparedFiles(blobs);
-    logSelectedFiles('save', records, {package:saved});
+    setFileSelectStatus(files.length===1?'Saving file…':`Saving ${files.length} files…`);
+    await downloadFilesSeparately(files);
+    logSelectedFiles(mode, records, {package:'files'});
+    setFileSelectStatus(files.length===1?'Saved 1 file.':`Saved ${files.length} files separately.`);
   }catch(err){
-    if(err?.name==='AbortError') return;
+    if(err?.name==='AbortError'||err?.name==='NotAllowedError') return;
+    setFileSelectStatus('');
     alert(err?.message||'Could not prepare those files.');
   }finally{
     fileMultiSelect.busy=false;
-    setFileSelectStatus('');
     updateFileSelectBar();
   }
 }
@@ -8637,16 +8672,20 @@ function wireFileSelectBar(){
     all.dataset.bound='1';
     all.onclick=()=>{
       if(fileMultiSelect.busy) return;
+      clearReadyShare();
       fileMultiSelect.visible.forEach(file=>fileMultiSelect.ids.add(String(file.id)));
       refreshFileSelectSurface();
     };
     clear.onclick=()=>{
       if(fileMultiSelect.busy) return;
+      clearReadyShare();
       fileMultiSelect.visible.forEach(file=>fileMultiSelect.ids.delete(String(file.id)));
       refreshFileSelectSurface();
     };
     send.onclick=()=>runFileSelect('share');
     save.onclick=()=>runFileSelect('save');
+    const shareNow=$('fileSelectShareNow');
+    if(shareNow) shareNow.onclick=()=>shareReadyFiles();
   }
 }
 function refreshFileSelectSurface(){
@@ -26194,8 +26233,9 @@ if(new URLSearchParams(location.search).get('barrowSample')==='1') bcRenderSampl
   <div class="file-select-actions">
     <button id="fileSelectAll" class="secondary" type="button">Select all</button>
     <button id="fileSelectClear" class="secondary" type="button">Clear</button>
-    <button id="fileSelectSend" class="secondary" type="button">Send</button>
-    <button id="fileSelectSave" class="primary" type="button">Save</button>
+              <button id="fileSelectSend" class="secondary" type="button">Send</button>
+              <button id="fileSelectSave" class="primary" type="button">Save</button>
+              <button id="fileSelectShareNow" class="primary hidden" type="button">Tap to Share</button>
   </div>
   <div id="fileSelectStatus" class="file-select-status" hidden></div>
 </div>
