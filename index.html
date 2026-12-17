@@ -5,7 +5,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="bowenbuilder-version" content="8.0">
+<meta name="bowenbuilder-version" content="8.1">
 <meta name="theme-color" content="#020C20">
 <script>
 (function(){
@@ -3672,6 +3672,20 @@ button.teams-file-row:hover{border-color:#bdccdd}
 .portal-lot-copy{min-width:0;flex:1;overflow-wrap:anywhere}
 .portal-lot-card .portal-project-arrow{order:3;float:none}
 @media(max-width:700px){.portal-file-row,.guest-portal-file,.subdivision-file-row{grid-template-columns:64px minmax(0,1fr)}.portal-file-actions,.guest-portal-file-actions,.subdivision-file-actions{grid-column:2;justify-content:flex-start}}
+.file-select-check{display:grid;place-items:center;width:28px;height:28px}
+.file-select-check input{width:20px;height:20px;accent-color:#B07010}
+.subdivision-file-row.is-selecting,.portal-file-row.is-selecting,.guest-portal-file.is-selecting{grid-template-columns:32px 64px minmax(0,1fr);cursor:pointer}
+.subdivision-file-row.is-selected,.portal-file-row.is-selected,.guest-portal-file.is-selected{border-color:#F0C040;box-shadow:inset 0 0 0 1px #F0C040}
+.file-select-bar{position:fixed;z-index:80;left:max(12px, env(safe-area-inset-left, 0px));right:max(12px, env(safe-area-inset-right, 0px));bottom:calc(12px + env(safe-area-inset-bottom, 0px));display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:18px;background:#020C20;color:#fff;box-shadow:0 14px 34px rgba(2,12,32,.4)}
+.file-select-count{font-weight:850;color:#F0C040;min-width:92px}
+.file-select-actions{display:flex;flex-wrap:wrap;gap:8px}
+.file-select-bar button{border-radius:12px}
+.file-select-bar .secondary{background:transparent;color:#fff;border-color:rgba(255,255,255,.28)}
+.file-select-bar .primary{background:#F0C040;color:#020C20;border-color:#F0C040}
+.file-select-bar button:disabled{opacity:.45}
+.file-select-status{flex:1 0 100%;font-size:13px;font-weight:750;color:#F0C040}
+body.file-select-open{padding-bottom:calc(108px + env(safe-area-inset-bottom, 0px))}
+@media(max-width:700px){.subdivision-file-row.is-selecting,.portal-file-row.is-selecting,.guest-portal-file.is-selecting{grid-template-columns:32px 40px minmax(0,1fr)}}
 
 
 /* Company schedule alerts */
@@ -4968,6 +4982,7 @@ html[data-theme="dark"] .settings-toggle input:checked{background:var(--bb-gold)
               <div id="subdivisionFilesBreadcrumb" class="muted">Choose a lot folder.</div>
             </div>
             <div class="subdivision-files-head-actions">
+              <button id="subdivisionFilesSelect" class="secondary hidden" type="button" aria-pressed="false">Select</button>
               <button id="subdivisionFilesBack" class="secondary hidden" type="button">← Lot Folders</button>
               <button id="subdivisionFilesCreateFolder" class="secondary hidden" type="button">+ New Folder</button>
               <button id="subdivisionFilesTeams" class="secondary hidden" type="button">Import from Teams</button>
@@ -6359,9 +6374,9 @@ const $=id=>document.getElementById(id);
 // labels identical: this constant, the bowenbuilder-version meta tag, and
 // the bbBuildVersion footer. Open tabs compare this constant with the
 // deployed meta tag.
-// 8.0 clears the iPhone status bar and shows the subdivision schedule.
+// 8.1 lets you select files and save or share them together.
 // The on-hold AI assistant PR #10 was labeled 6.7 and will rebump these labels when it merges.
-const BOWENBUILDER_VERSION='8.0';
+const BOWENBUILDER_VERSION='8.1';
 installBowenThemeControls();
 
 function outstandingItemStatus(item){
@@ -6722,6 +6737,7 @@ function portalRenderSchedule(){
   });
 }
 async function portalShowSchedule(){
+  releaseFileSelect('portal');
   scheduleAlertState.inboxOpen=false;
   portalPunchoutOpen=false;
   portalScheduleOpen=true;
@@ -6917,6 +6933,7 @@ async function portalRenderPunchout(){
   });
 }
 async function portalShowPunchout(){
+  releaseFileSelect('portal');
   scheduleAlertState.inboxOpen=false;
   portalScheduleOpen=false;
   portalPunchoutOpen=true;
@@ -7741,6 +7758,7 @@ async function bbSaveVisibility(){
 }
 let bbPortalSpecLot=null;
 async function bbShowPortalSpecs(){
+  releaseFileSelect('portal');
  portalScheduleOpen=false;portalPunchoutOpen=false;scheduleAlertState.inboxOpen=false;
  ['portalAppContent','portalScheduleInbox','portalScheduleView','portalPunchoutView'].forEach(id=>$(id)?.classList.add('hidden'));
  $('portalSpecsView').classList.remove('hidden');
@@ -8303,6 +8321,7 @@ function tradeWireActions(root,lot,data,preview){
  });
 }
 async function portalShowLotHome(){
+ releaseFileSelect('portal');
  const lot=(portalBootstrapData?.lots||[]).find(l=>String(l.id)===String(portalCurrentLotId));
  if(!lot)return;
  portalShowFiles();
@@ -8333,6 +8352,310 @@ function tradeRenderPreview(){
  if(lot)tradeWireActions($('tradePreviewBody'),lot,d,true);
 }
 
+function crc32(bytes){
+  let c=0xffffffff;
+  for(let i=0;i<bytes.length;i++){
+    c^=bytes[i];
+    for(let k=0;k<8;k++) c=(c>>>1)^(0xedb88320&-(c&1));
+  }
+  return (c^0xffffffff)>>>0;
+}
+function uniqueFileName(name, used){
+  const clean=String(name||'file').replace(/[\\/:*?"<>|]/g,'_').replace(/\s+/g,' ').trim()||'file';
+  const key=clean.toLowerCase();
+  if(!used.has(key)){used.add(key);return clean;}
+  const dot=clean.lastIndexOf('.');
+  const base=dot>0?clean.slice(0,dot):clean;
+  const ext=dot>0?clean.slice(dot):'';
+  let n=2;
+  let next=`${base} (${n})${ext}`;
+  while(used.has(next.toLowerCase())){n+=1;next=`${base} (${n})${ext}`;}
+  used.add(next.toLowerCase());
+  return next;
+}
+function buildStoredZip(entries){
+  const used=new Set();
+  const encoder=new TextEncoder();
+  const files=(entries||[]).map(entry=>{
+    const data=entry.data instanceof Uint8Array?entry.data:new Uint8Array(entry.data||[]);
+    if(data.length>0xffffffff) throw new Error(`${entry.name||'A file'} is too large to save in one zip.`);
+    return {name:uniqueFileName(entry.name, used), data, crc:crc32(data)};
+  });
+  let offset=0;
+  for(const file of files){
+    file.nameBytes=encoder.encode(file.name);
+    file.offset=offset;
+    offset+=30+file.nameBytes.length+file.data.length;
+  }
+  const centralStart=offset;
+  let centralSize=0;
+  for(const file of files) centralSize+=46+file.nameBytes.length;
+  const out=new Uint8Array(centralStart+centralSize+22);
+  const view=new DataView(out.buffer);
+  let p=0;
+  const write16=n=>{view.setUint16(p,n,true);p+=2;};
+  const write32=n=>{view.setUint32(p,n,true);p+=4;};
+  for(const file of files){
+    write32(0x04034b50);write16(20);write16(0x0800);write16(0);write16(0);write16(0);
+    write32(file.crc);write32(file.data.length);write32(file.data.length);
+    write16(file.nameBytes.length);write16(0);
+    out.set(file.nameBytes,p);p+=file.nameBytes.length;
+    out.set(file.data,p);p+=file.data.length;
+  }
+  for(const file of files){
+    write32(0x02014b50);write16(20);write16(20);write16(0x0800);write16(0);write16(0);write16(0);
+    write32(file.crc);write32(file.data.length);write32(file.data.length);
+    write16(file.nameBytes.length);write16(0);write16(0);write16(0);write16(0);write32(0);write32(file.offset);
+    out.set(file.nameBytes,p);p+=file.nameBytes.length;
+  }
+  write32(0x06054b50);write16(0);write16(0);write16(files.length);write16(files.length);
+  write32(centralSize);write32(centralStart);write16(0);
+  return out;
+}
+const fileMultiSelect={surface:null,ids:new Set(),visible:[],load:null,busy:false};
+function exitFileSelect(){
+  fileMultiSelect.surface=null;
+  fileMultiSelect.ids.clear();
+  fileMultiSelect.visible=[];
+  fileMultiSelect.load=null;
+  fileMultiSelect.busy=false;
+  const status=$('fileSelectStatus');
+  if(status){status.hidden=true;status.textContent='';}
+  updateFileSelectBar();
+}
+function releaseFileSelect(surface){
+  if(fileMultiSelect.surface===surface) exitFileSelect();
+}
+function pruneFileSelectIds(){
+  const allowed=new Set(fileMultiSelect.visible.map(file=>String(file.id)));
+  for(const id of fileMultiSelect.ids){if(!allowed.has(id)) fileMultiSelect.ids.delete(id);}
+}
+function updateFileSelectBar(){
+  const bar=$('fileSelectBar');
+  if(!bar) return;
+  const on=!!fileMultiSelect.surface;
+  bar.classList.toggle('hidden',!on);
+  document.body.classList.toggle('file-select-open',on);
+  const count=$('fileSelectCount');
+  if(count) count.textContent=`${fileMultiSelect.ids.size} selected`;
+  const none=!fileMultiSelect.ids.size;
+  const busy=fileMultiSelect.busy;
+  const send=$('fileSelectSend');
+  const save=$('fileSelectSave');
+  const all=$('fileSelectAll');
+  const clear=$('fileSelectClear');
+  if(send) send.disabled=busy||none;
+  if(save) save.disabled=busy||none;
+  if(all) all.disabled=busy||!fileMultiSelect.visible.length;
+  if(clear) clear.disabled=busy||none;
+}
+function fileSelectCheckbox(id, name){
+  const checked=fileMultiSelect.ids.has(String(id));
+  return `<label class="file-select-check"><input type="checkbox" data-file-select-box="${esc(id)}" ${checked?'checked':''} aria-label="Select ${esc(name||'file')}"></label>`;
+}
+function wireFileSelectRows(root){
+  if(!root||!fileMultiSelect.surface) return;
+  root.querySelectorAll('[data-file-select-row]').forEach(row=>{
+    row.addEventListener('click',event=>{
+      if(fileMultiSelect.busy) return;
+      if(event.target.closest('button,a')) return;
+      const id=row.getAttribute('data-file-select-row');
+      const box=row.querySelector('[data-file-select-box]');
+      if(box&&event.target===box){
+        if(box.checked) fileMultiSelect.ids.add(id); else fileMultiSelect.ids.delete(id);
+      }else{
+        const next=!fileMultiSelect.ids.has(id);
+        if(next) fileMultiSelect.ids.add(id); else fileMultiSelect.ids.delete(id);
+        if(box) box.checked=next;
+      }
+      row.classList.toggle('is-selected', fileMultiSelect.ids.has(id));
+      updateFileSelectBar();
+    });
+  });
+}
+function activateFileSelect(surface, files, load){
+  if(fileMultiSelect.surface!==surface) return;
+  fileMultiSelect.visible=files;
+  fileMultiSelect.load=load;
+  pruneFileSelectIds();
+  updateFileSelectBar();
+}
+async function blobForStoredFile(file){
+  const {data,error}=await db.storage.from('bowenbuilder-files').download(file.storage_path);
+  if(error) throw error;
+  if(!data) throw new Error(`Could not download ${file.file_name||'file'}.`);
+  return data;
+}
+async function blobForGuestFile(file){
+  const response=await fetch(guestFileFunctionUrl(file.id,{download:true}));
+  if(!response.ok) throw new Error(`Could not download ${file.file_name||'file'}.`);
+  return await response.blob();
+}
+function downloadBlob(blob, name){
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement('a');
+  link.href=url;
+  link.download=name;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+function fileSelectIsIos(){
+  return /iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+}
+async function deliverSavedFile(blob, name, type){
+  const file=new File([blob], name, {type:type||blob.type||'application/octet-stream'});
+  if(fileSelectIsIos()&&navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+    try{
+      await navigator.share({files:[file], title:name});
+      return;
+    }catch(err){
+      if(err?.name==='AbortError') throw err;
+    }
+  }
+  downloadBlob(blob, name);
+}
+async function savePreparedFiles(blobs){
+  if(blobs.length===1){
+    const used=new Set();
+    await deliverSavedFile(blobs[0].blob, uniqueFileName(blobs[0].name, used), blobs[0].type);
+    return 'file';
+  }
+  const entries=[];
+  for(const item of blobs){
+    entries.push({name:item.name, data:new Uint8Array(await item.blob.arrayBuffer())});
+  }
+  const zip=buildStoredZip(entries);
+  await deliverSavedFile(new Blob([zip],{type:'application/zip'}), 'BowenBuilder-files.zip', 'application/zip');
+  return 'zip';
+}
+function setFileSelectStatus(text){
+  const status=$('fileSelectStatus');
+  if(!status) return;
+  status.hidden=!text;
+  status.textContent=text||'';
+}
+function selectedFileRecords(){
+  return fileMultiSelect.visible.filter(file=>fileMultiSelect.ids.has(String(file.id)));
+}
+function logSelectedFiles(mode, records, extra){
+  const count=records.length;
+  const label=`${mode==='share'?'Shared':'Saved'} ${count} file${count===1?'':'s'}`;
+  const metadata={count, file_ids:records.map(file=>file.id), file_names:records.map(file=>file.file_name||'file'), ...(extra||{})};
+  if(fileMultiSelect.surface==='portal'){
+    portalLog(mode==='share'?'portal_files_shared':'portal_files_downloaded',{
+      label,
+      subdivisionId:records[0].subdivision_id,
+      lotId:records[0].lot_id||null,
+      fileId:records[0].id,
+      metadata
+    }).catch(()=>{});
+    return;
+  }
+  if(fileMultiSelect.surface==='staff'){
+    logBowenActivity(mode==='share'?'subdivision_files_shared':'subdivision_files_saved',{
+      label,
+      entityType:'subdivision_file',
+      entityId:count===1?records[0].id:'',
+      subdivisionId:records[0].subdivision_id,
+      lotId:records[0].lot_id||null,
+      force:true,
+      metadata
+    });
+  }
+}
+async function runFileSelect(mode){
+  if(fileMultiSelect.busy) return;
+  const records=selectedFileRecords();
+  if(!records.length||!fileMultiSelect.load) return;
+  fileMultiSelect.busy=true;
+  updateFileSelectBar();
+  try{
+    const blobs=[];
+    for(let i=0;i<records.length;i++){
+      setFileSelectStatus(`${mode==='share'?'Preparing to send':'Preparing to save'} ${i+1} of ${records.length}…`);
+      const blob=await fileMultiSelect.load(records[i]);
+      blobs.push({
+        name:records[i].file_name||`file-${i+1}`,
+        type:records[i].mime_type||blob.type||'application/octet-stream',
+        blob
+      });
+    }
+    if(mode==='share'){
+      const used=new Set();
+      const files=blobs.map(item=>new File([item.blob], uniqueFileName(item.name, used), {type:item.type}));
+      let shared=false;
+      if(navigator.share&&(!navigator.canShare||navigator.canShare({files}))){
+        try{
+          setFileSelectStatus('Opening the share sheet…');
+          await navigator.share({files, title:files.length===1?files[0].name:'BowenBuilder files'});
+          shared=true;
+        }catch(err){
+          if(err?.name==='AbortError') return;
+        }
+      }
+      if(!shared){
+        setFileSelectStatus(blobs.length>1?'Saving a zip instead…':'Saving the file instead…');
+        const saved=await savePreparedFiles(blobs);
+        logSelectedFiles('share', records, {fallback:saved});
+        alert(saved==='zip'
+          ? 'This browser cannot share these files, so they were saved as BowenBuilder-files.zip.'
+          : 'This browser cannot share this file, so it was downloaded instead.');
+        return;
+      }
+      logSelectedFiles('share', records);
+      return;
+    }
+    setFileSelectStatus(blobs.length>1?'Packaging zip…':'Saving file…');
+    const saved=await savePreparedFiles(blobs);
+    logSelectedFiles('save', records, {package:saved});
+  }catch(err){
+    if(err?.name==='AbortError') return;
+    alert(err?.message||'Could not prepare those files.');
+  }finally{
+    fileMultiSelect.busy=false;
+    setFileSelectStatus('');
+    updateFileSelectBar();
+  }
+}
+function wireFileSelectBar(){
+  const select=$('subdivisionFilesSelect');
+  if(select&&!select.dataset.bound){
+    select.dataset.bound='1';
+    select.onclick=()=>{
+      if(fileMultiSelect.surface==='staff') exitFileSelect();
+      else {fileMultiSelect.surface='staff';fileMultiSelect.ids.clear();}
+      renderSubdivisionFiles();
+    };
+  }
+  const all=$('fileSelectAll');
+  const clear=$('fileSelectClear');
+  const send=$('fileSelectSend');
+  const save=$('fileSelectSave');
+  if(all&&!all.dataset.bound){
+    all.dataset.bound='1';
+    all.onclick=()=>{
+      if(fileMultiSelect.busy) return;
+      fileMultiSelect.visible.forEach(file=>fileMultiSelect.ids.add(String(file.id)));
+      refreshFileSelectSurface();
+    };
+    clear.onclick=()=>{
+      if(fileMultiSelect.busy) return;
+      fileMultiSelect.visible.forEach(file=>fileMultiSelect.ids.delete(String(file.id)));
+      refreshFileSelectSurface();
+    };
+    send.onclick=()=>runFileSelect('share');
+    save.onclick=()=>runFileSelect('save');
+  }
+}
+function refreshFileSelectSurface(){
+  if(fileMultiSelect.surface==='staff') renderSubdivisionFiles();
+  else if(fileMultiSelect.surface==='portal') renderPortalApp();
+  else if(fileMultiSelect.surface==='guest') renderGuestFilePortal();
+  else updateFileSelectBar();
+}
+window.wireFileSelectBar=wireFileSelectBar;
 function renderPortalApp(){
   const root=$('portalAppContent');
   if(!root||!portalBootstrapData)return;
@@ -8343,6 +8666,7 @@ function renderPortalApp(){
   const files=Array.isArray(portalBootstrapData.files)?portalBootstrapData.files:[];
 
   if(!portalCurrentSubdivisionId){
+    releaseFileSelect('portal');
     root.innerHTML=`
       <div class="portal-page-head">
         <div>
@@ -8382,6 +8706,7 @@ function renderPortalApp(){
   const canUpload=portalCanUpload(portalCurrentSubdivisionId);
 
   if(!portalCurrentLotId && !portalCurrentFolderId){
+    releaseFileSelect('portal');
     const sharedFolders=folders
       .filter(f=>String(f.subdivision_id)===String(portalCurrentSubdivisionId)&&!f.lot_id&&!f.parent_folder_id)
       .slice()
@@ -8488,10 +8813,11 @@ function renderPortalApp(){
         <h2 style="margin-top:10px">${esc(title)}</h2>
         <div class="muted">${esc(detail)}</div>
       </div>
-      ${canUpload?`<div class="portal-upload-actions">
-        <button class="secondary" type="button" data-portal-new-folder>+ New Folder</button>
-        <button class="primary" type="button" data-portal-upload>+ Upload Files</button>
-      </div>`:''}
+      <div class="portal-upload-actions">
+        ${currentFiles.length?`<button class="secondary" type="button" data-portal-select aria-pressed="${fileMultiSelect.surface==='portal'?'true':'false'}">${fileMultiSelect.surface==='portal'?'Done':'Select'}</button>`:''}
+        ${canUpload?`<button class="secondary" type="button" data-portal-new-folder>+ New Folder</button>
+        <button class="primary" type="button" data-portal-upload>+ Upload Files</button>`:''}
+      </div>
     </div>
 
     <div class="portal-files-list">
@@ -8502,18 +8828,22 @@ function renderPortalApp(){
           <small>Folder</small>
         </button>`).join('')}
 
-      ${currentFiles.map(file=>`
-        <div class="portal-file-row">
+      ${currentFiles.map(file=>{
+        const selecting=fileMultiSelect.surface==='portal';
+        const selected=selecting&&fileMultiSelect.ids.has(String(file.id));
+        return `<div class="portal-file-row${selecting?' is-selecting':''}${selected?' is-selected':''}" ${selecting?`data-file-select-row="${esc(file.id)}"`:''}>
+          ${selecting?fileSelectCheckbox(file.id, file.file_name):''}
           ${portalPreviewMarkup(file,()=>signedSubdivisionFileUrl(file),subdivisionFileIcon(file))}
           <div>
             <div class="portal-file-name">${esc(file.file_name||'File')}</div>
             <div class="portal-file-meta">${esc([portalFileSize(file.size_bytes),portalDateTime(file.created_at)].filter(Boolean).join(' · '))}</div>
           </div>
-          <div class="portal-file-actions">
+          <div class="portal-file-actions${selecting?' hidden':''}">
             <button class="secondary" type="button" data-portal-open-file="${esc(file.id)}">Open</button>
             <button class="secondary" type="button" data-portal-download-file="${esc(file.id)}">Download</button>
           </div>
-        </div>`).join('')}
+        </div>`;
+      }).join('')}
 
       ${(!childFolders.length&&!currentFiles.length)?'<div class="portal-empty">This folder is empty.</div>':''}
     </div>`;
@@ -8547,6 +8877,15 @@ function renderPortalApp(){
   root.querySelectorAll('[data-portal-download-file]').forEach(btn=>{
     btn.onclick=()=>portalDownloadFile(btn.dataset.portalDownloadFile);
   });
+  root.querySelector('[data-portal-select]')?.addEventListener('click',()=>{
+    if(fileMultiSelect.surface==='portal') exitFileSelect();
+    else {fileMultiSelect.surface='portal';fileMultiSelect.ids.clear();}
+    renderPortalApp();
+  });
+  if(fileMultiSelect.surface==='portal'){
+    if(!currentFiles.length) releaseFileSelect('portal');
+    else {activateFileSelect('portal', currentFiles, blobForStoredFile);wireFileSelectRows(root);}
+  }
 }
 
 // ---------------- Admin Portal Access ----------------
@@ -9581,6 +9920,7 @@ function renderGuestFilePortal(){
         </div>
       </div>`;
 
+    releaseFileSelect('guest');
     root.querySelectorAll('[data-guest-sub]').forEach(btn=>{
       btn.onclick=()=>{
         guestPortalSubdivisionId=btn.dataset.guestSub;
@@ -9648,6 +9988,7 @@ function renderGuestFilePortal(){
         </div>
       </div>`;
 
+    releaseFileSelect('guest');
     root.querySelector('[data-guest-back="subdivisions"]')?.addEventListener('click',()=>{
       guestPortalSubdivisionId=null;
       guestPortalLotId=null;
@@ -9721,6 +10062,7 @@ function renderGuestFilePortal(){
       <button class="secondary guest-portal-back" type="button" data-guest-back="${guestPortalFolderId?'folder':'lots'}">${guestPortalFolderId?'← Up One Folder':'← Main Files'}</button>
       <h2>${esc(title)}</h2>
       <div class="muted">${esc(detail)}</div>
+      ${files.length?`<div style="margin-top:12px"><button class="secondary" type="button" data-guest-select aria-pressed="${fileMultiSelect.surface==='guest'?'true':'false'}">${fileMultiSelect.surface==='guest'?'Done':'Select'}</button></div>`:''}
 
       <div style="margin-top:12px">
         ${folders.map(folder=>`
@@ -9733,18 +10075,22 @@ function renderGuestFilePortal(){
           </button>
         `).join('')}
 
-        ${files.map(file=>`
-          <div class="guest-portal-file">
+        ${files.map(file=>{
+          const selecting=fileMultiSelect.surface==='guest';
+          const selected=selecting&&fileMultiSelect.ids.has(String(file.id));
+          return `<div class="guest-portal-file${selecting?' is-selecting':''}${selected?' is-selected':''}" ${selecting?`data-file-select-row="${esc(file.id)}"`:''}>
+            ${selecting?fileSelectCheckbox(file.id, file.file_name):''}
             ${portalPreviewMarkup(file,()=>guestFileFunctionUrl(file.id),guestPortalFileIcon(file))}
             <div>
               <div class="guest-portal-file-name">${esc(file.file_name||'File')}</div>
               <div class="guest-portal-file-meta">${esc([guestPortalFileSize(file.size_bytes),guestPortalDate(file.created_at)].filter(Boolean).join(' · '))}</div>
             </div>
-            <div class="guest-portal-file-actions">
+            <div class="guest-portal-file-actions${selecting?' hidden':''}">
               <a class="secondary" href="${esc(guestFileFunctionUrl(file.id))}" target="_blank" rel="noopener">Open</a>
               <a class="secondary" href="${esc(guestFileFunctionUrl(file.id,{download:true}))}" target="_blank" rel="noopener">Download</a>
             </div>
-          </div>`).join('')}
+          </div>`;
+        }).join('')}
 
         ${(!folders.length&&!files.length)?'<div class="muted">This folder is empty.</div>':''}
       </div>
@@ -9770,6 +10116,15 @@ function renderGuestFilePortal(){
     guestPortalFolderId=null;
     renderGuestFilePortal();
   });
+  root.querySelector('[data-guest-select]')?.addEventListener('click',()=>{
+    if(fileMultiSelect.surface==='guest') exitFileSelect();
+    else {fileMultiSelect.surface='guest';fileMultiSelect.ids.clear();}
+    renderGuestFilePortal();
+  });
+  if(fileMultiSelect.surface==='guest'){
+    if(!files.length) releaseFileSelect('guest');
+    else {activateFileSelect('guest', files, blobForGuestFile);wireFileSelectRows(root);}
+  }
 }
 
 async function showGuestFilePortal(token){
@@ -13858,6 +14213,9 @@ function renderSubdivisionFiles(){
 
   // Main Files screen: custom subdivision folders + automatic lot folders.
   if(atSubdivisionRoot){
+    releaseFileSelect('staff');
+    const selectBtn=$('subdivisionFilesSelect');
+    if(selectBtn){selectBtn.classList.add('hidden');selectBtn.textContent='Select';selectBtn.setAttribute('aria-pressed','false');}
     rootGrid.classList.remove('hidden');
     list.classList.add('hidden');
 
@@ -14010,6 +14368,15 @@ function renderSubdivisionFiles(){
     String(f.folder_id||'')===currentParent
   );
 
+  const selectBtn=$('subdivisionFilesSelect');
+  const staffSelecting=fileMultiSelect.surface==='staff'&&files.length>0;
+  if(!files.length) releaseFileSelect('staff');
+  if(selectBtn){
+    selectBtn.classList.toggle('hidden',!files.length);
+    selectBtn.textContent=fileMultiSelect.surface==='staff'?'Done':'Select';
+    selectBtn.setAttribute('aria-pressed', fileMultiSelect.surface==='staff'?'true':'false');
+  }
+
   if(!childFolders.length && !files.length){
     list.innerHTML=`<div class="subdivision-file-empty">
       <strong>This folder is empty.</strong>
@@ -14038,13 +14405,15 @@ function renderSubdivisionFiles(){
       ? new Date(file.created_at).toLocaleString(undefined,{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'})
       : '';
     const meta=[subdivisionFileSize(file.size_bytes),date].filter(Boolean).join(' · ');
-    return `<div class="subdivision-file-row" data-subdivision-file-row="${esc(file.id)}">
+    const selected=staffSelecting&&fileMultiSelect.ids.has(String(file.id));
+    return `<div class="subdivision-file-row${staffSelecting?' is-selecting':''}${selected?' is-selected':''}" data-subdivision-file-row="${esc(file.id)}" ${staffSelecting?`data-file-select-row="${esc(file.id)}"`:''}>
+      ${staffSelecting?fileSelectCheckbox(file.id, file.file_name):''}
       ${portalPreviewMarkup(file,()=>signedSubdivisionFileUrl(file),subdivisionFileIcon(file))}
       <div class="subdivision-file-copy">
         <div class="subdivision-file-name">${esc(file.file_name||'File')}</div>
         <div class="subdivision-file-meta">${esc(meta||'BowenBuilder file')}</div>
       </div>
-      <div class="subdivision-file-actions">
+      <div class="subdivision-file-actions${staffSelecting?' hidden':''}">
         <button class="secondary" type="button" data-open-subdivision-file="${esc(file.id)}">Open</button>
         <button class="secondary" type="button" data-share-subdivision-file="${esc(file.id)}">Share</button>
         ${canManage?`<button class="secondary" type="button" data-delete-subdivision-file="${esc(file.id)}" style="color:#b42318">Delete</button>`:''}
@@ -14085,6 +14454,10 @@ function renderSubdivisionFiles(){
   list.querySelectorAll('[data-delete-subdivision-file]').forEach(btn=>{
     btn.onclick=()=>deleteSubdivisionFile(btn.dataset.deleteSubdivisionFile);
   });
+  if(staffSelecting){
+    activateFileSelect('staff', files, blobForStoredFile);
+    wireFileSelectRows(list);
+  }
 }
 
 // Share signed URLs across thumbnails, Open and Download within their validity window.
@@ -14675,6 +15048,7 @@ function showSubdivisionPanel(mode='lots'){
  $('subdivisionAgendaTab').classList.toggle('active',agendaMode);
  $('subdivisionPunchoutTab').classList.toggle('active',punchoutMode);
  $('subdivisionInspectionTab').classList.toggle('active',inspectionMode);
+ if(!filesMode) releaseFileSelect('staff');
 
  toggleSubdivisionInspectionMenu(false);
  if(inspectionMode){
@@ -25815,8 +26189,19 @@ if(new URLSearchParams(location.search).get('barrowSample')==='1') bcRenderSampl
 
 </script>
 
+<div id="fileSelectBar" class="file-select-bar hidden" role="region" aria-label="Selected files">
+  <div id="fileSelectCount" class="file-select-count">0 selected</div>
+  <div class="file-select-actions">
+    <button id="fileSelectAll" class="secondary" type="button">Select all</button>
+    <button id="fileSelectClear" class="secondary" type="button">Clear</button>
+    <button id="fileSelectSend" class="secondary" type="button">Send</button>
+    <button id="fileSelectSave" class="primary" type="button">Save</button>
+  </div>
+  <div id="fileSelectStatus" class="file-select-status" hidden></div>
+</div>
+<script>if(window.wireFileSelectBar) window.wireFileSelectBar();</script>
 <div id="bbBuildVersion" class="bb-build-version">
-  BowenBuilder 8.0</div>
+  BowenBuilder 8.1</div>
 
 
 

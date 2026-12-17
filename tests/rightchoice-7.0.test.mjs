@@ -119,16 +119,16 @@ function report(fields) {
   };
 }
 
-test('release labels, the service worker, and the AI assistant note are 8.0', () => {
-  assert.match(html, /<meta name="bowenbuilder-version" content="8\.0">/);
-  assert.match(html, /const BOWENBUILDER_VERSION='8\.0'/);
-  assert.match(html, /id="bbBuildVersion"[^>]*>\s*BowenBuilder 8\.0\s*</);
-  assert.match(worker, /const VERSION = '8\.0'/);
+test('release labels, the service worker, and the AI assistant note are 8.1', () => {
+  assert.match(html, /<meta name="bowenbuilder-version" content="8\.1">/);
+  assert.match(html, /const BOWENBUILDER_VERSION='8\.1'/);
+  assert.match(html, /id="bbBuildVersion"[^>]*>\s*BowenBuilder 8\.1\s*</);
+  assert.match(worker, /const VERSION = '8\.1'/);
   assert.match(worker, /bowenbuilder-\$\{VERSION\}/);
   assert.match(html, /PR #10/);
-  assert.match(html, /8\.0/);
+  assert.match(html, /8\.1/);
   assert.match(worker, /PR #10/);
-  assert.match(worker, /8\.0/);
+  assert.match(worker, /8\.1/);
   assert.doesNotMatch(html, /bowenbuilder-version" content="6\.9/);
   assert.doesNotMatch(worker, /const VERSION = '6\.9/);
 });
